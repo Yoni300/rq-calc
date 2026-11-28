@@ -333,7 +333,7 @@ function itemTip(item, e) {
   if (item.isPersonal) parts.push(`<div class="tt-red">${esc(T.personal)}</div>`);
   parts.push(`<div class="tt-sub"><span>${esc(t.name)}</span><span>${ctx.slots.get(t.slotId).isWeapon != null ? esc(T.classLetter) + ' ' + esc(ctx.equipmentClassOf(item).Name) : ''}</span></div>`);
   // empty card slots, like the game shows them
-  const emptySlots = Math.max(0, ctx.cardCount(item) - cards.length);
+  const emptySlots = e && e.noSlots ? 0 : Math.max(0, ctx.cardCount(item) - cards.length); // noSlots: a market item without card slots
   if (emptySlots) parts.push(`<div class="tt-sec">${`<div class="tt-slot"><i class="tt-empty-card"></i>${esc(T.cardSlot)}</div>`.repeat(emptySlots)}</div>`);
   const stat = (label, base, plus) => `<div>${esc(label)}: ${base}${plus ? ` <span class="tt-up">+${plus}</span>` : ''}</div>`;
   if (item.info) {
