@@ -223,7 +223,7 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
     }
     return candidates.size === 1 ? [...candidates][0] : candidates.size > 1 ? null : primary;
   }
-  async function readCounterGlyphs(input) {
+  async function readCounterGlyphs(input, padLeft = false) {
     return scope(async () => {
       const rows = input.rows, cols = input.cols, d = input.data;
       const mask = keep(new cv.Mat(rows, cols, cv.CV_8UC1, new cv.Scalar(0))), o = mask.data;
@@ -256,7 +256,8 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
       const box = nonZeroBox(mask);
       tr(`counter box=${JSON.stringify(box)} of ${cols}x${rows}`);
       if (box.x === 0 || box.x + box.width >= cols || box.y === 0 || box.y + box.height >= rows) return { value: null, ambiguous: true };
-      const ex = Math.max(0, box.x - 1), ey = Math.max(0, box.y - 1);
+      // padLeft: a few pixels more on the left (see readNumber), for the threshold reads of the original pixels
+      const ex = Math.max(0, box.x - (padLeft ? Math.max(1, Math.round(box.height * 0.4)) : 1)), ey = Math.max(0, box.y - 1);
       const expanded = Rect(ex, ey, Math.min(cols, box.x + box.width + 1) - ex, Math.min(rows, box.y + box.height + 1) - ey);
       const original = crop(input, expanded);
       const binary = mat(); cv.cvtColor(crop(mask, expanded), binary, cv.COLOR_GRAY2BGR);
@@ -283,7 +284,9 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
         if (r.conf >= 0.5 && n > 0 && fits(n)) vote(n);
         const ranked = [...votes].sort((a, b) => b[1] - a[1]);
         tr(`counter votes ${JSON.stringify(ranked)}`);
-        if (ranked[0][1] >= 3 && ranked[0][1] >= 2 * (ranked[1] ? ranked[1][1] : 0)) return { value: ranked[0][0], ambiguous: false };
+        // at least 3 votes and twice the runner-up
+        const win = ranked[0][1] >= 3 && ranked[0][1] >= 2 * (ranked[1] ? ranked[1][1] : 0);
+        return win ? { value: ranked[0][0], ambiguous: false } : { value: null, ambiguous: true };
       }
       // the mask finds the glyphs but can eat anti-aliased strokes: the original pixels first, the mask only as a fallback
       if (!candidates.size) {
@@ -324,7 +327,18 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
     if (!gold) {
       const isolated = await readCounterGlyphs(input);
       if (isolated.ambiguous) return null;
-      if (isolated.value != null) return isolated.value;
+      if (isolated.value != null) {
+        // a digit stroke over a coloured icon is tinted and falls out of the glyph mask: the left half of a «4» on the red
+        // ruby, and «46» came out as a sure 16 (small UI scale). Read again with a few pixels more on the left; a sure
+        // different number there means one of the two is wrong, and the count stays unread rather than wrong
+        const wider = await readCounterGlyphs(input, true);
+        // only a change the left pixels can make counts: the first digit (16 → 46; a digit more in front is more often the icon's edge);
+        // another last digit (48 → 42) is the OCR's noise, the narrow read stays
+        const a = String(isolated.value), b = String(wider.value ?? '');
+        const leftChange = b && b !== a && ((b.length === a.length && b.slice(1) === a.slice(1)));
+        if (leftChange) { tr(`counter ${isolated.value} or ${wider.value} with the left pixels: unread`); return null; }
+        return isolated.value;
+      }
       // a visibly clipped first digit is never accepted
       const clipped = scopeSync(() => { const e = mat(); cv.threshold(gray(crop(input, Rect(0, 0, 2, input.rows))), e, 100, 255, cv.THRESH_BINARY); return cv.countNonZero(e) > 1; });
       if (clipped) return null;

@@ -22,7 +22,7 @@ function lev(a, b) {
   return prev[b.length];
 }
 
-/** signs: { "Карта Воко": 190, … } → match(lines, cursor) → { name, signs, score, text, tip } | { miss: <tooltip name as read> } | null */
+/** signs: { "Карта Воко": 190, «a card without signs»: null, … } → match(lines, cursor) → { name, signs, score, text, tip } | { miss: <tooltip name as read> } | null */
 function makeMatcher(signs) {
   const cards = Object.entries(signs).map(([name, n]) => ({ name, signs: n, key: norm(name) }));
   function best(text) {

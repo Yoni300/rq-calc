@@ -294,4 +294,10 @@ function api(cmd) {
   return state();
 }
 
-module.exports = { history: f => historyReport(f), deleteTrade, start, stop, state: () => { if (!settings) { loadSettings(); loadPrices(); } return state(); }, setLang, api, searchKnown: q => { if (!settings) { loadSettings(); loadPrices(); } return searchKnown(q); } };
+// the card scanner (card-scan.js): the «Знаки» the player gave a card here (for cards the wiki has no number for)
+function cardSigns(name) {
+  if (!prices) loadPrices();
+  const p = prices.items[name];
+  return p && p.signs > 0 ? p.signs : null;
+}
+module.exports = { cardSigns, history: f => historyReport(f), deleteTrade, start, stop, state: () => { if (!settings) { loadSettings(); loadPrices(); } return state(); }, setLang, api, searchKnown: q => { if (!settings) { loadSettings(); loadPrices(); } return searchKnown(q); } };

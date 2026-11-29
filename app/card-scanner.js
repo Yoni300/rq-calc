@@ -89,6 +89,11 @@ function cardShowTotal(copied = false) {
 // a scan result → the alert in the screen corner
 function cardShowResult(r) {
   const base = { key: 'card', noOpen: true, corner: SETTINGS.corner };
+  // the card is known, the number of its signs is not (the wiki has none): say so with its own name
+  if (r && r.reason === 'no-signs') {
+    window.rqcApp.bossAlert({ ...base, kind: 'miss', ms: 12000, img: cardIcon(r.name), title: r.name, sub: T.cardNoSigns });
+    return;
+  }
   if (!r || !r.ok) {
     const noOcr = r && r.reason === 'no-ru-ocr', failed = r && r.reason !== 'none';
     window.rqcApp.bossAlert({ ...base, kind: 'miss', ms: noOcr ? 30000 : 6000,

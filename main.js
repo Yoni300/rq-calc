@@ -203,6 +203,7 @@ ipcMain.on('rqc-alert-action', async (_e, id) => {
     cardScan.stop();
     const works = r.ok && await cardScan.start();
     if (!cardKey) cardScan.stop();
+cardScan.setSignsSource(name => trade.cardSigns(name));
     send(works ? { state: 'ok' } : { state: r.reason === 'cancel' ? 'cancel' : 'fail', reason: r.ok ? 'no-ru-ocr' : r.reason });
   } finally { ocrInstalling = false; }
 });

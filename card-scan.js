@@ -17,6 +17,7 @@ const HELPER = path.join(__dirname, 'ocr', 'ocr-server.ps1').replace('app.asar',
 const AREA_W = 1400, AREA_H = 1200, SCALE = 2, RETRY_SCALE = 3;
 
 let proc = null, ready = null, seq = 0, match = null, lastError = null;
+let cardSignsOf = null; // name → the player's own «Знаки» for a card (main.js gives it «Обмен»'s prices)
 const pending = new Map();
 
 function start() {
@@ -67,10 +68,19 @@ async function ocr(rect, scale = SCALE) {
   });
 }
 
+// every card of the game: the wiki's signs where it has them, null for the rest (a boss card like «Карта Зверомора»
+// has none there), so such a card is found by its own name and not taken for a look-alike that has signs
+function allCards() {
+  const out = {};
+  for (const it of require('./data/market-items.js')) if (it.cat === 'card') out[it.name] = null;
+  for (const m of require('./data/base-monsters.js')) for (const c of m.cards || []) out[c] = null;
+  return Object.assign(out, require('./data/card-signs.js'));
+}
+
 /** skip: the alert window bounds (DIP), its text is ignored. Reads the card under the mouse → { ok, name, signs, ms } or { ok: false, reason: 'none' | 'no-ru-ocr' | <error>, read } */
 async function scan(skip) {
   const t0 = Date.now();
-  if (!match) match = makeMatcher(require('./data/card-signs.js'));
+  if (!match) match = makeMatcher(allCards());
   // Electron works in DIP; the helper captures physical pixels
   const dip = screen.getCursorScreenPoint();
   const display = screen.getDisplayNearestPoint(dip);
@@ -95,7 +105,10 @@ async function scan(skip) {
     if (!found || found.miss) found = (await read(RETRY_SCALE)) || found;
   } catch (e) { return { ok: false, reason: e.message }; }
   if (!found || found.miss) return { ok: false, reason: 'none', read: found && found.miss, ms: Date.now() - t0 };
-  return { ok: true, name: found.name, signs: found.signs, x: dip.x, y: dip.y, ms: Date.now() - t0 }; // x, y: the mouse (a held key repeats the same card)
+  // no signs on the wiki: the number the player gave the card in «Обмен», if any
+  const signs = found.signs || (cardSignsOf ? cardSignsOf(found.name) : null);
+  if (!(signs > 0)) return { ok: false, reason: 'no-signs', name: found.name, ms: Date.now() - t0 };
+  return { ok: true, name: found.name, signs, x: dip.x, y: dip.y, ms: Date.now() - t0 }; // x, y: the mouse (a held key repeats the same card)
 }
 
 // The Windows component «Optical character recognition» for Russian (a keyboard layout alone does not bring it).
@@ -121,4 +134,4 @@ function installRuOcr() {
   });
 }
 
-module.exports = { start, stop, scan, installRuOcr };
+module.exports = { start, stop, scan, installRuOcr, setSignsSource: fn => { cardSignsOf = fn; } };
