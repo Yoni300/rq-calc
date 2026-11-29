@@ -118,6 +118,36 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
   const recognize = async (input, numeric, gold = false) => { const r = await recognizeRaw(input, numeric, { gold }); return r.conf >= (numeric ? 0.5 : 0.45) ? r.text : null; };
   const parseCount = s => (s != null && /^\d+$/.test(s) ? Number(s) : null);
 
+  // The game's UI scale is often between the 5 % steps (auto-scaling: 117 %, 143 %… at 1920×1080), where the window
+  // or the wallet was not found at all. The 5 % steps over 60…210 % come first, as before (the best half-size score wins);
+  // only when none of them gives a hit, the two steps that came closest get ±3 % at 1 % steps (only when they came close:
+  // nothing on the screen, nothing more to do). tryAt(scale, min) → a hit { rect, scale, score } or null, and leaves the
+  // half-size score in lastHalf.
+  let lastHalf = 0;
+  function scanScales(minCoarse, minScore, tryAt) {
+    let best = null, bestScore = minScore;
+    const coarse = [];
+    for (let step = 0; step <= 30; step++) {
+      const sc = Math.round((0.6 + step * 0.05) * 100) / 100;
+      lastHalf = 0;
+      const hit = tryAt(sc, bestScore);
+      coarse.push({ sc, score: lastHalf });
+      if (hit) { best = hit; bestScore = hit.score; }
+    }
+    if (best) return best;
+    const tried = new Set(coarse.map((c) => c.sc));
+    for (const c of coarse.filter((x) => x.score >= minCoarse).sort((a, b) => b.score - a.score).slice(0, 2)) {
+      for (let d = -3; d <= 3; d++) {
+        const sc = Math.round((c.sc + d / 100) * 100) / 100;
+        if (sc < 0.55 || tried.has(sc)) continue;
+        tried.add(sc);
+        const hit = tryAt(sc, bestScore);
+        if (hit) { best = hit; bestScore = hit.score; }
+      }
+    }
+    return best;
+  }
+
   // ---------- where the window is ----------
   let cached = null, lastFullSearch = 0, lastScale = null;
   let lastIssue = null;
@@ -127,7 +157,7 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
       const canonical = resize(crop(g, Rect(r.x, r.y, r.width, r.height)), 430, 520);
       const h = matchScore(crop(canonical, Rect(120, 10, 177, 32)), header);
       if (h.score < 0.72) return false;
-      if (requireAligned && (h.loc.x !== 5 || h.loc.y !== 4)) return false;
+      if (requireAligned && (Math.abs(h.loc.x - 5) > 1 || Math.abs(h.loc.y - 4) > 1)) return false;
       // «Отмена» stays the same through the countdown and every confirmation state
       return matchScore(crop(canonical, Rect(213, 477, 130, 29)), cancelButton).score >= 0.75;
     });
@@ -136,7 +166,7 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
     return scopeSync(() => {
       const t = scaleBy(header, scale * 0.5, cv.INTER_AREA);
       if (t.cols > search.cols || t.rows > search.rows) return null;
-      const m = matchScore(search, t);
+      const m = matchScore(search, t); lastHalf = m.score;
       if (m.score < bestScore) return null;
       const full = scaleBy(header, scale);
       const rx = Math.max(0, m.loc.x * 2 - 4), ry = Math.max(0, m.loc.y * 2 - 4), rw = full.cols + 8, rh = full.rows + 8;
@@ -154,15 +184,11 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
     cached = null;
     return scopeSync(() => {
       const search = scaleBy(g, 0.5, cv.INTER_AREA);
-      // the scale that worked last time first; the whole range (60 %…210 %) at most once a second
+      // the scale that worked last time first; the whole range (60 %…210 %, to 1 %) at most once a second
       if (lastScale != null) { const hit = tryScale(g, search, lastScale, 0.63); if (hit) return (cached = hit); }
       if (now - lastFullSearch < 1000) return null;
       lastFullSearch = now;
-      let best = null, bestScore = 0.63;
-      for (let step = 0; step <= 30; step++) {
-        const hit = tryScale(g, search, 0.6 + step * 0.05, bestScore);
-        if (hit) { best = hit; bestScore = hit.score; }
-      }
+      const best = scanScales(0.5, 0.63, (sc, min) => tryScale(g, search, sc, min));
       if (best) lastScale = best.scale;
       return (cached = best);
     });
@@ -337,7 +363,7 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
     return scopeSync(() => {
       const small = scaleBy(walletAnchor, scale * 0.5, cv.INTER_AREA);
       if (small.cols > search.cols || small.rows > search.rows) return null;
-      const m = matchScore(search, small);
+      const m = matchScore(search, small); lastHalf = m.score;
       if (m.score < best) return null;
       const full = scaleBy(walletAnchor, scale);
       const bx = Math.max(0, m.loc.x * 2 - 3), by = Math.max(0, m.loc.y * 2 - 3), bw = full.cols + 6, bh = full.rows + 6;
@@ -356,8 +382,7 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
       // not in TradeCounterRQ: the whole scale range at most once a second (it is slow in JavaScript)
       if (now - walletFullSearch < 1000) return null;
       walletFullSearch = now;
-      let best = 0.78;
-      for (let step = 0; step <= 30; step++) { const hit = tryWallet(g, search, 0.6 + step * 0.05, best); if (hit) { walletCache = hit; best = hit.score; } }
+      walletCache = scanScales(0.7, 0.78, (sc, min) => tryWallet(g, search, sc, min));
       if (walletCache) walletScale = walletCache.scale;
       return walletCache;
     });

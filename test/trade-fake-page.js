@@ -10,6 +10,8 @@ const CASES = [
   { scale: 1, received: [['Карта Воко', null], ['Шкура волка', 37], null, null, null], given: [['Сталь', 5], null, null, null, null], goldL: 0, goldR: 125000 },
   { scale: 1.25, received: [['Карта Огородного пугала', null], null, null, null, null], given: [null, null, null, null, null], goldL: 15000, goldR: 0 },
   { scale: 0.8, received: [null, null, null, null, null], given: [['Карта Алисы', null], ['Карта Воко', null], null, null, null], goldL: 2500000, goldR: 0 },
+  // the game's auto-scaling gives scales between the 5 % steps of the window search (a player at 1920×1080)
+  { scale: 1.17, received: [['Шкура волка', 37], null, null, null, null], given: [null, null, null, null, null], goldL: 0, goldR: 0 },
   // a whole purchase for the history: the backpack has 1 000 000, after the trade 985 000
   { scale: 1, received: [['Карта Воко', null], null, null, null, null], given: [null, null, null, null, null], goldL: 0, goldR: 15000,
     wallet: { x: 1000, y: 600, before: 1000000, after: 985000, closeAt: 7000 } },
