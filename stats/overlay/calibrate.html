@@ -9,6 +9,11 @@
 html, body { margin: 0; height: 100%; background: rgba(8, 6, 4, .35); cursor: crosshair; font-family: "Segoe UI", system-ui, sans-serif; color: #eee4cf; user-select: none; overflow: hidden; }
 .help { position: fixed; top: 40px; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, rgb(34 28 20 / .97), rgb(17 14 10 / .97)); border: 1px solid rgba(230, 184, 92, .55); border-radius: 10px; padding: 14px 18px; max-width: 560px; font-size: 14px; line-height: 1.5; cursor: default; box-shadow: inset 0 1px 0 rgba(255, 220, 150, .08), 0 10px 30px rgba(0, 0, 0, .5); }
 .help b { color: #e6b85c; }
+/* the frame can be drawn right through the hint; while drawing it steps aside */
+.help { pointer-events: none; transition: opacity .15s; }
+body.drawing .help { opacity: 0; }
+/* the target frame is at the top of the screen: its hint goes to the middle */
+body.k-target .help { top: 42%; }
 .help .keys { color: #a89a80; font-size: 13px; margin-top: 6px; }
 .box { position: fixed; border: 2px solid #e6b85c; background: rgba(230, 184, 92, .08); box-shadow: 0 0 0 9999px rgba(0, 0, 0, .25), 0 0 14px rgba(230, 184, 92, .35); }
 .box[hidden] { display: none; }
@@ -46,14 +51,15 @@ html, body { margin: 0; height: 100%; background: rgba(8, 6, 4, .35); cursor: cr
     if (!rect) { box.hidden = true; bar.hidden = true; return; }
     Object.assign(box.style, { left: rect.x + 'px', top: rect.y + 'px', width: rect.w + 'px', height: rect.h + 'px' });
     box.hidden = false;
-    bar.hidden = rect.w < 20 || rect.h < 20;
+    bar.hidden = rect.w < 20 || rect.h < 10;
     const below = rect.y + rect.h + 44 < window.innerHeight;
     Object.assign(bar.style, { left: rect.x + 'px', top: (below ? rect.y + rect.h + 8 : Math.max(8, rect.y - 40)) + 'px' });
   }
-  const save = () => { if (rect && rect.w >= 20 && rect.h >= 20) window.rq.calibDone({ x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.w), h: Math.round(rect.h) }); };
+  const save = () => { if (rect && rect.w >= 20 && rect.h >= 10) window.rq.calibDone({ x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.w), h: Math.round(rect.h) }); };
 
   document.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest('.bar, .help')) return;
+    if (e.button !== 0 || e.target.closest('.bar')) return;
+    document.body.classList.add('drawing');
     start = { x: e.clientX, y: e.clientY };
     rect = { x: start.x, y: start.y, w: 0, h: 0 };
     document.body.setPointerCapture(e.pointerId);
@@ -64,14 +70,23 @@ html, body { margin: 0; height: 100%; background: rgba(8, 6, 4, .35); cursor: cr
     rect = { x: Math.min(start.x, e.clientX), y: Math.min(start.y, e.clientY), w: Math.abs(e.clientX - start.x), h: Math.abs(e.clientY - start.y) };
     show();
   });
-  document.addEventListener('pointerup', () => { start = null; show(); });
+  document.addEventListener('pointerup', () => { start = null; document.body.classList.remove('drawing'); show(); });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') window.rq.calibCancel();
     if (e.key === 'Enter') save();
   });
   document.getElementById('ok').onclick = save;
   document.getElementById('cancel').onclick = () => window.rq.calibCancel();
-  window.rq.onCalibInit((d) => { if (d && d.current) { rect = d.current; show(); } });
+  window.rq.onCalibInit((d) => {
+    // the target frame has its own hint
+    if (d && (d.kind === 'mob' || d.kind === 'boss' || d.kind === 'target')) {
+      const boss = d.kind === 'boss';
+      document.getElementById('calHelp').innerHTML = boss ? T.calHelpBoss : T.calHelpTarget;
+      document.title = boss ? T.calBoss : T.calTarget;
+      document.body.classList.add('k-target');
+    }
+    if (d && d.current) { rect = d.current; show(); }
+  });
 })();
 </script>
 </body>

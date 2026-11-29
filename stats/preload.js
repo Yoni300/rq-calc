@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('rq', {
   dragEnd: () => ipcRenderer.send('overlay:drag-end'),
   action: (name) => ipcRenderer.send('overlay:action', name),
   save: (name) => ipcRenderer.send('overlay:save', name),
+  setHp: (mob, hp) => ipcRenderer.send('overlay:hp', mob, hp),
+  size: (h) => ipcRenderer.send('overlay:size', h),
   onCalibInit: (cb) => ipcRenderer.on('calib:init', (_e, d) => cb(d)),
   calibDone: (rect) => ipcRenderer.send('calib:done', rect),
   calibCancel: () => ipcRenderer.send('calib:cancel'),

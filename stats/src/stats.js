@@ -3,6 +3,10 @@
 const DPS_WINDOW_MS = 10_000;
 const CHART_BUCKETS = 60;  // 60 bars x 2 s = last 2 minutes
 const CHART_STEP_MS = 2_000;
+// a fight with one target (by name) ends when it dies, or after this long without a hit on it
+const FIGHT_GAP_MS = 60_000;
+const FIGHTS_KEPT = 30;
+const nameKey = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
 
 // activeMs: session time without the time the app was closed (defaults to now - start).
 function computeStats(events, start, now, activeMs) {
@@ -17,13 +21,22 @@ function computeStats(events, start, now, activeMs) {
   const items = new Map();
   const dmg = [];
   const feed = [];
+  // damage per target: what share of its HP you took off (the HP comes later, from the mob list: stats/index.js)
+  const open = new Map(), fights = [];
+  const closeFight = (f) => { fights.push(f); };
 
   for (const e of events) {
     switch (e.type) {
-      case 'dmg':
+      case 'dmg': {
         dealt += e.amount; hits++; dmg.push(e);
         if (e.amount > maxHit.amount) maxHit = { amount: e.amount, target: e.target };
+        const k = nameKey(e.target);
+        let f = open.get(k);
+        if (f && e.time - f.end > FIGHT_GAP_MS) { closeFight(f); f = null; }
+        if (!f) open.set(k, f = { name: e.target, start: e.time, end: e.time, dmg: 0, hits: 0, killed: false });
+        f.dmg += e.amount; f.hits++; f.end = e.time;
         break;
+      }
       case 'miss': misses++; break;
       case 'recv': recv += e.amount; break;
       case 'heal': heal += e.amount; break;
@@ -34,6 +47,8 @@ function computeStats(events, start, now, activeMs) {
         k.count++; k.exp += e.exp;
         kills.set(e.mob, k);
         exp += e.exp;
+        const f = open.get(nameKey(e.mob));
+        if (f) { f.killed = true; f.end = Math.max(f.end, e.time); open.delete(nameKey(e.mob)); closeFight(f); }
         break;
       }
       case 'item': {
@@ -47,6 +62,21 @@ function computeStats(events, start, now, activeMs) {
     }
     if (e.type !== 'dmg' && e.type !== 'miss' && e.type !== 'other') feed.push(e);
   }
+
+  for (const f of open.values()) closeFight(f);
+  // newest first; «active»: no kill yet and hit within the last minute
+  const fightList = fights.sort((a, b) => b.end - a.end).slice(0, FIGHTS_KEPT)
+    .map((f) => ({ ...f, active: !f.killed && now - f.end <= FIGHT_GAP_MS }));
+  // the same per mob: how many fights, all the damage, the last fight (the share of HP per fight comes with the HP)
+  const byMob = new Map();
+  for (const f of fights) {
+    const k = nameKey(f.name);
+    const t = byMob.get(k) || { name: f.name, fights: 0, kills: 0, dmg: 0, last: 0, lastDmg: 0 };
+    t.fights++; t.dmg += f.dmg; if (f.killed) t.kills++;
+    if (f.end >= t.last) { t.last = f.end; t.lastDmg = f.dmg; }
+    byMob.set(k, t);
+  }
+  const targets = [...byMob.values()].sort((a, b) => b.last - a.last);
 
   let dpsSum = 0;
   for (const d of dmg) if (d.time > now - DPS_WINDOW_MS && d.time <= now) dpsSum += d.amount;
@@ -96,6 +126,8 @@ function computeStats(events, start, now, activeMs) {
     cards: itemList.filter((it) => it.card).reduce((s, it) => s + it.qty, 0),
     chart,
     timeline: { stepMs: tlStep, values: timeline },
+    fights: fightList,
+    targets,
     feed: feed.slice(-6).map((e) => ({ type: e.type, text: e.text, time: e.time })),
   };
 }

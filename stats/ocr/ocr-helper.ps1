@@ -1,11 +1,14 @@
 # Reads text from a part of the screen with the OCR built into Windows (Russian).
 # Prints one JSON line per change: {"type":"frame","t":<ms>,"w":<width>,"lines":[{"text","x","y","r"}]}
 # Test on an image: powershell -File ocr-helper.ps1 -ImagePath chat.png
+# -EmitImage: each frame also carries "img", the picture scaled by -Scale as base64 PNG, and "scale" (the target frame's numbers are read
+# from it by Tesseract in stats/index.js: Windows OCR often takes the "/" in "95066/1000000" for "1")
 param(
   [int]$X = 0, [int]$Y = 0, [int]$W = 0, [int]$H = 0,
   [int]$IntervalMs = 250, [int]$Scale = 2, [int]$ParentPid = 0,
-  [string]$ImagePath = ''
+  [string]$ImagePath = '', [switch]$EmitImage
 )
+$script:lastImg = $null
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
@@ -34,6 +37,22 @@ function Await($op, [Type]$type) {
   $task.Result
 }
 
+# a grayscale copy made with a color matrix, as base64 PNG
+function Variant([System.Drawing.Bitmap]$src, [single[][]]$m) {
+  $out = New-Object System.Drawing.Bitmap $src.Width, $src.Height
+  $g = [System.Drawing.Graphics]::FromImage($out)
+  $ia = New-Object System.Drawing.Imaging.ImageAttributes
+  $ia.SetColorMatrix((New-Object System.Drawing.Imaging.ColorMatrix (, $m)))
+  $g.DrawImage($src, (New-Object System.Drawing.Rectangle 0, 0, $src.Width, $src.Height), 0, 0, $src.Width, $src.Height, [System.Drawing.GraphicsUnit]::Pixel, $ia)
+  $g.Dispose(); $ia.Dispose()
+  $pm = New-Object System.IO.MemoryStream
+  $out.Save($pm, [System.Drawing.Imaging.ImageFormat]::Png)
+  $out.Dispose()
+  $b64 = [Convert]::ToBase64String($pm.ToArray())
+  $pm.Dispose()
+  return $b64
+}
+
 function Recognize([System.Drawing.Bitmap]$src) {
   $bw = $src.Width * $Scale; $bh = $src.Height * $Scale
   $big = New-Object System.Drawing.Bitmap $bw, $bh
@@ -41,6 +60,15 @@ function Recognize([System.Drawing.Bitmap]$src) {
   $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
   $g.DrawImage($src, 0, 0, $bw, $bh)
   $g.Dispose()
+  if ($EmitImage) {
+    # two copies with dark text on light, for Tesseract: the HP bar is green or black, its numbers white or dark
+    #   light text (white on green / black): 1 - (R + B) / 2   (white is high in R and B, green and black are low)
+    #   dark text (dark on green):          G
+    $script:lastImg = @(
+      (Variant $big ([single[][]]@([single[]]@(-0.5, -0.5, -0.5, 0, 0), [single[]]@(0, 0, 0, 0, 0), [single[]]@(-0.5, -0.5, -0.5, 0, 0), [single[]]@(0, 0, 0, 1, 0), [single[]]@(1, 1, 1, 0, 1)))),
+      (Variant $big ([single[][]]@([single[]]@(0, 0, 0, 0, 0), [single[]]@(1, 1, 1, 0, 0), [single[]]@(0, 0, 0, 0, 0), [single[]]@(0, 0, 0, 1, 0), [single[]]@(0, 0, 0, 0, 1))))
+    )
+  }
   $ms = New-Object System.IO.MemoryStream
   $big.Save($ms, [System.Drawing.Imaging.ImageFormat]::Bmp)
   $big.Dispose()
@@ -57,7 +85,8 @@ function Recognize([System.Drawing.Bitmap]$src) {
     $a = $words[0].BoundingRect; $z = $words[$words.Count - 1].BoundingRect
     $ws = New-Object System.Collections.ArrayList
     foreach ($wd in $words) { [void]$ws.Add(@{ t = $wd.Text; x = [int]($wd.BoundingRect.X / $Scale) }) }
-    [void]$out.Add(@{ text = $line.Text; x = [int]($a.X / $Scale); y = [int]($a.Y / $Scale); r = [int](($z.X + $z.Width) / $Scale); words = $ws })
+    $bot = 0; foreach ($wd in $words) { $bb = $wd.BoundingRect.Y + $wd.BoundingRect.Height; if ($bb -gt $bot) { $bot = $bb } }
+    [void]$out.Add(@{ text = $line.Text; x = [int]($a.X / $Scale); y = [int]($a.Y / $Scale); r = [int](($z.X + $z.Width) / $Scale); b = [int]($bot / $Scale); words = $ws })
   }
   return , $out
 }
@@ -67,7 +96,9 @@ function Now() { [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
 if ($ImagePath) {
   $img = [System.Drawing.Bitmap]::FromFile($ImagePath)
   $lines = Recognize $img
-  Emit @{ type = 'frame'; t = (Now); w = $img.Width; lines = $lines }
+  $fr = @{ type = 'frame'; t = (Now); w = $img.Width; h = $img.Height; lines = $lines }
+  if ($EmitImage) { $fr.img = $script:lastImg; $fr.scale = $Scale }
+  Emit $fr
   $img.Dispose()
   exit 0
 }
@@ -95,7 +126,9 @@ while ($true) {
       $prev = $hash
       $t = Now
       $lines = Recognize $cap
-      Emit @{ type = 'frame'; t = $t; w = $W; lines = $lines }
+      $fr = @{ type = 'frame'; t = $t; w = $W; h = $H; lines = $lines }
+      if ($EmitImage) { $fr.img = $script:lastImg; $fr.scale = $Scale }
+      Emit $fr
     }
   } catch {
     Emit @{ type = 'error'; message = $_.Exception.Message }

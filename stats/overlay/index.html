@@ -96,12 +96,83 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
 .spark .ar { fill: url(#gSpark); }
 
 .strip { display: flex; margin-left: -1px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(0, 0, 0, .18); }
-.strip > div { flex: 1 1 0; padding: 6px 12px 7px; display: flex; flex-direction: column; gap: 1px; min-width: 0; border-left: 1px solid var(--line); }
+.strip > .it { flex: 1 1 0; min-width: 0; border-left: 1px solid var(--line); }
+.mini { padding: 6px 12px 7px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.hud > .it { flex: 1 1 0; min-width: 0; display: flex; }
+.hud > .it > .tile { flex: 1 1 auto; }
+/* ---------- the layout (stats overlay keeps it in localStorage rqs.layout) ---------- */
+.lay { display: flex; flex-direction: column; }
+.it { position: relative; min-width: 0; }
+.wb { padding: 8px 10px; }
+.it.k-wide + .it.k-wide > .wb { padding-top: 2px; }
+.strip + .it.k-wide > .wb, .hud + .it.k-wide > .wb { padding-top: 8px; }
+.tabsblk .pane { display: flex; flex-direction: column; gap: 8px; }
+.tabsblk .pane > .stats { padding: 0; }
+.blk .stats { padding: 0; }
+.fights { margin-bottom: 0 !important; }
 .strip span { display: flex; align-items: center; font-size: 11px; color: var(--muted); white-space: nowrap; }
 .strip b { font-size: 15px; font-weight: 700; }
 
-.ov.compact .body, .ov.compact .feed { display: none; }
+/* the current target: how much of its HP your hits took off */
+.tgt { display: flex; align-items: center; gap: 10px; padding: 7px 12px 8px; border-bottom: 1px solid var(--line); background: rgba(0, 0, 0, .14); }
+.tgt .pic { width: 28px; height: 28px; }
+.tg-main { flex: 1; min-width: 0; }
+.tg-top { display: flex; align-items: baseline; gap: 8px; }
+.tg-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.tg-st { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); white-space: nowrap; }
+.tg-st.tg-on { color: var(--recv); } .tg-st.tg-done { color: var(--heal); }
+.tg-bar { height: 5px; margin-top: 4px; border-radius: 3px; background: rgba(255, 255, 255, .06); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .4); }
+.tg-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b07a0c, var(--dmg)); transition: width .25s ease-out; }
+.tg-v { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+.tg-v b { font-size: 17px; line-height: 1.1; color: var(--dmg); text-shadow: 0 1px 0 #000; }
+.tg-v small { font-size: 11px; color: var(--muted); white-space: nowrap; cursor: pointer; border-bottom: 1px dashed transparent; }
+.tg-v small:hover { color: var(--gold-hi); border-bottom-color: var(--line-3); }
+.tg-v small.own { color: var(--accent); }
+.tg-hp { display: flex; gap: 4px; margin-top: 2px; }
+.tg-hp input { width: 110px; font: inherit; font-size: 12px; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-3); background: rgba(0, 0, 0, .5); color: var(--fg); outline: none; text-align: right; }
+.tg-hp button { font: 700 11.5px var(--f-body); padding: 0 8px; border-radius: 5px; cursor: pointer; border: 1px solid var(--p-border); color: var(--on-gold); background: linear-gradient(180deg, var(--p1), var(--gold-2) 55%, var(--p3)); }
+.fights { padding: 8px 9px 7px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 7px; background: rgba(0, 0, 0, .2); }
+.fights .list { max-height: 150px; }
+.f-grid { grid-template-columns: minmax(0, 1fr) 52px 70px; }
+.f-grid .ct { color: var(--dmg); }
+.f-grid .fd { text-align: right; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.f-grid .ok { color: var(--heal); font-size: 11px; margin-left: 4px; }
+.f-grid .fn { color: var(--dim); font-size: 11px; font-weight: 600; margin-left: 5px; }
+
+/* collapsed: the numbers and the current target only */
+.ov.compact .it.k-wide:not([data-b="target"]) { display: none; }
 .ov.compact .strip { border-bottom: 0; }
+/* the edit mode: drag a block, ✕ removes it */
+.eb { display: none; position: absolute; top: -1px; right: 4px; z-index: 5; align-items: center; gap: 3px; pointer-events: auto; }
+.ov.editing .eb { display: flex; }
+.eb-n { font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--on-gold); background: var(--gold-2); border-radius: 0 0 4px 4px; padding: 0 6px 1px; line-height: 14px; }
+.it.k-tile .eb-n, .it.k-mini .eb-n { display: none; }
+.eb-x { width: 17px; height: 15px; display: grid; place-items: center; padding: 0; font: 700 10px var(--f-body); border-radius: 0 0 4px 4px; cursor: pointer; color: #ffd4cf; background: rgba(120, 30, 24, .9); border: 1px solid rgba(255, 90, 79, .7); border-top: 0; }
+.eb-x:hover { background: rgba(170, 40, 30, .95); }
+.ov.editing .it { outline: 1px dashed rgba(230, 184, 92, .45); outline-offset: -3px; cursor: grab; }
+.ov.editing .it.k-wide { padding-top: 13px; }
+.ov.editing .it.drag { opacity: .35; }
+.ov.editing .it.o-up { box-shadow: inset 0 3px 0 var(--accent); }
+.ov.editing .it.o-down { box-shadow: inset 0 -3px 0 var(--accent); }
+.ov.editing .it.o-left { box-shadow: inset 3px 0 0 var(--accent); }
+.ov.editing .it.o-right { box-shadow: inset -3px 0 0 var(--accent); }
+.edbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px 10px; border-top: 1px solid var(--line-2); background: rgba(0, 0, 0, .3); }
+.edbar .ed-h { flex-basis: 100%; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.edbar select, .tabed select { font: inherit; font-size: 12.5px; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line-2); background: #1c1710; color: var(--fg); cursor: pointer; }
+.edbar select { flex: 1; min-width: 0; }
+.edbar .done { margin: 0; padding: 4px 14px; }
+.ebtn { font: inherit; font-size: 12.5px; font-weight: 600; padding: 4px 12px; border-radius: 6px; cursor: pointer; border: 1px solid var(--line-2); background: rgba(0, 0, 0, .3); color: var(--muted); }
+.ebtn:hover { color: var(--fg); border-color: var(--line-3); }
+.set-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.tg-v small.game { color: var(--heal); }
+.tabed { margin: 8px 10px 10px; padding: 8px 9px; border: 1px dashed var(--line-3); border-radius: 7px; background: rgba(0, 0, 0, .25); }
+.tabed-h { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.tabed-r { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 5px; }
+.tabed-n { font-size: 11px; font-weight: 700; color: var(--dim); width: 14px; }
+.tabed .chip { cursor: default; padding: 1px 4px 1px 9px; gap: 4px; }
+.tabed .chip button { border: 0; background: none; color: var(--dim); cursor: pointer; font: 700 11px var(--f-body); padding: 0 3px; }
+.tabed .chip button:hover { color: var(--recv); }
+.tabed .empty { padding: 4px 0 8px; text-align: left; }
 
 /* ---------- settings ---------- */
 .ov.set-open > :not(.head):not(.settings):not(svg) { display: none !important; }
@@ -178,7 +249,7 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
 .chart-x { display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); margin-top: 4px; }
 
 /* ---------- last events ---------- */
-.feed { border-top: 1px solid var(--line-2); padding: 8px 12px 10px; background: rgba(0, 0, 0, .25); }
+.feed { border-top: 1px solid var(--line-2); border-bottom: 1px solid transparent; padding: 8px 12px 10px; background: rgba(0, 0, 0, .25); }
 .feed-h { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); margin: 0 0 5px; }
 .feed ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; min-height: 84px; justify-content: flex-end; font-size: 12.5px; }
 .feed li { overflow-wrap: anywhere; line-height: 1.3; }
@@ -235,42 +306,48 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
       <button class="chip" data-lang="ru">Русский</button>
       <button class="chip" data-lang="en">English</button>
     </div>
-    <h4 data-i18n="show"></h4>
-    <div class="opts" id="opts"></div>
+    <h4 data-i18n="layout"></h4>
+    <div class="set-btns"><button class="ebtn" id="bLayout" data-i18n="edStart"></button><button class="ebtn" id="bCalT" data-i18n="calTarget"></button><button class="ebtn" id="bCalB" data-i18n="calBoss"></button></div>
     <h4 data-i18n="alpha"></h4>
     <label class="alpha" for="alpha"><input type="range" id="alpha" min="40" max="100" step="2"></label>
     <button class="done" id="bDone" data-i18n="done"></button>
   </div>
 
-  <div class="hud" id="hud">
-    <div class="tile t-dps" data-k="dps"><span class="lbl"><img class="ic" src="icons/sword.png" alt="">DPS</span><span class="val" id="vDps">0</span>
-      <svg class="spark" viewBox="0 0 100 20" preserveAspectRatio="none"><path class="ar" id="spA"></path><path class="ln" id="spL"></path></svg></div>
-    <div class="tile t-gold" data-k="gold"><span class="lbl"><img class="ic" src="icons/gold.png" alt=""><span data-i18n="gold"></span></span><span class="val" id="vGold">0</span><span class="sub"></span></div>
-    <div class="tile t-exp" data-k="exp"><span class="lbl"><img class="ic" src="icons/exp.png" alt=""><span data-i18n="exp"></span></span><span class="val" id="vExp">0</span><span class="sub"></span></div>
-  </div>
-  <div class="strip" id="strip">
-    <div data-k="kills"><span><img class="ic" src="icons/kills.png" alt=""><span data-i18n="kills"></span></span><b id="vKills">0</b></div>
-    <div data-k="items"><span><img class="ic" src="icons/loot.png" alt=""><span data-i18n="items"></span></span><b id="vItems">0</b></div>
-    <div data-k="level"><span><img class="ic" src="icons/level.png" alt=""><span data-i18n="level"></span></span><b id="vLvl">—</b></div>
+  <div class="lay" id="lay"></div>
+  <div class="edbar" id="edbar" hidden>
+    <div class="ed-h" data-i18n="edHint"></div>
+    <select id="edAdd"></select>
+    <button class="ebtn" id="edReset" data-i18n="edReset"></button>
+    <button class="done" id="edDone" data-i18n="edDone"></button>
   </div>
 
-  <div class="body" id="body">
-    <nav class="tabs">
-      <button class="tab" data-tab="mobs"><img class="ic" src="icons/mobs.png" alt=""><span data-i18n="tabMobs"></span><span class="n" id="nMobs"></span></button>
-      <button class="tab" data-tab="loot"><img class="ic" src="icons/loot.png" alt=""><span data-i18n="tabLoot"></span><span class="n" id="nLoot"></span></button>
-      <button class="tab" data-tab="combat"><img class="ic" src="icons/sword.png" alt=""><span data-i18n="tabCombat"></span></button>
-    </nav>
-    <div class="pane" id="p-mobs">
+  <!-- every block lives here until the layout puts it in place (the ids stay unique: each block is shown once) -->
+  <div id="blocks" hidden>
+    <div class="tile t-dps" data-b="dps"><span class="lbl"><img class="ic" src="icons/sword.png" alt="">DPS</span><span class="val" id="vDps">0</span>
+      <svg class="spark" viewBox="0 0 100 20" preserveAspectRatio="none"><path class="ar" id="spA"></path><path class="ln" id="spL"></path></svg></div>
+    <div class="tile t-gold" data-b="gold"><span class="lbl"><img class="ic" src="icons/gold.png" alt=""><span data-i18n="gold"></span></span><span class="val" id="vGold">0</span><span class="sub"></span></div>
+    <div class="tile t-exp" data-b="exp"><span class="lbl"><img class="ic" src="icons/exp.png" alt=""><span data-i18n="exp"></span></span><span class="val" id="vExp">0</span><span class="sub"></span></div>
+    <div class="mini" data-b="kills"><span><img class="ic" src="icons/kills.png" alt=""><span data-i18n="kills"></span></span><b id="vKills">0</b></div>
+    <div class="mini" data-b="items"><span><img class="ic" src="icons/loot.png" alt=""><span data-i18n="items"></span></span><b id="vItems">0</b></div>
+    <div class="mini" data-b="level"><span><img class="ic" src="icons/level.png" alt=""><span data-i18n="level"></span></span><b id="vLvl">—</b></div>
+
+    <div class="tgt" id="tgt" data-b="target" hidden>
+      <span id="tgPic"></span>
+      <div class="tg-main"><div class="tg-top"><span class="tg-name" id="tgName"></span><span class="tg-st" id="tgSt"></span></div><div class="tg-bar"><i id="tgBar"></i></div></div>
+      <div class="tg-v"><b id="tgPct"></b><small id="tgDmg"></small><form class="tg-hp" id="tgHp" hidden><input id="tgHpIn" autocomplete="off"><button type="submit">OK</button></form></div>
+    </div>
+
+    <div class="blk" data-b="mobs">
       <div class="sum"><span><span data-i18n="totalKilled"></span> <b id="mTotal">0</b></span><span id="mKinds"></span></div>
       <div class="cols m-grid"><span data-i18n="colMob"></span><span data-i18n="colKilled"></span></div>
       <ul class="list" id="mobList"></ul>
     </div>
-    <div class="pane" id="p-loot" hidden>
+    <div class="blk" data-b="loot">
       <div class="chips" id="chips"></div>
       <div class="cols l-grid"><span data-i18n="colItem"></span><span data-i18n="colQty"></span></div>
       <ul class="list" id="lootList"></ul>
     </div>
-    <div class="pane" id="p-combat" hidden>
+    <div class="blk" data-b="cstats">
       <div class="stats">
         <div class="st"><div class="k"><img class="ic" src="icons/sword.png" alt=""><span data-i18n="dealt"></span></div><div class="v c-dmg" id="cDealt">0</div></div>
         <div class="st"><div class="k"><img class="ic" src="icons/shield.png" alt=""><span data-i18n="recv"></span></div><div class="v c-recv" id="cRecv">0</div></div>
@@ -279,17 +356,20 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
         <div class="st"><div class="k" data-i18n="avgDps"></div><div class="v" id="cAvg">0</div><div class="s" data-i18n="perSession"></div></div>
         <div class="st"><div class="k" data-i18n="peakDps"></div><div class="v" id="cPeak">0</div><div class="s" id="cAcc"></div></div>
       </div>
-      <div class="chart">
-        <div class="chart-h"><span data-i18n="chartTitle"></span><span><span data-i18n="max"></span> <b id="chMax">0</b></span></div>
-        <svg viewBox="0 0 300 80" preserveAspectRatio="none" id="chart"></svg>
-        <div class="chart-x"><span data-i18n="m2"></span><span data-i18n="m1"></span><span data-i18n="now"></span></div>
-      </div>
     </div>
-  </div>
-
-  <div class="feed" data-k="feed">
-    <div class="feed-h"><span id="srcScreen"></span><span id="srcFile"></span></div>
-    <ol id="feed"></ol>
+    <div class="fights" data-b="fights">
+      <div class="chart-h"><span data-i18n="byTarget"></span></div>
+      <ul class="list" id="fightList"></ul>
+    </div>
+    <div class="chart" data-b="chart">
+      <div class="chart-h"><span data-i18n="chartTitle"></span><span><span data-i18n="max"></span> <b id="chMax">0</b></span></div>
+      <svg viewBox="0 0 300 80" preserveAspectRatio="none" id="chart"></svg>
+      <div class="chart-x"><span data-i18n="m2"></span><span data-i18n="m1"></span><span data-i18n="now"></span></div>
+    </div>
+    <div class="feed" data-b="feed">
+      <div class="feed-h"><span id="srcScreen"></span><span id="srcFile"></span></div>
+      <ol id="feed"></ol>
+    </div>
   </div>
 </section>
 
@@ -304,6 +384,11 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
   let lang = [store.get('lang', null), new URLSearchParams(location.search).get('lang'), 'uk'].find((l) => l && RQ_I18N[l]);
   let T = RQ_I18N[lang];
   let nf = new Intl.NumberFormat(LOCALE[lang]);
+  let nf1 = new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 1 });
+  // the share of a mob's HP: 0,4 %, 7,5 %, 34 %. The chat gives a hit's full damage, so a big hit on a weak mob is more than
+  // its HP (and mobs that share a name add up): shown as 100 %, the exact numbers are in the tip
+  const pctOf = (f) => (f.hp ? (f.dmg / f.hp * 100) : null);
+  const pctTxt = (p) => p == null ? '—' : (p >= 100 ? '100' : p < 10 ? nf1.format(p) : nf.format(Math.round(p))) + '%';
   const fmt = (n) => nf.format(Math.round(n || 0));
   const big = (n) => n >= 1e6 ? nf.format(Math.round(n / 1e4) / 100) + T.million : fmt(n);
   const pad = (n) => String(n).padStart(2, '0');
@@ -325,7 +410,6 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
   const FEED_IMG = { kill: img('kills'), item: img('loot'), gold: img('gold'), level: img('level'), heal: img('heal'), recv: img('shield') };
 
   let S = null;
-  let tab = store.get('tab', 'mobs');
   let cat = 'all';
   const ov = $('ov');
 
@@ -389,25 +473,9 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     store.set('compact', on ? '1' : '0');
   };
   $('bCompact').onclick = () => setCompact(!ov.classList.contains('compact'));
-  document.querySelectorAll('.tab').forEach((b) => b.onclick = () => setTab(b.dataset.tab));
   $('chips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) { cat = b.dataset.cat; render(); } };
 
-  // ----- settings: language, show / hide each part, opacity -----
-  const OPTS = [['dps', 'DPS'], ['gold', 'gold'], ['exp', 'exp'], ['kills', 'kills'], ['items', 'items'], ['level', 'level'],
-    ['mobs', 'optMobs'], ['loot', 'optLoot'], ['combat', 'optCombat'], ['feed', 'optFeed']];
-  let hiddenSet;
-  try { hiddenSet = new Set(JSON.parse(store.get('hidden', '[]'))); } catch { hiddenSet = new Set(); }
-  function renderOpts() {
-    $('opts').innerHTML = OPTS.map(([k, label]) =>
-      '<label for="opt-' + k + '"><input type="checkbox" id="opt-' + k + '" data-opt="' + k + '"' + (hiddenSet.has(k) ? '' : ' checked') + '>' + esc(T[label] || label) + '</label>').join('');
-  }
-  $('opts').addEventListener('change', (e) => {
-    const k = e.target.dataset.opt;
-    if (!k) return;
-    if (e.target.checked) hiddenSet.delete(k); else hiddenSet.add(k);
-    store.set('hidden', JSON.stringify([...hiddenSet]));
-    applyVisibility();
-  });
+  // ----- settings: language, the layout, opacity -----
   $('langs').addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) { store.set('lang', b.dataset.lang); setLang(b.dataset.lang); } });
   const alpha = Number(store.get('alpha', '88'));
   $('alpha').value = alpha;
@@ -419,36 +487,203 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
 
   function setLang(l) {
     if (!RQ_I18N[l]) return;
-    lang = l; T = RQ_I18N[l]; nf = new Intl.NumberFormat(LOCALE[l]);
+    lang = l; T = RQ_I18N[l]; nf = new Intl.NumberFormat(LOCALE[l]); nf1 = new Intl.NumberFormat(LOCALE[l], { maximumFractionDigits: 1 });
     // remembered only when chosen here (the chip click); otherwise the overlay follows RQ Tools
     document.documentElement.lang = l;
     document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = T[el.dataset.i18n] ?? ''; });
     document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = T[el.dataset.i18nTitle] ?? ''; });
     document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
     $('hint').dataset.html = '';
-    renderOpts();
+    buildLayout();
     disarm();
     setCompact(ov.classList.contains('compact'));
     render();
   }
 
-  function applyVisibility() {
-    document.querySelectorAll('[data-k]').forEach((el) => { el.hidden = hiddenSet.has(el.dataset.k); });
-    document.querySelectorAll('.tab').forEach((b) => { b.hidden = hiddenSet.has(b.dataset.tab); });
-    $('hud').hidden = ['dps', 'gold', 'exp'].every((k) => hiddenSet.has(k));
-    $('strip').hidden = ['kills', 'items', 'level'].every((k) => hiddenSet.has(k));
-    const tabs = ['mobs', 'loot', 'combat'].filter((k) => !hiddenSet.has(k));
-    $('body').hidden = tabs.length === 0;
-    if (tabs.length && !tabs.includes(tab)) setTab(tabs[0]);
+  // ----- the layout: blocks in a column; small numbers stand side by side (3 in a row); the «tabs» block shows
+  // one tab at a time, each tab one or more blocks. Each block is shown once. Saved in rqs.layout. -----
+  const BLOCKS = {
+    dps: { kind: 'tile', label: () => 'DPS', icon: 'sword' },
+    gold: { kind: 'tile', label: () => T.gold, icon: 'gold' },
+    exp: { kind: 'tile', label: () => T.exp, icon: 'exp' },
+    kills: { kind: 'mini', label: () => T.kills, icon: 'kills' },
+    items: { kind: 'mini', label: () => T.items, icon: 'loot' },
+    level: { kind: 'mini', label: () => T.level, icon: 'level' },
+    target: { kind: 'wide', label: () => T.optTarget, tab: () => T.tabTarget, icon: 'mobs', bare: true },
+    mobs: { kind: 'wide', label: () => T.tabMobs, icon: 'mobs', count: 'mobs' },
+    loot: { kind: 'wide', label: () => T.tabLoot, icon: 'loot', count: 'loot' },
+    cstats: { kind: 'wide', label: () => T.tabCombat, icon: 'sword' },
+    fights: { kind: 'wide', label: () => T.blkFights, tab: () => T.tabFights, icon: 'sword' },
+    chart: { kind: 'wide', label: () => T.blkChart, tab: () => T.tabChart, icon: 'sword' },
+    feed: { kind: 'wide', label: () => T.optFeed, tab: () => T.tabFeed, icon: 'kills', bare: true },
+    tabs: { kind: 'wide', label: () => T.blkTabs, icon: 'loot', bare: true },
+  };
+  // as the overlay looked before: numbers, the target, tabs «Мобы / Лут / Бой», the last events
+  const DEFAULT_LAYOUT = { stack: ['dps', 'gold', 'exp', 'kills', 'items', 'level', 'target', 'tabs', 'feed'], tabs: [['mobs'], ['loot'], ['cstats', 'fights', 'chart']] };
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  function cleanLayout(L) {
+    const seen = new Set();
+    const ok = (b) => !!BLOCKS[b] && !seen.has(b) && (seen.add(b), true);
+    const stack = (Array.isArray(L && L.stack) ? L.stack : []).filter(ok);
+    const tabs = (Array.isArray(L && L.tabs) ? L.tabs : []).map((t) => (Array.isArray(t) ? t : []).filter((b) => b !== 'tabs' && BLOCKS[b] && BLOCKS[b].kind === 'wide' && ok(b))).filter((t) => t.length);
+    return { stack, tabs };
   }
+  function loadLayout() {
+    let L = null;
+    try { L = JSON.parse(store.get('layout', 'null')); } catch { L = null; }
+    if (L) return cleanLayout(L);
+    // the first time: what the old «show» checkboxes switched off stays off
+    let old = [];
+    try { old = JSON.parse(store.get('hidden', '[]')); } catch { old = []; }
+    const off = new Set(old.flatMap((k) => (k === 'combat' ? ['cstats', 'fights', 'chart'] : [k])));
+    L = clone(DEFAULT_LAYOUT);
+    L.stack = L.stack.filter((b) => !off.has(b));
+    L.tabs = L.tabs.map((t) => t.filter((b) => !off.has(b))).filter((t) => t.length);
+    if (!L.tabs.length) L.stack = L.stack.filter((b) => b !== 'tabs');
+    return cleanLayout(L);
+  }
+  let layout = loadLayout();
+  let tabIdx = Number(store.get('tabIdx', '0')) || 0;
+  let editing = false;
+  const EL = {};
+  document.querySelectorAll('#blocks [data-b]').forEach((el) => { EL[el.dataset.b] = el; });
+  const saveLayout = () => store.set('layout', JSON.stringify(layout));
+  const freeBlocks = () => { const used = new Set([...layout.stack, ...layout.tabs.flat()]); return Object.keys(BLOCKS).filter((b) => !used.has(b)); };
 
-  function setTab(t) {
-    tab = ['mobs', 'loot', 'combat'].includes(t) ? t : 'mobs';
-    store.set('tab', tab);
-    document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
-    for (const k of ['mobs', 'loot', 'combat']) $('p-' + k).hidden = k !== tab;
+  function buildLayout() {
+    // every block back into the holder, then out in the layout's order
+    const holder = $('blocks');
+    for (const el of Object.values(EL)) holder.append(el);
+    const lay = $('lay');
+    lay.innerHTML = '';
+    let row = null;
+    for (const b of layout.stack) {
+      const k = BLOCKS[b].kind;
+      if (k === 'tile' || k === 'mini') {
+        if (!row || row.dataset.kind !== k || row.children.length >= 3) {
+          row = document.createElement('div'); row.className = k === 'tile' ? 'hud' : 'strip'; row.dataset.kind = k; lay.append(row);
+        }
+        row.append(wrap(b));
+      } else { row = null; lay.append(wrap(b)); }
+    }
+    ov.classList.toggle('editing', editing);
+    $('edbar').hidden = !editing;
+    const free = freeBlocks();
+    $('edAdd').innerHTML = '<option value="">' + esc(T.edAdd) + '</option>' + free.map((b) => '<option value="' + b + '">' + esc(BLOCKS[b].label()) + '</option>').join('');
+    $('edAdd').disabled = !free.length;
     render();
   }
+  function wrap(b) {
+    const B = BLOCKS[b];
+    const it = document.createElement('div');
+    it.className = 'it k-' + B.kind; it.dataset.b = b; it.draggable = editing;
+    const content = b === 'tabs' ? buildTabs() : EL[b];
+    if (B.kind === 'wide' && !B.bare) { const w = document.createElement('div'); w.className = 'wb'; w.append(content); it.append(w); } else it.append(content);
+    const eb = document.createElement('div'); eb.className = 'eb';
+    eb.innerHTML = '<span class="eb-n">' + esc(B.label()) + '</span><button class="eb-x" title="' + esc(T.edRemove) + '">✕</button>';
+    eb.querySelector('.eb-x').onclick = () => removeBlock(b);
+    it.append(eb);
+    return it;
+  }
+  function buildTabs() {
+    const box = document.createElement('div'); box.className = 'tabsblk';
+    if (layout.tabs.length) {
+      if (tabIdx >= layout.tabs.length) tabIdx = 0;
+      const nav = document.createElement('nav'); nav.className = 'tabs';
+      layout.tabs.forEach((t, i) => {
+        const B = BLOCKS[t[0]];
+        const btn = document.createElement('button'); btn.className = 'tab'; btn.setAttribute('aria-selected', String(i === tabIdx));
+        btn.innerHTML = img(B.icon) + '<span>' + esc((B.tab || B.label)()) + '</span>' + (B.count ? '<span class="n" data-n="' + B.count + '"></span>' : '');
+        btn.onclick = () => { tabIdx = i; store.set('tabIdx', String(i)); buildLayout(); };
+        nav.append(btn);
+      });
+      const pane = document.createElement('div'); pane.className = 'pane';
+      for (const b of layout.tabs[tabIdx]) pane.append(EL[b]);
+      box.append(nav, pane);
+    }
+    if (editing) box.append(tabsEditor());
+    return box;
+  }
+  // in the edit mode, under the tabs: what each tab holds, ✕ takes a block out, + puts a free one in
+  function tabsEditor() {
+    const ed = document.createElement('div'); ed.className = 'tabed';
+    const free = freeBlocks().filter((b) => BLOCKS[b].kind === 'wide' && b !== 'tabs');
+    const opts = '<option value="">+</option>' + free.map((b) => '<option value="' + b + '">' + esc(BLOCKS[b].label()) + '</option>').join('');
+    let html = '<div class="tabed-h">' + esc(T.edTabs) + '</div>';
+    if (!layout.tabs.length) html += '<div class="empty">' + esc(T.edTabsEmpty) + '</div>';
+    layout.tabs.forEach((t, i) => {
+      html += '<div class="tabed-r"><span class="tabed-n">' + (i + 1) + '</span>' +
+        t.map((b) => '<span class="chip">' + esc(BLOCKS[b].label()) + '<button data-tab="' + i + '" data-rm="' + b + '" title="' + esc(T.edRemove) + '">✕</button></span>').join('') +
+        (free.length ? '<select data-add="' + i + '">' + opts + '</select>' : '') + '</div>';
+    });
+    if (free.length) html += '<div class="tabed-r"><select data-addtab="1"><option value="">' + esc(T.edAddTab) + '</option>' + free.map((b) => '<option value="' + b + '">' + esc(BLOCKS[b].label()) + '</option>').join('') + '</select></div>';
+    ed.innerHTML = html;
+    ed.addEventListener('click', (e) => {
+      const x = e.target.closest('[data-rm]');
+      if (!x) return;
+      const i = Number(x.dataset.tab);
+      layout.tabs[i] = layout.tabs[i].filter((b) => b !== x.dataset.rm);
+      layout.tabs = layout.tabs.filter((t) => t.length);
+      saveLayout(); buildLayout();
+    });
+    ed.addEventListener('change', (e) => {
+      const sel = e.target, b = sel.value;
+      if (!b) return;
+      if (sel.dataset.addtab) { layout.tabs.push([b]); tabIdx = layout.tabs.length - 1; store.set('tabIdx', String(tabIdx)); } else layout.tabs[Number(sel.dataset.add)].push(b);
+      saveLayout(); buildLayout();
+    });
+    // a click in the editor is not the start of a drag
+    ed.addEventListener('pointerdown', (e) => e.stopPropagation());
+    return ed;
+  }
+  function removeBlock(b) {
+    layout.stack = layout.stack.filter((x) => x !== b);
+    if (b === 'tabs') layout.tabs = []; // what was in the tabs is free again
+    saveLayout(); buildLayout();
+  }
+  function setEditing(on) {
+    editing = on;
+    if (on) { openSettings(false); setCompact(false); }
+    buildLayout();
+  }
+  $('bLayout').onclick = () => setEditing(true);
+  $('bCalT').onclick = () => { openSettings(false); window.rq.action('calibrate-target'); };
+  $('bCalB').onclick = () => { openSettings(false); window.rq.action('calibrate-target-boss'); };
+  $('edDone').onclick = () => setEditing(false);
+  $('edReset').onclick = () => { layout = clone(DEFAULT_LAYOUT); tabIdx = 0; store.set('tabIdx', '0'); saveLayout(); buildLayout(); };
+  $('edAdd').onchange = (e) => { const b = e.target.value; if (!b) return; layout.stack.push(b); saveLayout(); buildLayout(); };
+
+  // dragging: a block goes before / after the one under the mouse (left / right in a row of numbers)
+  let dragB = null;
+  const clearMarks = () => document.querySelectorAll('.it.o-up, .it.o-down, .it.o-left, .it.o-right, .it.drag').forEach((el) => el.classList.remove('o-up', 'o-down', 'o-left', 'o-right', 'drag'));
+  const where = (it, e) => {
+    const r = it.getBoundingClientRect();
+    return it.classList.contains('k-wide') ? (e.clientY > r.top + r.height / 2 ? 'o-down' : 'o-up') : (e.clientX > r.left + r.width / 2 ? 'o-right' : 'o-left');
+  };
+  $('lay').addEventListener('dragstart', (e) => {
+    const it = e.target.closest && e.target.closest('.it');
+    if (!editing || !it) { e.preventDefault(); return; }
+    dragB = it.dataset.b; it.classList.add('drag');
+    e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragB);
+  });
+  $('lay').addEventListener('dragend', () => { dragB = null; clearMarks(); });
+  $('lay').addEventListener('dragover', (e) => {
+    const it = e.target.closest('.it');
+    if (!dragB || !it || it.dataset.b === dragB) return;
+    e.preventDefault();
+    const w = where(it, e);
+    if (!it.classList.contains(w)) { document.querySelectorAll('.it.o-up, .it.o-down, .it.o-left, .it.o-right').forEach((el) => el.classList.remove('o-up', 'o-down', 'o-left', 'o-right')); it.classList.add(w); }
+  });
+  $('lay').addEventListener('drop', (e) => {
+    const it = e.target.closest('.it');
+    if (!dragB || !it || it.dataset.b === dragB) return;
+    e.preventDefault();
+    const after = /down|right/.test(where(it, e));
+    const st = layout.stack.filter((x) => x !== dragB);
+    st.splice(st.indexOf(it.dataset.b) + (after ? 1 : 0), 0, dragB);
+    layout.stack = st; dragB = null;
+    saveLayout(); buildLayout();
+  });
 
   function keepScroll(el, html) { const top = el.scrollTop; el.innerHTML = html; el.scrollTop = top; }
   function kinds(n) {
@@ -467,6 +702,60 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join(' ');
     $('spL').setAttribute('d', d);
     $('spA').setAttribute('d', d + ' L100 20 L0 20 Z');
+  }
+
+  // the fight going on now, or the one that just ended (for a few seconds after the kill)
+  // the HP typed in: «33293432», «33 293 432», «33.3кк», «33,3 млн», «8400к»
+  const parseHp = (v) => {
+    const m = String(v || '').toLowerCase().replace(/[\s_']/g, '').replace(',', '.').match(/^(\d+(?:\.\d+)?)(к{1,3}|k{1,3}|млн|m|ккк)?$/);
+    if (!m) return null;
+    const suf = m[2] || '', mul = suf === 'млн' || suf === 'm' ? 1e6 : 10 ** (3 * suf.length);
+    return Math.round(parseFloat(m[1]) * mul);
+  };
+  let hpFor = null; // the mob whose HP is being typed
+  $('tgDmg').onclick = () => {
+    if (!tgCur) return;
+    hpFor = tgCur.name;
+    $('tgHp').hidden = false; $('tgDmg').hidden = true;
+    const i = $('tgHpIn'); i.placeholder = T.hpPh; i.value = tgCur.hpOwn ? String(tgCur.hp) : ''; i.focus(); i.select();
+  };
+  const closeHp = () => { hpFor = null; $('tgHp').hidden = true; $('tgDmg').hidden = false; };
+  $('tgHp').onsubmit = (e) => {
+    e.preventDefault();
+    const v = $('tgHpIn').value.trim();
+    const hp = v ? parseHp(v) : 0;
+    if (hp == null) { $('tgHpIn').select(); return; }
+    window.rq.setHp(hpFor, hp);
+    closeHp();
+  };
+  $('tgHpIn').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHp(); });
+  let tgCur = null;
+  function renderTarget(s) {
+    const fl = s.fights || [];
+    const cur = fl.find((f) => f.active) || (fl[0] && fl[0].killed && s.now - fl[0].end < 15000 ? fl[0] : null);
+    const el = $('tgt');
+    // while the HP is being typed the bar stays on that mob
+    if (hpFor && (!cur || cur.name !== hpFor)) return;
+    tgCur = cur;
+    // in the edit mode the bar stays, so it can be moved
+    el.hidden = !cur && !editing;
+    if (!cur) {
+      if (editing) { $('tgName').textContent = T.optTarget; $('tgSt').textContent = ''; $('tgPct').textContent = ''; $('tgDmg').textContent = ''; $('tgBar').style.width = '0'; $('tgPic').innerHTML = ''; $('tgPic').dataset.p = ''; }
+      return;
+    }
+    const p = pctOf(cur);
+    if ($('tgPic').dataset.p !== (cur.icon || '')) { $('tgPic').dataset.p = cur.icon || ''; $('tgPic').innerHTML = pic(cur.icon, true); }
+    $('tgName').textContent = cur.name;
+    const st = $('tgSt'); st.textContent = cur.killed ? T.killed : T.fighting; st.className = 'tg-st ' + (cur.killed ? 'tg-done' : 'tg-on');
+    $('tgBar').style.width = Math.min(100, p || 0).toFixed(1) + '%';
+    $('tgPct').textContent = pctTxt(p);
+    const d = $('tgDmg');
+    d.textContent = (cur.hp ? big(cur.dmg) + ' / ' + big(cur.hp) : big(cur.dmg) + ' · ' + T.hpUnknown) + ' ✎';
+    d.classList.toggle('own', !!cur.hpOwn);
+    d.classList.toggle('game', !!cur.hpGame);
+    const fr = s.frame && s.frame.name && s.frame.name.toLowerCase().replace(/ё/g, 'е') === cur.name.toLowerCase().replace(/ё/g, 'е') ? s.frame : null;
+    d.title = (cur.hpGame ? T.hpGame + ': ' + fmt(cur.hp) + '. ' : cur.hpOwn ? T.hpOwn + ': ' + fmt(cur.hp) + '. ' : '') +
+      (fr ? T.frameNow + ': ' + fmt(fr.cur) + ' / ' + fmt(fr.max) + '. ' : '') + T.hpEdit;
   }
 
   function renderStatus(st) {
@@ -502,11 +791,12 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     $('vKills').textContent = fmt(s.totalKills);
     $('vItems').textContent = fmt(s.totalItems);
     $('vLvl').textContent = s.level ? s.level + (s.levelsGained ? ' (+' + s.levelsGained + ')' : '') : '—';
-    $('nMobs').textContent = s.mobs.length || '';
-    $('nLoot').textContent = s.items.length || '';
+    document.querySelectorAll('[data-n="mobs"]').forEach((el) => { el.textContent = s.mobs.length || ''; });
+    document.querySelectorAll('[data-n="loot"]').forEach((el) => { el.textContent = s.items.length || ''; });
     renderStatus(s.status);
+    renderTarget(s);
 
-    if (tab === 'mobs') {
+    {
       const top = s.mobs.length ? s.mobs[0].count : 1;
       $('mTotal').textContent = fmt(s.totalKills);
       $('mKinds').textContent = s.mobs.length + ' ' + kinds(s.mobs.length);
@@ -515,7 +805,7 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
         '<span class="share"><i style="width:' + (m.count / top * 100).toFixed(1) + '%"></i></span></li>').join('')
         : '<li class="empty">' + esc(T.noKills) + '</li>');
     }
-    if (tab === 'loot') {
+    {
       const cards = s.items.filter((i) => i.card);
       const chips = [['all', T.all, s.items.length], ['card', ICON_IMG.card + T.cards, cards.length], ['other', T.other, s.items.length - cards.length]];
       $('chips').innerHTML = chips.map(([k, label, n]) => '<button class="chip" data-cat="' + k + '" aria-pressed="' + (cat === k) + '">' + (label.startsWith('<img') ? label : esc(label)) + '<span class="n">' + n + '</span></button>').join('');
@@ -525,7 +815,7 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
         '<span class="ct">×' + fmt(i.qty) + '</span></li>').join('')
         : '<li class="empty">' + esc(T.noLoot) + '</li>');
     }
-    if (tab === 'combat') {
+    {
       $('cDealt').textContent = big(s.dealt);
       $('cRecv').textContent = big(s.recv);
       $('cHeal').textContent = big(s.heal);
@@ -533,6 +823,16 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
       $('cMaxOn').textContent = s.maxHit.target ? T.on + s.maxHit.target : '';
       $('cAvg').textContent = fmt(s.avgDps);
       $('cPeak').textContent = fmt(s.peakDps);
+      // one row per mob: the share of its HP per fight (a boss: the one fight), all the damage dealt to it
+      const tl = s.targets || [];
+      keepScroll($('fightList'), tl.length ? tl.map((m) => {
+        const p = m.hp ? m.dmg / (m.fights * m.hp) * 100 : null;
+        const tip = (m.hp ? fmt(m.dmg) + ' / ' + fmt(m.hp) + ' HP' : T.hpUnknown) + (m.fights > 1 ? ' · ' + T.lastFight + ' ' + pctTxt(m.hp ? m.lastDmg / m.hp * 100 : null) : '');
+        return '<li class="row f-grid" title="' + esc(tip) + '"><span class="nm' + (m.icon ? ' has-pic' : '') + '">' + pic(m.icon, true) + '<span>' + esc(m.name) +
+          (m.fights > 1 ? '<span class="fn">×' + fmt(m.fights) + '</span>' : m.kills ? '<span class="ok" title="' + esc(T.killed) + '">✓</span>' : '') + '</span></span>' +
+          '<span class="ct">' + pctTxt(p) + '</span><span class="fd">' + big(m.dmg) + '</span>' +
+          '<span class="share"><i style="width:' + Math.min(100, p || 0).toFixed(1) + '%"></i></span></li>';
+      }).join('') : '<li class="empty">' + esc(T.noFights) + '</li>');
       const tries = s.hits + s.misses;
       $('cAcc').textContent = tries ? T.accuracy + ' ' + Math.round(s.hits / tries * 100) + '%' : '';
       const mx = Math.max(...s.chart, 1);
@@ -545,8 +845,8 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
   window.rq.onSnapshot((s) => { S = s; render(); });
   setCompact(store.get('compact', '0') === '1');
   setLang(lang);
-  setTab(tab);
-  applyVisibility();
+  // the window follows the panel's height
+  new ResizeObserver(() => window.rq.size && window.rq.size(Math.ceil(ov.getBoundingClientRect().height) + 12)).observe(ov);
 })();
 </script>
 </body>

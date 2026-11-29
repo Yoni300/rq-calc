@@ -26,6 +26,7 @@ const STATS_T = {
     dur: 'Час', gold: 'Золото', exp: 'Досвід', kills: 'Мобів', items: 'Луту', cards: 'карт', avgDps: 'Сер. DPS', maxHit: 'Макс. удар', mobs: 'Моби', loot: 'Лут', more: 'Детальніше', less: 'Згорнути',
     dealt: 'Нанесено', recv: 'Отримано', heal: 'Лікування', peakDps: 'Пік DPS', accuracy: 'Влучність', level: 'Рівень', on: 'по: ', perSession: 'за сесію', hitsOf: '{hits} з {tries} ударів',
     all: 'Усе', cardsChip: 'Карти', other: 'Інше', totalKilled: 'Усього вбито', kinds: ['вид', 'види', 'видів'], noMobs: 'Мобів не вбито.', noLoot: 'Луту немає.',
+    byTarget: 'Урон по цілях', byTargetSub: 'частка HP моба за бій', hpUnknown: 'HP невідоме', fightsN: 'боїв',
     chartTitle: 'Урон за секунду протягом сесії', max: 'макс', start: 'початок', noChart: 'Графік є лише в сесій, збережених після оновлення.',
     imp: 'Імпорт логу чату', impTip: 'Вибрати файл історії чату гри (папка chatlogs) і зберегти його як сесії', fromLog: 'з логу',
     impNote: 'Оверлей не обов’язковий: експортуйте історію вкладки чату в грі («Экспорт истории») або візьміть місячний файл з chatlogs — програма порахує по ньому ту саму статистику. Довгий лог ділиться на сесії там, де була перерва понад 30 хв.',
@@ -52,6 +53,7 @@ const STATS_T = {
     dur: 'Время', gold: 'Золото', exp: 'Опыт', kills: 'Мобов', items: 'Лута', cards: 'карт', avgDps: 'Ср. DPS', maxHit: 'Макс. удар', mobs: 'Мобы', loot: 'Лут', more: 'Подробнее', less: 'Свернуть',
     dealt: 'Нанесено', recv: 'Получено', heal: 'Лечение', peakDps: 'Пик DPS', accuracy: 'Точность', level: 'Уровень', on: 'по: ', perSession: 'за сессию', hitsOf: '{hits} из {tries} ударов',
     all: 'Все', cardsChip: 'Карты', other: 'Прочее', totalKilled: 'Всего убито', kinds: ['вид', 'вида', 'видов'], noMobs: 'Мобов не убито.', noLoot: 'Лута нет.',
+    byTarget: 'Урон по целям', byTargetSub: 'доля HP моба за бой', hpUnknown: 'HP неизвестно', fightsN: 'боёв',
     chartTitle: 'Урон в секунду за сессию', max: 'макс', start: 'начало', noChart: 'График есть только у сессий, сохранённых после обновления.',
     imp: 'Импорт лога чата', impTip: 'Выбрать файл истории чата игры (папка chatlogs) и сохранить его как сессии', fromLog: 'из лога',
     impNote: 'Оверлей не обязателен: экспортируйте историю вкладки чата в игре («Экспорт истории») или возьмите месячный файл из chatlogs — программа посчитает по нему ту же статистику. Длинный лог делится на сессии там, где был перерыв больше 30 мин.',
@@ -78,6 +80,7 @@ const STATS_T = {
     dur: 'Time', gold: 'Gold', exp: 'Exp', kills: 'Mobs', items: 'Loot', cards: 'cards', avgDps: 'Avg DPS', maxHit: 'Max hit', mobs: 'Mobs', loot: 'Loot', more: 'Details', less: 'Collapse',
     dealt: 'Dealt', recv: 'Received', heal: 'Healing', peakDps: 'Peak DPS', accuracy: 'Accuracy', level: 'Level', on: 'on: ', perSession: 'this session', hitsOf: '{hits} of {tries} hits',
     all: 'All', cardsChip: 'Cards', other: 'Other', totalKilled: 'Killed', kinds: ['kind', 'kinds', 'kinds'], noMobs: 'No mobs killed.', noLoot: 'No loot.',
+    byTarget: 'Damage by target', byTargetSub: 'share of the mob’s HP per fight', hpUnknown: 'HP unknown', fightsN: 'fights',
     chartTitle: 'Damage per second over the session', max: 'max', start: 'start', noChart: 'Only sessions saved after the update have the chart.',
     imp: 'Import a chat log', impTip: 'Pick a chat history file of the game (the chatlogs folder) and save it as sessions', fromLog: 'from log',
     impNote: 'No overlay needed: export a chat tab’s history in the game («Экспорт истории») or take the monthly file from chatlogs — the app counts the same stats from it. A long log is split into sessions where there was a break of over 30 min.',
@@ -249,7 +252,19 @@ function statsSessBody(e) {
       h('span', { class: 'st-nm', style: i.rarity && !i.card ? `color:${i.rarity}` : null }, statsPic(i.icon), i.name), h('b', null, '×' + statsNum(i.qty)))))
       : h('div', { class: 'st-none' }, t.noLoot));
 
-  return h('div', { class: 'st-sess-body' }, tiles, chart, h('div', { class: 'st-lists' }, mobBox, lootBox));
+  // damage by target: the share of each mob's HP per fight (the chat gives full hits, so a weak mob shows 100 %);
+  // sessions saved before this was added have none
+  const tg = e.targets || [];
+  const pct = m => (m.hp ? Math.min(100, m.dmg / (m.fights * m.hp) * 100) : null);
+  const pctTxt = p => (p == null ? '—' : (p < 10 ? fmtNum(p, 1) : fmtNum(Math.round(p), 0)) + '%');
+  const tgBox = tg.length ? h('section', { class: 'st-box st-targets' },
+    h('div', { class: 'st-box-h' }, h('h4', null, statsIcon('sword'), t.byTarget), h('span', null, t.byTargetSub)),
+    h('div', { class: 'st-mlist' }, tg.map(m => h('div', { class: 'st-row', title: m.hp ? `${statsNum(m.dmg)} / ${statsNum(m.hp)} HP` : t.hpUnknown },
+      h('span', { class: 'st-nm' }, statsPic(m.icon, true), m.name, m.fights > 1 ? h('small', { class: 'st-fn' }, `×${statsNum(m.fights)}`) : null),
+      h('span', { class: 'st-tv' }, h('b', { class: 'st-dmg' }, pctTxt(pct(m))), h('small', null, statsNum(m.dmg))),
+      h('i', { class: 'st-share' }, h('i', { style: `width:${(pct(m) || 0).toFixed(1)}%` })))))) : null;
+
+  return h('div', { class: 'st-sess-body' }, tiles, chart, h('div', { class: 'st-lists' }, mobBox, lootBox), tgBox);
 }
 
 const statsDur = ms => { const s = Math.floor(ms / 1000), p = n => String(n).padStart(2, '0'); return `${Math.floor(s / 3600)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; };
