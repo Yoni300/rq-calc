@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>RQ Tools — bosses</title>
+  <style>
+/* the nearest boss respawns over the game (main.js openBossOv, data from app/bosses.js); RQ Tools look as app/alert.css */
+html, body { margin: 0; background: transparent; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; user-select: none; color: #eee4cf; }
+[hidden] { display: none !important; }
+.ov {
+  margin: 4px; border-radius: 9px; overflow: hidden; font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, rgba(34, 28, 20, .86), rgba(17, 14, 10, .86) 70%);
+  border: 1px solid rgba(230, 184, 92, .42); box-shadow: inset 0 1px 0 rgba(255, 220, 150, .07), inset 0 0 0 1px rgba(0, 0, 0, .45);
+}
+.head { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; cursor: move; border-bottom: 1px solid rgba(214, 168, 79, .22);
+  background: linear-gradient(180deg, rgba(48, 38, 26, .65), rgba(20, 16, 11, .3)); }
+.title { flex: 1; min-width: 0; font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; font-weight: 700; font-size: 13.5px;
+  color: #e6b85c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 #000; }
+.title span { cursor: pointer; }
+.title span:hover { color: #ffe2a0; }
+.ib { height: 20px; min-width: 20px; padding: 0 4px; border: 1px solid transparent; border-radius: 5px; background: none; color: #a89a80;
+  cursor: pointer; font: 600 11.5px "Segoe UI", system-ui, sans-serif; opacity: 0; transition: opacity .15s; }
+.ov:hover .ib { opacity: 1; }
+.ib:hover { color: #ffe2a0; border-color: rgba(214, 168, 79, .32); background: rgba(240, 210, 150, .06); }
+.ib.on { color: #e6b85c; }
+#bOff:hover { color: #ff8a80; border-color: rgba(255, 90, 79, .5); }
+.list { display: flex; flex-direction: column; }
+.row { position: relative; display: flex; align-items: center; gap: 8px; padding: 5px 9px 6px; cursor: pointer; }
+.row + .row { border-top: 1px solid rgba(214, 168, 79, .1); }
+.row:hover { background: rgba(240, 210, 150, .05); }
+.pic { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1.5px solid #c9963f; overflow: hidden; background: radial-gradient(circle, #3a2d1a, #120f0b); }
+.pic img { width: 100%; height: 100%; display: block; }
+.row.elite .pic { border-color: #8f7bd0; }
+.info { flex: 1; min-width: 0; }
+.name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loc { font-size: 11px; color: #a89a80; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd { color: #e6b85c; font-weight: 700; }
+.time { text-align: right; flex: none; }
+.left { font-size: 17px; font-weight: 700; line-height: 1.1; color: #eee4cf; text-shadow: 0 1px 0 #000; }
+.at { font-size: 10.5px; color: #8d806a; }
+.row.soon .left { color: #f0a23e; }
+.row.now .left { color: #ff6b5f; animation: blink 1s ease-in-out infinite; }
+.row.up .left { color: #86d46d; font-size: 13px; }
+.row.up .pic { border-color: #86d46d; box-shadow: 0 0 8px rgba(134, 212, 109, .5); }
+.bar { position: absolute; left: 0; bottom: 0; height: 2px; background: rgba(230, 184, 92, .55); }
+.row.soon .bar { background: #f0a23e; }
+.row.now .bar { background: #ff6b5f; }
+.empty { padding: 9px 11px; font-size: 12px; color: #a89a80; line-height: 1.35; }
+.more { padding: 3px 10px 4px; font-size: 11px; color: #8d806a; text-align: center; border-top: 1px solid rgba(214, 168, 79, .1); }
+.copied { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600;
+  color: #a6e88e; background: rgba(20, 26, 14, .95); border: 1px solid rgba(134, 212, 109, .5); }
+@keyframes blink { 50% { opacity: .55; } }
+  </style>
+</head>
+<body>
+  <div class="ov" id="ov">
+    <div class="head" id="head">
+      <div class="title"><span id="title"></span></div>
+      <button class="ib" id="bFav"></button>
+      <button class="ib" id="bLess">−</button>
+      <button class="ib" id="bMore">+</button>
+      <button class="ib" id="bOff">✕</button>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty" hidden></div>
+    <div class="more" id="more" hidden></div>
+  </div>
+  <script src="boss-overlay.js"></script>
+</body>
+</html>

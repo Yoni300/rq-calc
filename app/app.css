@@ -710,6 +710,7 @@ input[type=range] { accent-color: var(--gold-2); }
 .bt-nick { width: 140px; flex: none; }
 .bt-bell { font-size: 15px; padding: 3px 10px; opacity: .6; }
 .bt-bell.on { opacity: 1; border-color: var(--line-3); }
+.bt-ov.on { color: var(--accent); border-color: var(--line-3); background: rgba(230, 184, 92, .12); }
 .bt-list { display: flex; flex-direction: column; gap: 6px; }
 .bt-row { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(130px, auto) auto; align-items: center; gap: 12px; padding: 8px 12px 10px 8px;
   background: linear-gradient(180deg, #211b14, #17130e); border: 1px solid var(--line-2); border-radius: 9px; box-shadow: var(--frame); overflow: hidden; }

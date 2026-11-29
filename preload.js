@@ -9,6 +9,9 @@ contextBridge.exposeInMainWorld('rqcApp', {
   // boss timer: a message in the screen corner, above all windows (main.js → app/alert.html)
   bossAlert: a => ipcRenderer.send('rqc-boss-alert', a),
   onOpenBosses: cb => ipcRenderer.on('rqc-open-bosses', () => cb()),
+  // boss overlay over the game: { on, list, … } → main.js (app/boss-overlay.html); its ✕ comes back as onBossOverlayOff
+  bossOverlay: d => ipcRenderer.send('rqc-boss-ov', d),
+  onBossOverlayOff: cb => ipcRenderer.on('rqc-boss-ov-off', () => cb()),
   // settings only the app has: tray, start with Windows
   appSettings: s => ipcRenderer.send('rqc-app-settings', s),
   // interface scale: the window's own zoom (like Ctrl+ in a browser), so mouse coordinates, 100vh and @media stay right
@@ -34,6 +37,17 @@ contextBridge.exposeInMainWorld('rqcApp', {
   // server status: the first call starts asking Steam + the game every minute; each answer comes to onServer
   server: () => ipcRenderer.invoke('rqc-server'),
   onServer: cb => ipcRenderer.on('rqc-server', (_e, st) => cb(st)),
+});
+
+// used only by app/boss-overlay.html (the nearest respawns over the game)
+contextBridge.exposeInMainWorld('rqcBossOv', {
+  onData: cb => ipcRenderer.on('rqc-boss-ov-data', (_e, d) => cb(d)),
+  size: h => ipcRenderer.send('rqc-boss-ov-size', h),
+  mouse: over => ipcRenderer.send('rqc-boss-ov-mouse', over),
+  drag: (phase, dx, dy) => ipcRenderer.send('rqc-boss-ov-drag', phase, dx, dy),
+  off: () => ipcRenderer.send('rqc-boss-ov-off'),
+  open: () => ipcRenderer.send('rqc-boss-ov-open'),
+  copy: text => ipcRenderer.send('rqc-copy-text', text),
 });
 
 // used only by app/alert.html (the corner window)

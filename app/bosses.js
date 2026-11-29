@@ -19,6 +19,7 @@ const BT = {
   fav: new Set(bget('bossFav', [])),
   notify: bget('bossNotify', true),
   resp: bget('bossResp', {}),               // key -> minutes, the player's own respawn time
+  overlay: bget('bossOverlay', false),      // the app: the nearest respawns in a small panel over the game (app/boss-overlay.html)
   warned: {},                               // key -> { t: kill time, kind: 'soon' | 'up' } already announced
   rows: new Map(),                          // key -> elements updated every second
 };
@@ -357,7 +358,8 @@ function renderBosses(el) {
     search,
     h('button', { class: 'btn bt-bell' + (BT.notify ? ' on' : ''), title: T.bossNotify,
       onclick: () => { BT.notify = !BT.notify; store.set('bossNotify', BT.notify); if (BT.notify) askNotify(); renderCenter(); } }, BT.notify ? '🔔' : '🔕'),
-    h('button', { class: 'btn', title: T.bossTestTip, onclick: testAlert }, '▶ ' + T.bossTest)));
+    h('button', { class: 'btn', title: T.bossTestTip, onclick: testAlert }, '▶ ' + T.bossTest),
+    window.rqcApp && window.rqcApp.bossOverlay ? h('button', { class: 'btn bt-ov' + (BT.overlay ? ' on' : ''), title: T.bossOvTip, onclick: () => setOverlay(!BT.overlay) }, '◩ ' + T.bossOv) : null));
   // what the big numbers show, as other timers offer it: the countdown, the respawn time or the death time
   // and how the list is laid out in a wide window: cards side by side or one under another
   el.append(h('div', { class: 'bt-show' },
@@ -470,6 +472,7 @@ setInterval(() => {
   }
   if (BT.room && ++bossPoll >= (tab === 'bosses' && !document.hidden ? 15 : 60)) { bossPoll = 0; loadRoom(); }
   titleTimer(now);
+  pushOverlay(now);
 }, 1000);
 // settings: the next boss in the window / tab title ("Воко 3:12 · RQ Tools"), seen in the taskbar while playing
 function titleTimer(now) {
@@ -485,6 +488,35 @@ function titleTimer(now) {
   const title = next ? `${gameName(next.b.name)} ${fmtLeft(next.st.left)} · ${base}` : base;
   if (document.title !== title) document.title = title;
 }
+// ---------- the overlay over the game (app only): the running timers, nearest first ----------
+// The panel counts down by itself from the absolute respawn times, so this only sends again when something changes.
+let ovSent = '';
+function pushOverlay(now = Date.now()) {
+  if (!window.rqcApp || !window.rqcApp.bossOverlay) return;
+  let d = { on: false };
+  if (BT.overlay) {
+    const list = BOSSES.map(b => ({ b, st: bossState(b, now) })).filter(x => x.st.s !== 'none')
+      .sort((x, y) => (x.st.s === 'up') - (y.st.s === 'up') || x.st.spawn - y.st.spawn)
+      .slice(0, 40)
+      .map(({ b, st }) => ({ key: b.key, name: gameName(b.name), loc: gameName(b.loc || ''), short: bossShort(b), img: b.img || '', elite: b.elite,
+        fav: BT.fav.has(b.name), spawn: st.spawn, resp: respMs(b), cd: st.s === 'up' ? 1 : st.cd, up: st.s === 'up' }));
+    d = { on: true, list, hasFav: BT.fav.size > 0, show: BT.show, locale: locale(), warnMs: Math.max(0, ...warnList()) * 60e3 || 5 * 60e3,
+      t: { title: '☠ ' + T.bossOvTitle, openTip: T.bossOvOpen, up: T.bossUp, cd: T.bossCd, in: T.bossInT, empty: T.bossOvEmpty, emptyFav: T.bossOvEmptyFav,
+        more: T.bossOvMore, favTip: T.bossOvFavTip, allTip: T.bossOvAllTip, lessTip: T.bossOvLess, moreTip: T.bossOvMoreTip, offTip: T.bossOvOff,
+        copyTip: T.bossCopyLine, copied: T.bossOvCopied } };
+  }
+  const s = JSON.stringify(d);
+  if (s === ovSent) return;
+  ovSent = s;
+  window.rqcApp.bossOverlay(d);
+}
+function setOverlay(on) {
+  BT.overlay = on; store.set('bossOverlay', on);
+  pushOverlay();
+  if (tab === 'bosses') renderCenter();
+}
+if (window.rqcApp && window.rqcApp.onBossOverlayOff) window.rqcApp.onBossOverlayOff(() => { ovSent = ''; setOverlay(false); });
+
 primeAlerts();
 if (BT.room) loadRoom().then(primeAlerts);
 // a click on a corner message brings the app forward on the timer

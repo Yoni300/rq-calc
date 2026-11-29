@@ -131,9 +131,79 @@ ipcMain.on('rqc-alert-open', () => {
   win.webContents.send('rqc-open-bosses');
 });
 
+// ---------- boss overlay (app/boss-overlay.html): the nearest respawns in a small panel over the game ----------
+// The timer page (app/bosses.js) owns the timers and sends the list: { on, list, hasFav, t, … }; the panel counts down itself.
+// The mouse goes through the panel to the game unless the pointer is over it; it never takes the focus.
+const BOSS_OV_W = 300;
+let bossOv = null, bossOvReady = false, bossOvData = null, bossOvH = 80, bossOvDrag = null;
+const bossOvPath = () => path.join(app.getPath('userData'), 'boss-overlay.json');
+function bossOvPos() {
+  try {
+    const p = JSON.parse(fs.readFileSync(bossOvPath(), 'utf8'));
+    // the screen it was on may be gone (a second monitor unplugged)
+    if (screen.getAllDisplays().some(d => p.x >= d.bounds.x - 50 && p.x < d.bounds.x + d.bounds.width - 50 && p.y >= d.bounds.y - 10 && p.y < d.bounds.y + d.bounds.height - 40)) return p;
+  } catch { /* first time */ }
+  const wa = screen.getPrimaryDisplay().workArea;
+  return { x: wa.x + 20, y: wa.y + 160 };
+}
+function openBossOv() {
+  if (bossOv && !bossOv.isDestroyed()) return;
+  const pos = bossOvPos();
+  bossOvReady = false;
+  bossOv = new BrowserWindow({
+    x: pos.x, y: pos.y, width: BOSS_OV_W, height: bossOvH, show: false, frame: false, transparent: true, resizable: false,
+    minimizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true, focusable: false, hasShadow: false,
+    alwaysOnTop: true, backgroundColor: '#00000000', title: 'RQ Tools — bosses',
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, preload: path.join(__dirname, 'preload.js') },
+  });
+  bossOv.setAlwaysOnTop(true, 'screen-saver');
+  bossOv.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  bossOv.setIgnoreMouseEvents(true, { forward: true });
+  bossOv.loadFile(path.join(__dirname, 'app', 'boss-overlay.html'));
+  bossOv.webContents.on('did-finish-load', () => { // also after a reload: the page starts empty
+    bossOvReady = true;
+    if (bossOvData) bossOv.webContents.send('rqc-boss-ov-data', bossOvData);
+    bossOv.showInactive();
+  });
+  bossOv.on('closed', () => { bossOv = null; bossOvReady = false; bossOvDrag = null; });
+}
+ipcMain.on('rqc-boss-ov', (_e, d) => {
+  bossOvData = d;
+  if (!d || !d.on) { if (bossOv && !bossOv.isDestroyed()) bossOv.close(); return; }
+  openBossOv();
+  if (bossOvReady) bossOv.webContents.send('rqc-boss-ov-data', d);
+});
+ipcMain.on('rqc-boss-ov-size', (_e, h) => {
+  if (!bossOv || bossOv.isDestroyed() || bossOvDrag) return;
+  const v = Math.max(40, Math.min(900, Math.round(Number(h) || 0)));
+  if (v === bossOvH && bossOv.getSize()[1] === v) return;
+  bossOvH = v;
+  const [x, y] = bossOv.getPosition();
+  bossOv.setBounds({ x, y, width: BOSS_OV_W, height: v });
+});
+ipcMain.on('rqc-boss-ov-mouse', (_e, over) => { if (bossOv && !bossOv.isDestroyed() && !bossOvDrag) bossOv.setIgnoreMouseEvents(!over, { forward: true }); });
+ipcMain.on('rqc-boss-ov-drag', (_e, phase, dx, dy) => {
+  if (!bossOv || bossOv.isDestroyed()) return;
+  if (phase === 'start') { const [x, y] = bossOv.getPosition(); bossOvDrag = { x, y }; }
+  else if (phase === 'move' && bossOvDrag) bossOv.setBounds({ x: Math.round(bossOvDrag.x + dx), y: Math.round(bossOvDrag.y + dy), width: BOSS_OV_W, height: bossOvH });
+  else if (phase === 'end') {
+    bossOvDrag = null;
+    const [x, y] = bossOv.getPosition();
+    try { fs.writeFileSync(bossOvPath(), JSON.stringify({ x, y })); } catch { /* keeps the old place */ }
+  }
+});
+// ✕ on the panel: off; the timer page keeps the choice and redraws its button
+ipcMain.on('rqc-boss-ov-off', () => {
+  if (bossOv && !bossOv.isDestroyed()) bossOv.close();
+  if (win && !win.isDestroyed()) win.webContents.send('rqc-boss-ov-off');
+});
+// the panel's title: the timer in the app
+ipcMain.on('rqc-boss-ov-open', () => { if (!win || win.isDestroyed()) return; showMain(); win.webContents.send('rqc-open-bosses'); });
+
 // ---------- card scanner (card-scan.js): a hotkey over a card in the game → how many «Знаки» it gives ----------
 // The page (app/card-scanner.js) sends the settings; the result goes back to the page, which shows it as an alert.
 let cardKey = null, cardBusy = false;
+cardScan.setSignsSource(name => trade.cardSigns(name));
 async function onCardKey() {
   if (cardBusy || !win || win.isDestroyed()) return;
   cardBusy = true;
@@ -203,7 +273,6 @@ ipcMain.on('rqc-alert-action', async (_e, id) => {
     cardScan.stop();
     const works = r.ok && await cardScan.start();
     if (!cardKey) cardScan.stop();
-cardScan.setSignsSource(name => trade.cardSigns(name));
     send(works ? { state: 'ok' } : { state: r.reason === 'cancel' ? 'cancel' : 'fail', reason: r.ok ? 'no-ru-ocr' : r.reason });
   } finally { ocrInstalling = false; }
 });
