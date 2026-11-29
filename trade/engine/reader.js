@@ -260,17 +260,20 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
       const expanded = Rect(ex, ey, Math.min(cols, box.x + box.width + 1) - ex, Math.min(rows, box.y + box.height + 1) - ey);
       const original = crop(input, expanded);
       const binary = mat(); cv.cvtColor(crop(mask, expanded), binary, cv.COLOR_GRAY2BGR);
+      // a reading with more digits than the glyphs' width holds is a misread (small UI scales: «48» in 12 px came out as 438);
+      // a digit is about half as wide as it is tall, a «1» about a quarter
+      const fits = n => [...String(n)].reduce((w, ch) => w + box.height * (ch === '1' ? 0.25 : 0.5), 0) <= box.width + 1;
       const candidates = new Set();
       for (const threshold of [90, 120, 140]) {
         const r = await recognizeRaw(original, true, { threshold });
         const n = parseCount(r.text);
-        if (r.conf >= 0.5 && n > 0) candidates.add(n);
+        if (r.conf >= 0.5 && n > 0) { if (fits(n)) candidates.add(n); else tr(`counter ${n} does not fit ${box.width}x${box.height}`); }
       }
       // the mask finds the glyphs but can eat anti-aliased strokes: the original pixels first, the mask only as a fallback
       if (!candidates.size) {
         const r = await recognizeRaw(binary, true);
         const n = parseCount(r.text);
-        if (r.conf >= 0.5 && n > 0) candidates.add(n);
+        if (r.conf >= 0.5 && n > 0 && fits(n)) candidates.add(n);
       }
       return { value: candidates.size === 1 ? [...candidates][0] : null, ambiguous: candidates.size > 1 };
     });
@@ -341,7 +344,10 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
       let name = null, quantity = null;
       if (occupancy !== 'empty') {
         name = await readName(nameImage);
-        quantity = await readNumber(crop(frame, Rect(right ? 228 : 30, y + 38, 50, 18)), false);
+        // the counter is drawn on the icon, and in the game the icons go down by 59 px a row while the slots go by 60:
+        // with y + 38 the digits crept up a pixel a row, and on the 4th–5th rows their tops were cut off (no count, or
+        // a wrong one: «20» read as 720, a player's screenshots)
+        quantity = await readNumber(crop(frame, Rect(right ? 228 : 30, 152 + 59 * i, 50, 18)), false);
       }
       rows.push({ index: i, occupancy, name, quantity });
     }

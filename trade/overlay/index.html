@@ -174,11 +174,12 @@ $('bHide').onclick = () => window.trade.hide();
 
 window.trade.onPanel(s => { S = s; T = L[s.lang] || L.ru; draw(); });
 
-function editing() { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'SELECT') && a.closest('.ed, .signs'); }
+function editing(where = '.ed, .signs') { const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'SELECT') && a.closest(where); }
 function draw() {
   if (!S) return;
-  // keep what the player is typing: a new frame redraws only when no field has the focus
-  if (editing()) { drawHead(); return; }
+  // keep what the player is typing: a new frame redraws the rows only when no field of the row editor has the focus
+  // (the sign price box above keeps its own fields, drawSigns)
+  if (editing('.ed')) { drawHead(); return; }
   drawHead(); drawSigns();
   const body = $('body'), foot = $('foot');
   body.innerHTML = ''; foot.hidden = true;
@@ -226,8 +227,9 @@ function drawSigns() {
   if (editing()) return;
   box.hidden = false; box.innerHTML = '';
   const b = el('input', { type: 'number', min: 1, placeholder: T.buySign, value: S.signs.buySign ?? '' }), s = el('input', { type: 'number', min: 1, placeholder: T.sellSign, value: S.signs.sellSign ?? '' });
-  for (const i of [b, s]) i.addEventListener('mousedown', () => window.trade.focus());
-  box.append(el('p', null, T.signsAsk), el('div', { class: 'two' }, b, s, el('button', { class: 'btn', onclick: () => window.trade.signs({ buySign: b.value, sellSign: s.value }) }, T.save)));
+  const save = () => { window.trade.signs({ buySign: b.value, sellSign: s.value }); document.activeElement.blur(); };
+  for (const i of [b, s]) { i.addEventListener('mousedown', () => window.trade.focus()); i.addEventListener('keydown', e => { if (e.key === 'Enter') save(); }); }
+  box.append(el('p', null, T.signsAsk), el('div', { class: 'two' }, b, s, el('button', { class: 'btn', onclick: save }, T.save)));
 }
 function side(key, title, note, sv) {
   const box = el('div', { class: 'side' }, el('div', { class: 'sh' }, el('h3', null, title), el('small', null, note), el('span', { class: 'sum' }, sv.complete ? fmt(sv.subtotal) : fmt(sv.subtotal) + '+')));
@@ -257,14 +259,20 @@ function editor(r, receiving) {
     const buy = el('input', { type: 'number', min: 1, value: r.category !== 'card' && receiving ? r.price ?? '' : '' });
     const sell = el('input', { type: 'number', min: 1, value: r.category !== 'card' && !receiving ? r.price ?? '' : '' });
     const signs = el('input', { type: 'number', min: 1, value: r.signs ?? '' });
-    const lb = el('label', null, T.buy, buy), ls = el('label', null, T.sell, sell), lg = el('label', null, T.signsN, signs);
-    const sync = () => { const card = cat.value === 'card'; lb.hidden = ls.hidden = card; lg.hidden = !card; };
+    const signKey = receiving ? 'buySign' : 'sellSign', signP = el('input', { type: 'number', min: 1, value: S.signs[signKey] ?? '' });
+    const lb = el('label', null, T.buy, buy), ls = el('label', null, T.sell, sell), lg = el('label', null, T.signsN, signs), lp = el('label', null, T[signKey], signP);
+    const sync = () => { const card = cat.value === 'card'; lb.hidden = ls.hidden = card; lg.hidden = lp.hidden = !card; };
     cat.onchange = sync; sync();
     // the price on the other side is not in the row: ask the main side for it so it is not wiped
     window.trade.known(r.name).then(list => { const k = list.find(x => x.name === r.name); if (k && k.price) { if (k.price.buy != null) buy.value = k.price.buy; if (k.price.sell != null) sell.value = k.price.sell; } });
-    box.append(el('label', null, T.category, cat), lb, ls, lg, el('div', { class: 'btns' },
+    const saveRow = () => {
+      if (cat.value === 'card' && signP.value !== String(S.signs[signKey] ?? '')) window.trade.signs({ [signKey]: signP.value });
+      window.trade.price({ name: r.name, category: cat.value, buy: buy.value, sell: sell.value, signs: signs.value }); open = null; document.activeElement.blur(); draw();
+    };
+    for (const i of [buy, sell, signs, signP]) i.addEventListener('keydown', e => { if (e.key === 'Enter') saveRow(); });
+    box.append(el('label', null, T.category, cat), lb, ls, lg, lp, el('div', { class: 'btns' },
       el('button', { class: 'btn no', onclick: () => { open = null; draw(); } }, T.cancel),
-      el('button', { class: 'btn', onclick: () => { window.trade.price({ name: r.name, category: cat.value, buy: buy.value, sell: sell.value, signs: signs.value }); open = null; document.activeElement.blur(); draw(); } }, T.save)));
+      el('button', { class: 'btn', onclick: saveRow }, T.save)));
     setTimeout(() => (cat.value === 'card' ? signs : receiving ? buy : sell).focus(), 0);
   }
   // not resolved (or to correct it): tie the reading to the right item

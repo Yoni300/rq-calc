@@ -12,7 +12,7 @@ const { TradeAccounting } = require('./accounting');
 const port = process.parentPort;
 let cv = null, reader = null, catalog = new Catalog([]), pricing = {}, session = new TradeSession();
 const tess = {};
-let busy = false, pending = null, framePort = null;
+let busy = false, pending = null, framePort = null, lastState = null;
 const accounting = new TradeAccounting();
 let generation = 0; // a new capture (game restarted, window changed) breaks the continuity a trade needs
 // frames are pulled: the capture page sends one when asked, so a slow read never piles frames up
@@ -66,12 +66,20 @@ async function process1(frame) {
   if (ev.exchange === 'unknown') session.suspend(); // the window is there but cannot be read (cut off, covered)
   else session.observe(ev.offer, isComplete);
   const o = session.observation;
-  port.postMessage({
+  port.postMessage(lastState = {
     type: 'state', at, ms: Date.now() - t0, issue: ev.issue, rect: ev.rect, backpackGold: ev.backpackGold,
     state: session.state, justOpened: session.justOpened, justClosed: session.justClosed,
     observation: o, value: o ? valuate(o, catalog, pricing, session.validated) : null,
     accounting: { open: accounting.id != null, initial: accounting.initial, notice: accounting.notice, lastOutcome: accounting.lastOutcome },
   });
+}
+// new prices: the trade on screen is valued again right away, not with the next frame read (a frame can take a while,
+// and the panel kept showing the old sign price)
+function revalue() {
+  const o = session.observation;
+  if (!o) return;
+  session.revalue(isComplete(o));
+  if (lastState) port.postMessage(lastState = { ...lastState, state: session.state, justOpened: false, justClosed: false, observation: o, value: valuate(o, catalog, pricing, session.validated) });
 }
 // only the newest frame matters: a frame that came in while one was being read replaces the waiting one
 async function pump() {
@@ -92,10 +100,10 @@ port.on('message', async e => {
       port.postMessage({ type: 'ready' });
     } else if (m.type === 'catalog') {
       catalog = new Catalog(m.catalog.items, m.catalog.aliases);
-      if (session.observation) session.revalue(isComplete(session.observation));
+      revalue();
     } else if (m.type === 'pricing') {
       pricing = m.pricing || {};
-      if (session.observation) session.revalue(isComplete(session.observation));
+      revalue();
     } else if (m.type === 'port') {
       if (framePort) framePort.close();
       framePort = e.ports[0];
@@ -104,7 +112,7 @@ port.on('message', async e => {
       framePort.start();
       askFrame();
     } else if (m.type === 'reset') {
-      session = new TradeSession();
+      session = new TradeSession(); lastState = null;
     }
   } catch (err) {
     port.postMessage({ type: 'error', message: String(err && err.stack || err) });

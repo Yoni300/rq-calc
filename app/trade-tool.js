@@ -12,7 +12,7 @@ const TRADE_T = {
     on: 'Увімкнути', off: 'Вимкнути', show: 'Показати панель', isOff: 'Вимкнено',
     starting: 'Запускаю розпізнавання…', noGame: 'Шукаю вікно Royal Quest…', waiting: 'Гру знайдено — чекаю на обмін', reading: 'Читаю обмін', err: 'Помилка: {e}',
     keyBusy: 'Клавіша {key} зайнята іншою програмою — відкривайте панель кнопкою «Показати панель».',
-    signs: 'Ціна знака', signsHint: 'Карти рахуються як знаки × ціна знака. Скупка — коли карти отримуєте ви, продаж — коли віддаєте.', buySign: 'Скупка', sellSign: 'Продаж', save: 'Зберегти', saved: 'Збережено',
+    signs: 'Ціна знака', signsHint: 'Карти рахуються як знаки × ціна знака. Скупка — коли карти отримуєте ви, продаж — коли віддаєте. Ціна скупки та сама, що в сканері карт.', buySign: 'Скупка', sellSign: 'Продаж', save: 'Зберегти', saved: 'Збережено',
     prices: 'Ваші ціни', pricesHint: 'Ціни на звичайний і унікальний лут. Їх можна вказати й просто на панелі — клацніть по рядку обміну.',
     add: 'Додати предмет…', none: 'Цін ще немає.', name: 'Предмет', kind: 'Тип', buy: 'Скупка', sell: 'Продаж', del: 'Прибрати', notFound: 'Нічого не знайдено',
     cat: { regular: 'Звичайний', card: 'Карта', unique: 'Унікальний' }, signsN: 'знаків',
@@ -44,7 +44,7 @@ const TRADE_T = {
     on: 'Включить', off: 'Выключить', show: 'Показать панель', isOff: 'Выключено',
     starting: 'Запускаю распознавание…', noGame: 'Ищу окно Royal Quest…', waiting: 'Игра найдена — жду обмен', reading: 'Читаю обмен', err: 'Ошибка: {e}',
     keyBusy: 'Клавиша {key} занята другой программой — открывайте панель кнопкой «Показать панель».',
-    signs: 'Цена знака', signsHint: 'Карты считаются как знаки × цена знака. Скупка — когда карты получаете вы, продажа — когда отдаёте.', buySign: 'Скупка', sellSign: 'Продажа', save: 'Сохранить', saved: 'Сохранено',
+    signs: 'Цена знака', signsHint: 'Карты считаются как знаки × цена знака. Скупка — когда карты получаете вы, продажа — когда отдаёте. Цена скупки та же, что в сканере карт.', buySign: 'Скупка', sellSign: 'Продажа', save: 'Сохранить', saved: 'Сохранено',
     prices: 'Ваши цены', pricesHint: 'Цены на обычный и уникальный лут. Их можно указать и прямо на панели — нажмите на строку обмена.',
     add: 'Добавить предмет…', none: 'Цен пока нет.', name: 'Предмет', kind: 'Тип', buy: 'Скупка', sell: 'Продажа', del: 'Убрать', notFound: 'Ничего не найдено',
     cat: { regular: 'Обычный', card: 'Карта', unique: 'Уникальный' }, signsN: 'знаков',
@@ -76,7 +76,7 @@ const TRADE_T = {
     on: 'Turn on', off: 'Turn off', show: 'Show the panel', isOff: 'Off',
     starting: 'Starting the reader…', noGame: 'Looking for the Royal Quest window…', waiting: 'Game found — waiting for a trade', reading: 'Reading a trade', err: 'Error: {e}',
     keyBusy: 'Another program uses {key} — open the panel with «Show the panel».',
-    signs: 'Sign price', signsHint: 'Cards count as signs × the sign price. Buy is when you get the cards, sell is when you give them.', buySign: 'Buy', sellSign: 'Sell', save: 'Save', saved: 'Saved',
+    signs: 'Sign price', signsHint: 'Cards count as signs × the sign price. Buy is when you get the cards, sell is when you give them. The buy price is the card scanner’s price too.', buySign: 'Buy', sellSign: 'Sell', save: 'Save', saved: 'Saved',
     prices: 'Your prices', pricesHint: 'Prices for regular and unique loot. You can also set them right on the panel — click a trade row.',
     add: 'Add an item…', none: 'No prices yet.', name: 'Item', kind: 'Kind', buy: 'Buy', sell: 'Sell', del: 'Remove', notFound: 'Nothing found',
     cat: { regular: 'Regular', card: 'Card', unique: 'Unique' }, signsN: 'signs',
@@ -112,9 +112,9 @@ function tradeApply() { if (tradeApi()) window.rqcApp.trade({ on: !!SETTINGS.tra
 function tradeLang() { if (tradeApi()) window.rqcApp.trade({ lang }); }
 function tradeSet(on) { SETTINGS.tradeOn = on; saveSettings(); window.rqcApp.trade({ on, lang }); }
 if (tradeApi()) {
-  window.rqcApp.onTrade(st => { const fresh = st.historyChanged; tradeState = { ...tradeState, ...st }; if (fresh) tradeHistLoad(); else drawTradeTool(); });
+  window.rqcApp.onTrade(st => { const fresh = st.historyChanged; tradeState = { ...tradeState, ...st }; cardPriceFromTrade(st.buySign); if (fresh) tradeHistLoad(); else drawTradeTool(); });
   // app.js (lang) loads after this file: send once the page is ready
-  window.addEventListener('DOMContentLoaded', tradeApply);
+  window.addEventListener('DOMContentLoaded', () => { tradeApply(); if (!SETTINGS.tradeOn) window.rqcApp.trade({ action: 'state' }); });
 }
 
 function renderTradeTool(el) {
@@ -167,7 +167,8 @@ function tradeSignsCard(t, s) {
   const buy = h('input', { class: 'inp', type: 'number', min: 1, value: s.buySign ?? '', placeholder: '—' });
   const sell = h('input', { class: 'inp', type: 'number', min: 1, value: s.sellSign ?? '', placeholder: '—' });
   const save = () => { window.rqcApp.trade({ signs: { buySign: buy.value, sellSign: sell.value } }); document.activeElement.blur(); toast(t.saved); };
-  for (const i of [buy, sell]) i.addEventListener('keydown', e => { if (e.key === 'Enter') save(); });
+  // Enter, the button, or just leaving the field: a typed price never stays unsaved
+  for (const i of [buy, sell]) { i.addEventListener('keydown', e => { if (e.key === 'Enter') save(); }); i.addEventListener('change', () => window.rqcApp.trade({ signs: { buySign: buy.value, sellSign: sell.value } })); }
   return h('section', { class: 'st-card' }, h('h3', null, t.signs), h('p', { class: 'tr-hint' }, t.signsHint),
     h('div', { class: 'tr-signs' }, h('label', null, h('span', null, t.buySign), buy), h('label', null, h('span', null, t.sellSign), sell),
       h('button', { class: 'btn primary', onclick: save }, t.save)),

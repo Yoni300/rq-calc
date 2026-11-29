@@ -23,6 +23,22 @@ function cardCopySum(signs) {
   return ok;
 }
 
+// One sign price: the scanner's price (the current server's) is the «Обмен» sign buy price. A change on either side
+// goes to the other; the first time they meet, the scanner's price wins when it is set.
+let tradeSignSeen;
+function cardPriceToTrade() {
+  const p = cardPrice();
+  if (p > 0 && IS_APP && typeof window.rqcApp.trade === 'function') { tradeSignSeen = p; window.rqcApp.trade({ signs: { buySign: p } }); }
+}
+function cardPriceFromTrade(buySign) {
+  if (buySign === undefined) return;
+  const first = tradeSignSeen === undefined, changed = buySign !== tradeSignSeen;
+  tradeSignSeen = buySign;
+  if (!changed) return;
+  if (first && cardPrice() > 0) { if (buySign !== cardPrice()) cardPriceToTrade(); return; }
+  if (buySign > 0 && buySign !== cardPrice()) { SETTINGS['cardPrice_' + SETTINGS.cardServer] = buySign; saveSettings(); cardShowTotal(); }
+}
+
 // settings.js → main.js: turn the hotkey on / off
 function cardApply() {
   if (!IS_APP || !window.rqcApp.cardSettings) return;
@@ -115,9 +131,13 @@ function cardSettingsSection({ sec, row, sw, set }) {
     rows.push(row(T.setCardKey, cardKeyStatus.ok ? T.setCardKeyHint : null, h('div', null, keyBtn,
       cardKeyStatus.ok ? null : h('div', { class: 'set-warn' }, T.cardKeyBusy))));
     rows.push(row(T.setCardServer, null, h('div', { class: 'seg' }, CARD_SERVERS.map(([k, label]) =>
-      h('button', { class: SETTINGS.cardServer === k ? 'on' : '', onclick: () => { set('cardServer', k); cardShowTotal(); } }, label)))));
+      h('button', { class: SETTINGS.cardServer === k ? 'on' : '', onclick: () => { set('cardServer', k); cardShowTotal(); cardPriceToTrade(); } }, label)))));
     const inp = h('input', { class: 'inp set-price', type: 'number', min: 0, step: 1000, value: cardPrice() || '', placeholder: '55000' });
-    inp.addEventListener('change', () => { set('cardPrice_' + SETTINGS.cardServer, Math.max(0, Math.round(+inp.value || 0)), false); cardShowTotal(); });
+    // saved on every keystroke: «change» fires only when the field loses focus, and a player who typed a new price and
+    // went straight back to the game (the field still focused) got the old price on the next scan
+    const savePrice = () => { set('cardPrice_' + SETTINGS.cardServer, Math.max(0, Math.round(+inp.value || 0)), false); cardShowTotal(); cardPriceToTrade(); };
+    inp.addEventListener('input', savePrice);
+    inp.addEventListener('change', savePrice);
     rows.push(row(T.setCardPrice, T.setCardPriceHint, inp));
     if (window.rqcApp.copyText) rows.push(row(T.setCardCopy, T.setCardCopyHint, sw('cardCopy')));
     rows.push(row(T.setCardTotal, T.setCardTotalHint, sw('cardTotal', () => cardShowTotal())));
