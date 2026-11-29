@@ -13,6 +13,7 @@ const bget = (k, def) => { try { const v = localStorage.getItem('rqc.' + k); ret
 const BT = {
   room: bget('bossRoom', null), nick: bget('bossNick', ''), filter: bget('bossFilter', 'all'), q: '',
   show: bget('bossShow', 'left'),           // the big number: left (countdown) / resp (respawn time) / death (kill time)
+  view: bget('bossView', 'grid'),           // a wide window: grid (cards side by side) / list (one column)
   local: bget('bossKills', {}),             // personal timers: key -> { t }
   remote: {}, loaded: false, error: null, busy: false,
   fav: new Set(bget('bossFav', [])),
@@ -146,21 +147,48 @@ function joinRoom() {
   });
   inp.focus();
 }
+// «✎»: «N min ago» in one click, or the exact death time or the exact respawn time, each with its date
 function editKill(b) {
-  const k = kills()[b.key];
-  const base = new Date(k ? k.t : Date.now());
-  const time = h('input', { type: 'time', step: 1, class: 'inp', value: [base.getHours(), base.getMinutes(), base.getSeconds()].map(x => String(x).padStart(2, '0')).join(':') });
+  const k = kills()[b.key], st = bossState(b), now = Date.now(), resp = respMs(b);
+  const pad = x => String(x).padStart(2, '0');
+  const dVal = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const tVal = t => { const d = new Date(t); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(pad).join(':'); };
+  const field = (label, t, on) => {
+    const radio = h('input', { type: 'radio', name: 'btWhen', checked: on });
+    const date = h('input', { type: 'date', class: 'inp', value: dVal(t) });
+    const time = h('input', { type: 'time', step: 1, class: 'inp', value: tVal(t) });
+    for (const el of [date, time]) el.addEventListener('focus', () => { radio.checked = true; }); // typing in a field picks it
+    const read = () => {
+      const [y, mo, d] = date.value.split('-').map(Number), [hh, mm, ss = 0] = time.value.split(':').map(Number); // the browser drops «:00» seconds
+      return [y, mo, d, hh, mm, ss].every(isFinite) ? new Date(y, mo - 1, d, hh, mm, ss).getTime() : NaN;
+    };
+    return { radio, read, today: () => date.value === dVal(Date.now()),
+      el: h('div', { class: 'bt-when' }, h('label', { class: 'bt-when-l' }, radio, label), h('div', { class: 'bt-when-f' }, date, time)) };
+  };
+  const death = field('☠ ' + T.bossExactDeath, k ? k.t : now, true);
+  const spawn = field('⟳ ' + T.bossExactResp, st.s === 'wait' ? st.spawn : (k ? k.t : now) + resp, false);
+  const err = h('div', { class: 'warn', hidden: true });
+  const fail = msg => { err.textContent = msg; err.hidden = false; return false; };
   let close;
   const ago = m => { close(); setKill(b, Date.now() - m * 60e3); };
   close = bossDialog(fmtT(T.bossKillTitle, { n: b.after ? afterName(b) : b.name }), h('div', { class: 'bt-dlg-body' },
     h('div', { class: 'bt-quick' }, [0, 5, 10, 15, 30, 60, 90, 120].map(m =>
       h('button', { class: 'btn small', onclick: () => ago(m) }, m ? fmtT(T.bossAgo, { m }) : T.bossNow))),
-    h('label', { class: 'bt-lbl' }, T.bossTimeLbl, time)), () => {
-    const [hh, mm, ss = 0] = time.value.split(':').map(Number); // the browser drops «:00» seconds
-    if (!isFinite(hh) || !isFinite(mm)) return false;
-    const d = new Date(); d.setHours(hh, mm, ss, 0);
-    if (d.getTime() > Date.now() + 60e3) d.setDate(d.getDate() - 1); // a time later than now was yesterday
-    setKill(b, d.getTime());
+    death.el, spawn.el, err), () => {
+    const now = Date.now();
+    let t;
+    if (spawn.radio.checked) {
+      t = spawn.read() - resp; // the timer counts from the death: the respawn minus one cooldown
+      if (!isFinite(t)) return false;
+      if (t > now + 60e3) return fail(fmtT(T.bossRespTooLate, { d: fmtResp(respOf(b)) }));
+    } else {
+      t = death.read();
+      if (!isFinite(t)) return false;
+      if (t > now + 60e3 && death.today()) t -= 86400e3; // only the time typed, later than now: it was yesterday
+      if (t > now + 60e3) return fail(T.bossDeathFuture);
+    }
+    if (t < now - 3 * 86400e3) return fail(T.bossTooOld); // the group server keeps three days
+    setKill(b, Math.min(t, now));
   });
 }
 function editResp(b) {
@@ -331,10 +359,15 @@ function renderBosses(el) {
       onclick: () => { BT.notify = !BT.notify; store.set('bossNotify', BT.notify); if (BT.notify) askNotify(); renderCenter(); } }, BT.notify ? '🔔' : '🔕'),
     h('button', { class: 'btn', title: T.bossTestTip, onclick: testAlert }, '▶ ' + T.bossTest)));
   // what the big numbers show, as other timers offer it: the countdown, the respawn time or the death time
-  el.append(h('div', { class: 'bt-show', title: T.bossShowTip },
-    seg([['left', '⏱ ' + T.bossShowLeft], ['resp', '⟳ ' + T.bossShowResp], ['death', '☠ ' + T.bossShowDeath]], BT.show,
-      v => { BT.show = v; store.set('bossShow', v); renderCenter(); })));
-  el.append(h('div', { class: 'bt-list', id: 'bossList' }));
+  // and how the list is laid out in a wide window: cards side by side or one under another
+  el.append(h('div', { class: 'bt-show' },
+    h('div', { class: 'bt-view', title: T.bossViewTip },
+      seg([['grid', '▦ ' + T.bossViewGrid], ['list', '☰ ' + T.bossViewList]], BT.view,
+        v => { BT.view = v; store.set('bossView', v); renderCenter(); })),
+    h('div', { title: T.bossShowTip },
+      seg([['left', '⏱ ' + T.bossShowLeft], ['resp', '⟳ ' + T.bossShowResp], ['death', '☠ ' + T.bossShowDeath]], BT.show,
+        v => { BT.show = v; store.set('bossShow', v); renderCenter(); }))));
+  el.append(h('div', { class: 'bt-list ' + (BT.view === 'list' ? 'one' : 'grid'), id: 'bossList' }));
   el.append(h('div', { class: 'note bt-src' }, T.bossSource));
   drawBossList();
   if (BT.room && !BT.loaded) loadRoom();
@@ -357,19 +390,33 @@ function drawBossList() {
   for (const { b, st } of items) list.append(bossRow(b, st));
 }
 
+// a click on the portrait or the name copies a line for the chat: «БУ: Катакомбы контрабандистов - 01:56:13»
+// (the first letters of the name; the countdown, or the respawn time when the big numbers show it: the death time says nothing in a chat)
+const bossShort = b => gameName(b.name).split(/[\s-]+/).filter(Boolean).map(w => w[0].toUpperCase()).join('');
+function bossLine(b) {
+  const now = Date.now(), st = bossState(b, now), head = `${bossShort(b)}: ${gameName(b.loc)}`;
+  if (st.s === 'up') return `${head} - ${T.bossUp.toLowerCase()}`;
+  if (st.s !== 'wait') return head;
+  return `${head} - ${BT.show === 'resp' ? clockDay(st.spawn, now) : fmtLeft(st.left)}`;
+}
+function copyBoss(b) {
+  const line = bossLine(b);
+  navigator.clipboard?.writeText(line).then(() => toast(fmtT(T.bossCopiedLine, { t: line })), () => {});
+}
+
 function bossRow(b, st) {
   const fav = BT.fav.has(b.name);
   const big = h('span'), sub = h('div', { class: 'bt-sub' }), bar = h('i');
   const cdMark = st.s === 'wait' && st.cd > 1 ? h('span', { class: 'bt-cd', title: fmtT(T.bossCdTip, { t: clock(st.last) }) }, fmtT(T.bossCd, { n: st.cd })) : null;
   const row = h('div', { class: 'bt-row ' + st.s + (b.elite ? ' elite' : '') },
-    h('div', { class: 'bt-pic' }, b.img ? h('img', { src: `../data/bosses/${b.img}`, alt: '', draggable: 'false' }) : null),
+    h('div', { class: 'bt-pic bt-copy-me', title: T.bossCopyLine, onclick: () => copyBoss(b) }, b.img ? h('img', { src: `../data/bosses/${b.img}`, alt: '', draggable: 'false' }) : null),
     h('div', { class: 'bt-info' },
       h('div', { class: 'bt-name' },
         h('button', { class: 'bt-star' + (fav ? ' on' : ''), title: T.bossFavTip, onclick: () => {
           if (fav) BT.fav.delete(b.name); else BT.fav.add(b.name);
           store.set('bossFav', [...BT.fav]); drawBossList();
         } }, fav ? '★' : '☆'),
-        h('span', null, b.name)),
+        h('span', { class: 'bt-copy-me', title: T.bossCopyLine, onclick: () => copyBoss(b) }, b.name)),
       h('div', { class: 'bt-meta', title: b.loc }, b.npc ? `${T.bossNpc} · ${b.loc}` : `${T.lvl} ${b.level} · ${b.elite ? T.bossElite : T.bossBoss} · ${b.loc}`),
       h('button', { class: 'bt-resp' + (BT.resp[b.key] ? ' custom' : ''), title: fmtT(T.bossResp, { d: fmtResp(respOf(b)) }), onclick: () => editResp(b) },
         '⟳ ', b.approx && !BT.resp[b.key] ? '≈ ' : '', fmtResp(respOf(b)), b.after ? ` · ${T.bossSpringMeta}` : '')),
