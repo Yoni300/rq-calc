@@ -1,5 +1,6 @@
 const { app, BrowserWindow, shell, ipcMain, screen, Tray, Menu, globalShortcut, clipboard, net } = require('electron');
 const path = require('path');
+const { spawn } = require('child_process');
 const fs = require('fs');
 const cardScan = require('./card-scan');
 const stats = require('./stats'); // RQ Stats: the DPS / loot overlay over the game
@@ -138,10 +139,47 @@ async function onCardKey() {
   cardBusy = true;
   try { win.webContents.send('rqc-card-result', await cardScan.scan(alertWin && !alertWin.isDestroyed() && alertWin.isVisible() ? alertWin.getBounds() : null)); } finally { cardBusy = false; }
 }
-ipcMain.on('rqc-card-settings', (_e, s) => {
-  if (cardKey) { globalShortcut.unregister(cardKey); cardKey = null; }
+// a mouse button as the hotkey («Mouse3» middle, «Mouse4» / «Mouse5» side, with Ctrl / Alt / Shift): Electron's global
+// shortcuts are keyboard only, so a small helper (ocr/mouse-hook.ps1) watches the mouse; the click still reaches the game
+const MOUSE_KEY = /(^|\+)Mouse[345]$/;
+const MOUSE_HELPER = path.join(__dirname, 'ocr', 'mouse-hook.ps1').replace('app.asar', 'app.asar.unpacked');
+let mouseHook = null;
+function stopMouseHook() { if (mouseHook) { const p = mouseHook; mouseHook = null; try { p.kill(); } catch { /* gone */ } } }
+function startMouseHook(key) {
+  stopMouseHook();
+  return new Promise(resolve => {
+    const p = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', MOUSE_HELPER, '-ParentPid', String(process.pid)], { windowsHide: true });
+    mouseHook = p;
+    let buf = '', settled = false;
+    const done = ok => { if (!settled) { settled = true; resolve(ok); } };
+    p.stdout.setEncoding('utf8');
+    p.stdout.on('data', d => {
+      buf += d;
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (line === 'ready') done(true);
+        else if (line.startsWith('error')) { console.error('[mouse-hook]', line); done(false); }
+        else if (line === key && p === mouseHook) onCardKey();
+      }
+    });
+    p.stderr.on('data', d => console.error('[mouse-hook]', String(d).trim()));
+    p.on('error', () => done(false));
+    p.on('exit', () => { if (p === mouseHook) mouseHook = null; done(false); });
+    setTimeout(() => done(false), 15000);
+  });
+}
+let cardGen = 0; // settings sent again while the mouse helper was starting: only the newest counts
+ipcMain.on('rqc-card-settings', async (_e, s) => {
+  const gen = ++cardGen;
+  if (cardKey) { if (!MOUSE_KEY.test(cardKey)) globalShortcut.unregister(cardKey); cardKey = null; }
+  stopMouseHook();
   let ok = true;
-  if (s.enabled && s.hotkey) {
+  if (s.enabled && s.hotkey && MOUSE_KEY.test(s.hotkey)) {
+    ok = await startMouseHook(s.hotkey);
+    if (gen !== cardGen) return;
+    if (ok) cardKey = s.hotkey;
+  } else if (s.enabled && s.hotkey) {
     try { ok = globalShortcut.register(s.hotkey, onCardKey); } catch { ok = false; }
     if (ok) cardKey = s.hotkey;
   }
@@ -199,7 +237,7 @@ ipcMain.on('rqc-trade', (_e, cmd) => {
 ipcMain.handle('rqc-trade-known', (_e, q) => trade.searchKnown(q));
 ipcMain.handle('rqc-trade-history', (_e, f) => trade.history(f));
 ipcMain.handle('rqc-trade-delete', (_e, id) => { trade.deleteTrade(id); return true; });
-app.on('will-quit', () => { stats.stop(); trade.stop(); globalShortcut.unregisterAll(); cardScan.stop(); });
+app.on('will-quit', () => { stats.stop(); trade.stop(); globalShortcut.unregisterAll(); cardScan.stop(); stopMouseHook(); });
 
 // ---------- server status (app/server-status.js): players in the game from Steam + the game's maintenance switch ----------
 // A web page can't ask either of them (no CORS), the app can: every minute, while the page is open. The site gets the same

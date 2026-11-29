@@ -8,6 +8,11 @@
 const CARD_SERVERS = [['fenix', 'Fenix'], ['helios', 'Helios']]; // the game's servers
 let cardKeyStatus = { ok: true };
 let cardKeyListen = false;
+// how a hotkey reads in the page: «Mouse4» → «Мышь 4», «num5» → «Num 5»
+const cardKeyName = (k = SETTINGS.cardKey || 'F8') => k.split('+').map(p => p === 'Mouse3' ? T.mouseMid : /^Mouse[45]$/.test(p) ? T.mouseSide.replace('{n}', p.slice(5))
+  : /^num/.test(p) ? 'Num ' + ({ dec: '.', add: '+', sub: '−', mult: '*', div: '/' }[p.slice(3)] || p.slice(3)) : p === 'Return' ? 'Enter' : p).join(' + ');
+// a bare key that also types (a letter, a digit, a sign, Space…): it stops typing in the game chat while the scanner is on
+const cardKeyTypes = k => !k.includes('+') && !/^(F\d{1,2}|Insert|Delete|Home|End|PageUp|PageDown|Pause|Up|Down|Left|Right|Capslock|Scrolllock|Numlock|Mouse\d)$/.test(k);
 
 const cardPrice = () => +SETTINGS['cardPrice_' + SETTINGS.cardServer] || 0;
 function pluralWord(n, w) { // w = [1, 2–4, 5+] (English: [1, many, many])
@@ -115,7 +120,7 @@ if (IS_APP && window.rqcApp.onCardResult) {
   if (window.rqcApp.onCardOcr) window.rqcApp.onCardOcr(st => {
     const a = { key: 'card', noOpen: true, corner: SETTINGS.corner };
     if (st.state === 'start') window.rqcApp.bossAlert({ ...a, kind: 'miss', ms: 600000, title: T.cardOcrInstalling, sub: T.cardOcrInstallingHint });
-    else if (st.state === 'ok') window.rqcApp.bossAlert({ ...a, kind: 'up nopic', ms: 15000, title: T.cardOcrDone, sub: T.cardOcrDoneHint.replace('{key}', SETTINGS.cardKey || 'F8') });
+    else if (st.state === 'ok') window.rqcApp.bossAlert({ ...a, kind: 'up nopic', ms: 15000, title: T.cardOcrDone, sub: T.cardOcrDoneHint.replace('{key}', cardKeyName()) });
     else window.rqcApp.bossAlert({ ...a, kind: 'miss', ms: 40000, title: st.state === 'cancel' ? T.cardOcrCancel : T.cardOcrFail, sub: T.cardOcrManual,
       action: st.state === 'cancel' ? { id: 'install-ru-ocr', label: T.cardOcrInstall } : null });
   });
@@ -127,9 +132,10 @@ function cardSettingsSection({ sec, row, sw, set }) {
   const rows = [row(T.setCardScan, T.setCardScanHint, sw('cardScan', () => { cardApply(); cardShowTotal(); }))];
   if (SETTINGS.cardScan) {
     const keyBtn = h('button', { class: 'btn small set-key' + (cardKeyListen ? ' listen' : ''), onclick: () => { cardKeyListen = !cardKeyListen; drawSettings(); } },
-      cardKeyListen ? T.cardKeyPress : (SETTINGS.cardKey || 'F8'));
+      cardKeyListen ? T.cardKeyPress : cardKeyName());
     rows.push(row(T.setCardKey, cardKeyStatus.ok ? T.setCardKeyHint : null, h('div', null, keyBtn,
-      cardKeyStatus.ok ? null : h('div', { class: 'set-warn' }, T.cardKeyBusy))));
+      cardKeyStatus.ok ? null : h('div', { class: 'set-warn' }, T.cardKeyBusy),
+      cardKeyStatus.ok && !cardKeyListen && cardKeyTypes(SETTINGS.cardKey || 'F8') ? h('div', { class: 'set-warn' }, T.cardKeyTyping) : null)));
     rows.push(row(T.setCardServer, null, h('div', { class: 'seg' }, CARD_SERVERS.map(([k, label]) =>
       h('button', { class: SETTINGS.cardServer === k ? 'on' : '', onclick: () => { set('cardServer', k); cardShowTotal(); cardPriceToTrade(); } }, label)))));
     const inp = h('input', { class: 'inp set-price', type: 'number', min: 0, step: 1000, value: cardPrice() || '', placeholder: '55000' });
@@ -145,22 +151,39 @@ function cardSettingsSection({ sec, row, sw, set }) {
   return sec(T.setCards, ...rows);
 }
 
-// while «press a key» is on: the next key (with Ctrl / Alt / Shift) becomes the hotkey; Esc cancels
+// while «press a key» is on: the next key or mouse button (with Ctrl / Alt / Shift) becomes the hotkey; Esc cancels.
+// Any key works, a bare letter too (players asked); the page warns that such a key stops typing in the game.
+// Names are Electron accelerators, by the physical key (e.code), so the keyboard layout does not matter.
+const CARD_CODES = { Space: 'Space', Tab: 'Tab', Enter: 'Return', NumpadEnter: 'Return', Backspace: 'Backspace', Insert: 'Insert', Delete: 'Delete',
+  Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown', CapsLock: 'Capslock', ScrollLock: 'Scrolllock', NumLock: 'Numlock',
+  ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']',
+  Backslash: '\\', IntlBackslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backquote: '`',
+  NumpadDecimal: 'numdec', NumpadAdd: 'numadd', NumpadSubtract: 'numsub', NumpadMultiply: 'nummult', NumpadDivide: 'numdiv' };
+function cardKeySet(key, e) {
+  const mods = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift'].filter(Boolean);
+  cardKeyListen = false;
+  SETTINGS.cardKey = [...mods, key].join('+');
+  saveSettings(); cardApply(); drawSettings();
+}
 document.addEventListener('keydown', e => {
   if (!cardKeyListen) return;
   e.preventDefault(); e.stopImmediatePropagation();
   if (e.key === 'Escape') { cardKeyListen = false; drawSettings(); return; }
   if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
-  const named = { ' ': 'Space', Insert: 'Insert', Delete: 'Delete', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown', Pause: 'Pause' };
-  let key = /^F\d{1,2}$/.test(e.key) ? e.key : named[e.key] || (/^Key[A-Z]$/.test(e.code) ? e.code.slice(3) : /^Digit\d$/.test(e.code) ? e.code.slice(5) : /^Numpad\d$/.test(e.code) ? 'num' + e.code.slice(6) : null);
-  if (!key) return;
-  const mods = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift'].filter(Boolean);
-  // a bare letter or digit would stop working for typing everywhere: those need a modifier
-  if (!mods.length && !/^(F\d{1,2}|Insert|Delete|Home|End|PageUp|PageDown|Pause|num\d)$/.test(key)) return;
-  cardKeyListen = false;
-  SETTINGS.cardKey = [...mods, key].join('+');
-  saveSettings(); cardApply(); drawSettings();
+  const c = e.code;
+  const key = /^F\d{1,2}$/.test(c) ? c : /^Key[A-Z]$/.test(c) ? c.slice(3) : /^Digit\d$/.test(c) ? c.slice(5) : /^Numpad\d$/.test(c) ? 'num' + c.slice(6)
+    : CARD_CODES[c] || (/^F\d{1,2}$/.test(e.key) ? e.key : null);
+  if (key) cardKeySet(key, e);
 }, true);
+// the middle button and the two side buttons (the left and right ones stay the game's)
+const CARD_MOUSE = { 1: 'Mouse3', 3: 'Mouse4', 4: 'Mouse5' };
+document.addEventListener('mousedown', e => {
+  if (!cardKeyListen || !CARD_MOUSE[e.button]) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  cardKeySet(CARD_MOUSE[e.button], e);
+}, true);
+// the side buttons also mean «back» / «forward» and the middle one autoscroll: not on the key button
+for (const t of ['mouseup', 'auxclick']) document.addEventListener(t, e => { if (CARD_MOUSE[e.button] && e.target.closest && e.target.closest('.set-key')) e.preventDefault(); }, true);
 
 // the app starts with the scanner as it was left
 cardApply();

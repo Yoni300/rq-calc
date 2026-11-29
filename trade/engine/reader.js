@@ -195,14 +195,14 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
   }
 
   // ---------- one row / one side ----------
-  function classify(name, icon) {
+  // icons: the icon area where the slots put it and where the icons are (59 px a row, see readSide); the closer one counts
+  function classify(name, icons) {
     return scopeSync(() => {
       const bright = mat(); cv.threshold(gray(name), bright, 140, 255, cv.THRESH_BINARY);
       if (cv.countNonZero(bright) > 12) return 'occupied';
-      const ig = gray(icon);
       let diff = Infinity;
-      for (const t of emptyIcons) {
-        const rt = resize(t, ig.cols, ig.rows), d = mat(); cv.absdiff(ig, rt, d);
+      for (const icon of icons) for (const t of emptyIcons) {
+        const ig = gray(icon), rt = resize(t, ig.cols, ig.rows), d = mat(); cv.absdiff(ig, rt, d);
         diff = Math.min(diff, cv.mean(d)[0]);
       }
       if (diff > 24) return 'occupied';
@@ -263,11 +263,27 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
       // a reading with more digits than the glyphs' width holds is a misread (small UI scales: «48» in 12 px came out as 438);
       // a digit is about half as wide as it is tall, a «1» about a quarter
       const fits = n => [...String(n)].reduce((w, ch) => w + box.height * (ch === '1' ? 0.25 : 0.5), 0) <= box.width + 1;
-      const candidates = new Set();
+      const candidates = new Set(), votes = new Map();
+      const vote = n => votes.set(n, (votes.get(n) || 0) + 1);
       for (const threshold of [90, 120, 140]) {
         const r = await recognizeRaw(original, true, { threshold });
         const n = parseCount(r.text);
-        if (r.conf >= 0.5 && n > 0) { if (fits(n)) candidates.add(n); else tr(`counter ${n} does not fit ${box.width}x${box.height}`); }
+        if (r.conf >= 0.5 && n > 0) { if (fits(n)) { candidates.add(n); vote(n); } else tr(`counter ${n} does not fit ${box.width}x${box.height}`); }
+      }
+      // the reads disagree (a higher threshold thins the top bar of a «5» into a 2 or a 3: «543» / «243», «5000» / «2000»):
+      // more reads decide, the mask's and lower thresholds; a value needs a clear majority, else it stays unread
+      if (candidates.size > 1) {
+        for (const threshold of [60, 75, 105]) {
+          const r = await recognizeRaw(original, true, { threshold });
+          const n = parseCount(r.text);
+          if (r.conf >= 0.5 && n > 0 && fits(n)) vote(n);
+        }
+        const r = await recognizeRaw(binary, true);
+        const n = parseCount(r.text);
+        if (r.conf >= 0.5 && n > 0 && fits(n)) vote(n);
+        const ranked = [...votes].sort((a, b) => b[1] - a[1]);
+        tr(`counter votes ${JSON.stringify(ranked)}`);
+        if (ranked[0][1] >= 3 && ranked[0][1] >= 2 * (ranked[1] ? ranked[1][1] : 0)) return { value: ranked[0][0], ambiguous: false };
       }
       // the mask finds the glyphs but can eat anti-aliased strokes: the original pixels first, the mask only as a fallback
       if (!candidates.size) {
@@ -339,8 +355,10 @@ function createReader(cv, ocr, assets, resolveName, trace = null) {
     for (let i = 0; i < 5; i++) {
       const y = 114 + 60 * i;
       const nameImage = crop(frame, Rect(right ? 284 : 89, y + 2, right ? 111 : 119, 49));
-      const iconArea = crop(frame, Rect(right ? 230 : 32, y + 2, 45, 49));
-      const occupancy = classify(nameImage, iconArea);
+      // an empty slot on the 5th row read as «not sure what is there» (left side: one template, 4 px off by then)
+      const iconAreas = [crop(frame, Rect(right ? 230 : 32, y + 2, 45, 49))];
+      if (i) iconAreas.push(crop(frame, Rect(right ? 230 : 32, 116 + 59 * i, 45, 49)));
+      const occupancy = classify(nameImage, iconAreas);
       let name = null, quantity = null;
       if (occupancy !== 'empty') {
         name = await readName(nameImage);
