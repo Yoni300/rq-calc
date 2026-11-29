@@ -1573,10 +1573,11 @@ function renderRight() {
     const m = ctx.settings.levelMultiplicity;
     const freePts = ctx.freeStats(ch);
     const maxStat = ctx.settings.maxStatCount;
-    // +/− next to each bar: spend points right here, like in the game (Shift = 10)
+    // +/− next to each bar: spend points right here. Shift: all the free points / all of this attribute's (as in the old
+    // calculator, a player asked for it), Ctrl: 10
     const spend = (id, d, e) => {
       e.stopPropagation();
-      const n = e.shiftKey ? 10 : 1;
+      const n = e.shiftKey ? Infinity : e.ctrlKey || e.metaKey ? 10 : 1;
       flash = 'mst:' + id;
       changed(c => {
         const cur = c.stats[id] || 1;
@@ -1592,8 +1593,8 @@ function renderRight() {
         h('div', { class: 'mst-main' }, h('div', { class: 'mst-name' }, s.progressName || s.name),
           h('div', { class: 'bar' }, lvl ? h('span', { class: 'lvl' }, lvl) : null, h('i', { style: `width:${Math.round(part * 100)}%` }))),
         h('div', { class: 'mst-btns' },
-          h('button', { class: 'mst-plus', disabled: freePts <= 0 || own >= maxStat, onclick: e => spend(id, 1, e) }, '+'),
-          h('button', { class: 'mst-minus', disabled: own <= 1, onclick: e => spend(id, -1, e) }, '−')));
+          h('button', { class: 'mst-plus', title: T.stPlusTip, disabled: freePts <= 0 || own >= maxStat, onclick: e => spend(id, 1, e) }, '+'),
+          h('button', { class: 'mst-minus', title: T.stMinusTip, disabled: own <= 1, onclick: e => spend(id, -1, e) }, '−')));
     })));
     body.append(head(T.chars));
     [ctx.ids.ATTACK, 11, ctx.ids.DEFENSE, 13, 14, 15, 16].forEach(id => body.append(row(id)));
@@ -1601,7 +1602,7 @@ function renderRight() {
     body.append(row(75, { strong: true }), row(76), row(77));
     const free = ctx.freeStats(ch);
     body.append(h('div', { class: 'sheet-foot' },
-      h('button', { class: 'sheet-reset', onclick: () => changed(c => { for (const id of ctx.editStatIds(c.classId)) c.stats[id] = 1; }) }, T.resetStats),
+      h('button', { class: 'sheet-reset', title: T.resetStatsTip, disabled: ctx.editStatIds(ch.classId).every(id => (ch.stats[id] || 1) <= 1), onclick: () => changed(c => { for (const id of ctx.editStatIds(c.classId)) c.stats[id] = 1; }) }, T.resetStats),
       h('span', { style: 'margin-left:auto' }, T.unspent + ': '), h('b', { class: free < 0 ? 'neg' : '' }, free)));
   } else {
     const groups = ['attributes', 'offense', 'defenseSec', 'regen', 'dmgElem', 'dmgMonElem', 'dmgRace', 'resElem', 'resRace', 'misc'];

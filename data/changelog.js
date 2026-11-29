@@ -1,6 +1,14 @@
 // "What's new" under the bell in the top bar (app/news.js). Newest first. Add an entry for every change players see.
 // at: ISO time in UTC (shown in each viewer's own time zone); text: ru / uk / en.
 window.RQ_CHANGELOG = [
+  { at: '2026-11-29T15:50Z',
+    ru: 'Таймер боссов: точное время смерти (☠) и точное время респа (⟳) у каждого босса. Крупными цифрами — на выбор: отсчёт, время респа или время смерти (переключатель над списком). Респ не сегодня показывается с датой.',
+    uk: 'Таймер босів: точний час смерті (☠) і точний час респу (⟳) у кожного боса. Великими цифрами — на вибір: відлік, час респу або час смерті (перемикач над списком). Респ не сьогодні показується з датою.',
+    en: 'Boss timer: the exact death time (☠) and the exact respawn time (⟳) for each boss. The big numbers show your choice: the countdown, the respawn time or the death time (the switch above the list). A respawn not today comes with its date.' },
+  { at: '2026-11-29T15:47Z',
+    ru: 'Калькулятор: характеристики как в старом калькуляторе — Shift с «+» вкладывает сразу все свободные очки, Shift с «−» убирает все очки из характеристики, Ctrl — по 10. Кнопка «Сбросить очки» под характеристиками стала заметнее.',
+    uk: 'Калькулятор: характеристики як у старому калькуляторі — Shift із «+» вкладає одразу всі вільні очки, Shift із «−» забирає всі очки з характеристики, Ctrl — по 10. Кнопка «Скинути очки» під характеристиками стала помітнішою.',
+    en: 'Calculator: attributes as in the old calculator — Shift with «+» puts in all the free points at once, Shift with «−» takes all the points back, Ctrl: 10 at a time. The «Reset points» button under the attributes is easier to see.' },
   { at: '2026-11-29T15:20Z',
     ru: 'Обмен: окно обмена находится при любом масштабе интерфейса игры, в том числе с автомасштабированием (например, 117 % или 143 % на 1920×1080) — раньше при таких масштабах программа его иногда не видела. Так же находится и золото в рюкзаке.',
     uk: 'Обмін: вікно обміну знаходиться за будь-якого масштабу інтерфейсу гри, зокрема з автомасштабуванням (наприклад, 117 % або 143 % на 1920×1080) — раніше за таких масштабів програма його іноді не бачила. Так само знаходиться й золото в рюкзаку.',

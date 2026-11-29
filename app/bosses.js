@@ -12,6 +12,7 @@ const BOSSES = (window.RQ_BOSSES || []).flatMap(b => b.spots.map(s => ({
 const bget = (k, def) => { try { const v = localStorage.getItem('rqc.' + k); return v == null ? def : JSON.parse(v); } catch { return def; } };
 const BT = {
   room: bget('bossRoom', null), nick: bget('bossNick', ''), filter: bget('bossFilter', 'all'), q: '',
+  show: bget('bossShow', 'left'),           // the big number: left (countdown) / resp (respawn time) / death (kill time)
   local: bget('bossKills', {}),             // personal timers: key -> { t }
   remote: {}, loaded: false, error: null, busy: false,
   fav: new Set(bget('bossFav', [])),
@@ -31,6 +32,9 @@ const respMs = b => Math.round(respOf(b) * 60) * 1000;
 const secShort = () => ({ en: 's' }[lang] || 'с');
 const locale = () => ({ uk: 'uk-UA', ru: 'ru-RU', en: 'en-GB' }[lang] || 'ru-RU');
 const clock = t => new Date(t).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+// the time, with the date when it is not today («29.11 03:10:00»): long respawns end tomorrow
+const clockDay = (t, now = Date.now()) => (new Date(t).toDateString() === new Date(now).toDateString() ? ''
+  : new Date(t).toLocaleDateString(locale(), { day: '2-digit', month: '2-digit' }) + ' ') + clock(t);
 function fmtResp(min) {
   const all = Math.round(min * 60), hh = Math.floor(all / 3600), mm = Math.floor(all / 60) % 60, ss = all % 60;
   return [hh ? `${hh} ${T.hShort}` : '', mm || (!hh && !ss) ? `${mm} ${T.mShort}` : '', ss ? `${ss} ${secShort()}` : ''].filter(Boolean).join(' ');
@@ -326,6 +330,10 @@ function renderBosses(el) {
     h('button', { class: 'btn bt-bell' + (BT.notify ? ' on' : ''), title: T.bossNotify,
       onclick: () => { BT.notify = !BT.notify; store.set('bossNotify', BT.notify); if (BT.notify) askNotify(); renderCenter(); } }, BT.notify ? '🔔' : '🔕'),
     h('button', { class: 'btn', title: T.bossTestTip, onclick: testAlert }, '▶ ' + T.bossTest)));
+  // what the big numbers show, as other timers offer it: the countdown, the respawn time or the death time
+  el.append(h('div', { class: 'bt-show', title: T.bossShowTip },
+    seg([['left', '⏱ ' + T.bossShowLeft], ['resp', '⟳ ' + T.bossShowResp], ['death', '☠ ' + T.bossShowDeath]], BT.show,
+      v => { BT.show = v; store.set('bossShow', v); renderCenter(); })));
   el.append(h('div', { class: 'bt-list', id: 'bossList' }));
   el.append(h('div', { class: 'note bt-src' }, T.bossSource));
   drawBossList();
@@ -380,15 +388,20 @@ function bossRow(b, st) {
 function paintRow(r, st, now) {
   const by = st.k && BT.room && st.k.by ? ' · ' + fmtT(T.bossBy, { n: st.k.by, a: fmtAgo(now - st.k.t) }) : '';
   if (st.s === 'wait') {
-    r.big.textContent = fmtLeft(st.left);
-    r.sub.textContent = fmtT(T.bossAt, { t: clock(st.spawn) }) + by;
+    // the death time: the kill; on a later cooldown the timer counts from the last respawn (as if killed right then)
+    const death = st.cd > 1 ? st.last : st.k.t;
+    const parts = { left: fmtT(T.bossInT, { t: fmtLeft(st.left) }), resp: fmtT(T.bossRespT, { t: clockDay(st.spawn, now) }), death: fmtT(T.bossDeathT, { t: clockDay(death, now) }) };
+    const show = BT.show in parts ? BT.show : 'left';
+    r.big.textContent = show === 'left' ? fmtLeft(st.left) : show === 'resp' ? clockDay(st.spawn, now) : clockDay(death, now);
+    r.big.title = show === 'resp' ? T.bossRespTip + ' · ' + clockDay(st.spawn, now) : show === 'death' ? (st.cd > 1 ? T.bossDeathAutoTip : T.bossDeathTip) + ' · ' + clockDay(death, now) : '';
+    r.sub.textContent = ['death', 'resp', 'left'].filter(k => k !== show).map(k => parts[k]).join(' · ') + by;
     r.bar.style.width = (st.part * 100).toFixed(2) + '%';
   } else if (st.s === 'up') {
-    r.big.textContent = T.bossUp;
-    r.sub.textContent = fmtT(T.bossUpSince, { t: clock(st.spawn), a: fmtAgo(now - st.spawn) }) + by;
+    r.big.textContent = T.bossUp; r.big.title = '';
+    r.sub.textContent = fmtT(T.bossDeathT, { t: clockDay(st.k.t, now) }) + ' · ' + fmtT(T.bossUpSince, { t: clock(st.spawn), a: fmtAgo(now - st.spawn) }) + by;
     r.bar.style.width = '100%';
   } else {
-    r.big.textContent = T.bossUnknown;
+    r.big.textContent = T.bossUnknown; r.big.title = '';
     r.sub.textContent = T.bossUnknownSub;
     r.bar.style.width = '0';
   }
