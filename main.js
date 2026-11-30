@@ -335,12 +335,34 @@ ipcMain.handle('rqc-server', () => {
   return serverLast;
 });
 
+// TEST client: the spawn-point editor on the base's maps (app/base.js) saves data/base-spawns.js after every click;
+// the page already shows the change, so that write doesn't reload it (spawnsSavedAt, see watchForChanges)
+let spawnsSavedAt = 0;
+ipcMain.handle('rqc-save-spawns', (_e, spots) => {
+  if (!IS_TEST || !spots || typeof spots !== 'object') return false;
+  const file = path.join(__dirname, 'data', 'base-spawns.js');
+  const old = fs.readFileSync(file, 'utf8'), at = old.indexOf('  spots: {');
+  if (at < 0) return false;
+  const pt = p => Array.isArray(p) && p.length === 2 && p.every(v => Number.isFinite(v) && v >= 0 && v <= 800);
+  const rows = Object.keys(spots).sort((a, b) => a.localeCompare(b, 'ru')).map(mon => {
+    const locs = {};
+    for (const [loc, pts] of Object.entries(spots[mon] || {})) {
+      const ok = (Array.isArray(pts) ? pts : []).filter(pt).map(p => p.map(Math.round));
+      if (ok.length) locs[loc] = ok;
+    }
+    return Object.keys(locs).length ? `    ${JSON.stringify(mon)}: ${JSON.stringify(locs)},\n` : '';
+  }).join('');
+  spawnsSavedAt = Date.now();
+  fs.writeFileSync(file, old.slice(0, at) + '  spots: {\n' + rows + '  },\n});\n');
+  return true;
+});
+
 // TEST client: reload the page when the app, engine or data change (main.js/preload.js need a restart)
 function watchForChanges() {
   let timer = null;
   const reload = () => { clearTimeout(timer); timer = setTimeout(() => { if (win && !win.isDestroyed()) win.webContents.reloadIgnoringCache(); }, 400); };
   for (const dir of ['app', 'src', 'data']) {
-    try { fs.watch(path.join(__dirname, dir), { recursive: true }, (_e, file) => { if (file && !/\.(tmp|swp)$|~$/.test(file)) reload(); }); } catch { /* ignore */ }
+    try { fs.watch(path.join(__dirname, dir), { recursive: true }, (_e, file) => { if (file && !/\.(tmp|swp)$|~$/.test(file) && !(/base-spawns\.js$/.test(file) && Date.now() - spawnsSavedAt < 2000)) reload(); }); } catch { /* ignore */ }
   }
 }
 

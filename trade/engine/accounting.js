@@ -44,13 +44,33 @@ class OfferSnapshot {
   }
 }
 
+// ---------- not in TradeCounterRQ: the last clear reading of the offer ----------
+// Something over the window right before it closes (an item's tooltip, another window) made covered slots «occupied»
+// without names on both sides, and one such frame was enough to lose items that had been read well (a player's
+// purchase of one card became 3 received + 4 given unknown items).
+const known = (row, catalog) => { const f = row.name ? catalog.resolve(row.name) : null; return f ? f.item.name : null; };
+/** every row settled, every item a known one */
+const isClear = (snapshot, offer, catalog) => ['received', 'given'].every(s => offer[s].rows.length === 5 && offer[s].rows.every(r =>
+  snapshot.rows.get(s + r.index).value && (r.occupancy === 'empty' || (r.occupancy === 'occupied' && known(r, catalog)))));
+const isUnread = offer => ['received', 'given'].some(s => offer[s].rows.some(r => r.occupancy !== 'empty' && (r.occupancy === 'uncertain' || !r.name)));
+/** the clear reading may stand in for the unread last one: its gold is exactly what the backpack lost or got (gold not
+    read counts as none only on the side that pays nothing), and no item read at the end says otherwise */
+function fits(clear, last, change, catalog) {
+  const pays = change < 0 ? 'given' : 'received', other = change < 0 ? 'received' : 'given';
+  if (clear[pays].gold == null || clear[pays].gold - (clear[other].gold ?? 0) !== Math.abs(change)) return false;
+  return ['received', 'given'].every(s => last[s].rows.every(r => {
+    const now = known(r, catalog), then = clear[s].rows.find(x => x.index === r.index);
+    return !now || (then && known(then, catalog) === now);
+  }));
+}
+
 // ---------- TradeHistory.cs: the evidence state machine ----------
 class TradeAccounting {
   constructor() { this.generation = null; this.lastAt = 0; this.suppressed = false; this.lastOutcome = null; this.notice = null; this.clear(); }
   clear() {
     this.id = null; this.initial = this.initialCandidate = this.ending = null; this.absentAt = null;
     this.initialAgree = this.endingAgree = this.absent = 0; this.contentRevision = null; this.snapshot = new OfferSnapshot();
-    this.offerVersion = 0; this.contentUncertain = false; this.closureConfirmed = false; this.opened = 0;
+    this.offerVersion = 0; this.contentUncertain = false; this.closureConfirmed = false; this.opened = 0; this.clearOffer = null;
   }
   interrupt(reason) {
     this.notice = this.id ? `notCounted:${reason}` : null;
@@ -89,6 +109,10 @@ class TradeAccounting {
         this.contentRevision = frame.contentRevision;
         this.contentUncertain = frame.contentUncertain;
         this.snapshot.observe(frame.offer, true);
+        if (!frame.contentUncertain) {
+          const now = this.snapshot.read();
+          if (isClear(this.snapshot, now, catalog)) this.clearOffer = now;
+        }
       }
       return null;
     }
@@ -113,7 +137,9 @@ class TradeAccounting {
     if (!this.closureConfirmed || this.endingAgree < 3) return null;
     if (this.initial == null) { this.fail('noInitial'); return null; }
     if (this.ending === this.initial) return null; // the game may update the gold a moment later
-    const offer = this.snapshot.read(this.contentUncertain);
+    let offer = this.snapshot.read(this.contentUncertain);
+    const earlier = !!this.clearOffer && isUnread(offer) && fits(this.clearOffer, offer, this.ending - this.initial, catalog);
+    if (earlier) offer = this.clearOffer;
     const reconciliation = offer.received.gold != null && offer.given.gold != null
       ? (offer.received.gold - offer.given.gold === this.ending - this.initial ? 'agreement' : 'mismatch') : 'unavailable';
     const result = {
@@ -121,6 +147,7 @@ class TradeAccounting {
       direction: this.ending < this.initial ? 'purchase' : 'sale', amount: Math.abs(this.initial - this.ending),
       rows: historicalRows(offer, catalog), offerGold: { received: offer.received.gold, given: offer.given.gold }, reconciliation,
     };
+    if (earlier) result.earlier = true; // the window was covered at the end: the items are from the last clear reading
     this.lastOutcome = { at: Date.now(), code: result.direction, amount: result.amount, reconciliation };
     this.clear(); return result;
   }

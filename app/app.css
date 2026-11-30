@@ -1028,6 +1028,27 @@ body.tool-timer .calc-only { display: none !important; }
 .bs-mark.exit { background: #69b4ef; color: #071a2b; }
 .bs-mark.fish { background: #4fd1c5; color: #062422; }
 .bs-mark.craft { background: #b49cf0; color: #170c2b; }
+/* boss / elite spawn points (data/base-spawns.js); a page opened for one monster makes its points pulse and fades the rest */
+.bs-mark.spawn { font-size: 13px; }
+.bs-mark.boss { background: #e2533f; color: #2a0703; }
+.bs-mark.elite { background: #f09a3e; color: #2b1503; }
+.bs-map.focus .bs-mark:not(.on) { opacity: .35; }
+.bs-map.focus .bs-mark:not(.on):hover { opacity: 1; }
+.bs-mark.spawn.on { z-index: 2; animation: bs-spawn 1.4s ease-out infinite; }
+@keyframes bs-spawn { 0% { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 0 0 0 rgba(255, 120, 80, .75); } 100% { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 0 0 16px rgba(255, 120, 80, 0); } }
+@media (prefers-reduced-motion: reduce) { .bs-mark.spawn.on { animation: none; transform: scale(1.25); } }
+.bs-spotbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding: 6px 10px;
+  border-radius: 8px; border: 1px solid rgba(226, 83, 63, .45); background: rgba(226, 83, 63, .1); font-size: 13px; }
+.bs-mapsrc { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 11px; margin-bottom: 4px; }
+.bs-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+/* TEST client: the spawn-point editor above the map */
+.bs-spawned { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.bs-spawned-sel { min-width: 260px; max-width: 100%; }
+.bs-spawned-msg { font-size: 12px; color: var(--muted); }
+.bs-spawned-hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.bs-map.edit { cursor: crosshair; outline: 2px dashed rgba(226, 83, 63, .6); outline-offset: 2px; }
+.bs-map.edit .bs-mark:not(.spawn) { pointer-events: none; }
+.bs-acts .bs-act { margin-top: 10px; }
 .tip:has(.bs-tt) { white-space: normal; max-width: 330px; }
 .bs-tt { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.45; }
 .bs-tt-img { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line-3); flex: none; object-fit: cover; }

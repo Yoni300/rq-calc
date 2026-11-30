@@ -30,7 +30,7 @@ const TRADE_T = {
     from: 'З', to: 'По', dir: { all: 'Усі', purchase: 'Покупки', sale: 'Продажі' }, today: 'Сьогодні', week: '7 днів', month: '30 днів', all: 'Усе',
     purchases: 'Покупок', sales: 'Продажів', spent: 'Витрачено', got: 'Отримано', net: 'Потік золота', netNote: 'отримано з продажів − витрачено на покупки, не прибуток',
     tabs: { journal: 'Журнал', days: 'По днях', items: 'Предмети' }, purchase: 'Покупка', sale: 'Продаж', noTrades: 'За цей період обмінів немає.',
-    bagGold: 'Золото рюкзака', recv: 'Отримано', gave: 'Віддано', nothing: 'нічого', unknownItem: 'Невідомий предмет', unknownQty: '?', rowIssue: { uncertain: 'незрозуміла комірка', noName: 'назву не прочитано', noQuantity: 'кількість невідома' },
+    bagGold: 'Золото рюкзака', recv: 'Отримано', gave: 'Віддано', nothing: 'нічого', unknownItem: 'Невідомий предмет', earlier: 'Перед закриттям вікно обміну було перекрите: предмети записано з останнього чіткого прочитання, золото збігається.', unknownQty: '?', rowIssue: { uncertain: 'незрозуміла комірка', noName: 'назву не прочитано', noQuantity: 'кількість невідома' },
     mismatch: 'Золото у вікні обміну не збіглося зі зміною рюкзака: записано за рюкзаком.', delTrade: 'Видалити запис', delAsk: 'Видалити цей обмін з історії?',
     day: 'День', side: 'Сторона', qty: 'Кількість', unknownRows: 'Невідома к-сть', prev: '‹', next: '›',
     last: 'Останній результат: {r}', counted: { purchase: 'враховано покупку {a}', sale: 'враховано продаж {a}' }, notCounted: 'не враховано — {w}',
@@ -62,7 +62,7 @@ const TRADE_T = {
     from: 'С', to: 'По', dir: { all: 'Все', purchase: 'Покупки', sale: 'Продажи' }, today: 'Сегодня', week: '7 дней', month: '30 дней', all: 'Всё',
     purchases: 'Покупок', sales: 'Продаж', spent: 'Потрачено', got: 'Получено', net: 'Поток золота', netNote: 'получено от продаж − потрачено на покупки, не прибыль',
     tabs: { journal: 'Журнал', days: 'По дням', items: 'Предметы' }, purchase: 'Покупка', sale: 'Продажа', noTrades: 'За этот период обменов нет.',
-    bagGold: 'Золото рюкзака', recv: 'Получено', gave: 'Отдано', nothing: 'ничего', unknownItem: 'Неизвестный предмет', unknownQty: '?', rowIssue: { uncertain: 'неясная ячейка', noName: 'название не прочитано', noQuantity: 'количество неизвестно' },
+    bagGold: 'Золото рюкзака', recv: 'Получено', gave: 'Отдано', nothing: 'ничего', unknownItem: 'Неизвестный предмет', earlier: 'Перед закрытием окно обмена было перекрыто: предметы записаны по последнему чёткому чтению, золото сходится.', unknownQty: '?', rowIssue: { uncertain: 'неясная ячейка', noName: 'название не прочитано', noQuantity: 'количество неизвестно' },
     mismatch: 'Золото в окне обмена не совпало с изменением рюкзака: записано по рюкзаку.', delTrade: 'Удалить запись', delAsk: 'Удалить этот обмен из истории?',
     day: 'День', side: 'Сторона', qty: 'Количество', unknownRows: 'Неизв. кол-во', prev: '‹', next: '›',
     last: 'Последний результат: {r}', counted: { purchase: 'учтена покупка {a}', sale: 'учтена продажа {a}' }, notCounted: 'не учтён — {w}',
@@ -94,7 +94,7 @@ const TRADE_T = {
     from: 'From', to: 'To', dir: { all: 'All', purchase: 'Purchases', sale: 'Sales' }, today: 'Today', week: '7 days', month: '30 days', all: 'All',
     purchases: 'Purchases', sales: 'Sales', spent: 'Spent', got: 'Received', net: 'Gold flow', netNote: 'received from sales − spent on purchases, not profit',
     tabs: { journal: 'Journal', days: 'By day', items: 'Items' }, purchase: 'Purchase', sale: 'Sale', noTrades: 'No trades in this period.',
-    bagGold: 'Backpack gold', recv: 'Received', gave: 'Given', nothing: 'nothing', unknownItem: 'Unknown item', unknownQty: '?', rowIssue: { uncertain: 'unclear slot', noName: 'name not read', noQuantity: 'count unknown' },
+    bagGold: 'Backpack gold', recv: 'Received', gave: 'Given', nothing: 'nothing', unknownItem: 'Unknown item', earlier: 'The trade window was covered before it closed: the items are from the last clear reading, the gold matches.', unknownQty: '?', rowIssue: { uncertain: 'unclear slot', noName: 'name not read', noQuantity: 'count unknown' },
     mismatch: 'The trade window gold did not match the backpack change: saved by the backpack.', delTrade: 'Delete the record', delAsk: 'Delete this trade from the history?',
     day: 'Day', side: 'Side', qty: 'Count', unknownRows: 'Unknown count', prev: '‹', next: '›',
     last: 'Last result: {r}', counted: { purchase: 'purchase {a} counted', sale: 'sale {a} counted' }, notCounted: 'not counted — {w}',
@@ -269,6 +269,7 @@ function tradeHistoryCard(t) {
           det.append(h('div', { class: 'th-side' }, h('b', null, sideName(s) + ': '), rows.length ? '' : t.nothing,
             rows.length ? h('ol', null, rows.map(r => h('li', null, rowText(r)))) : null));
         }
+        if (tr.earlier) det.append(h('div', { class: 'tr-hint' }, t.earlier));
         if (tr.reconciliation === 'mismatch') det.append(h('div', { class: 'st-warn' }, t.mismatch));
         det.append(h('button', { class: 'btn ghost th-del', onclick: async () => { if (!confirm(t.delAsk)) return; await window.rqcApp.tradeDelete(tr.id); TH.open.delete(tr.id); tradeHistLoad(); } }, t.delTrade));
         row.append(det);

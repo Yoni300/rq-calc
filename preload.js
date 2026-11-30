@@ -25,6 +25,8 @@ contextBridge.exposeInMainWorld('rqcApp', {
   // the buttons of the card scanner's total message: 'card-total-undo' | 'card-total-reset'
   onCardAction: cb => ipcRenderer.on('rqc-card-action', (_e, id) => cb(id)),
   copyText: text => ipcRenderer.send('rqc-copy-text', text),
+  // TEST client: the spawn-point editor writes data/base-spawns.js ({ monster: { location: [[x, y], …] } })
+  saveSpawns: spots => ipcRenderer.invoke('rqc-save-spawns', spots),
   // RQ Stats overlay: { on, lang, action } → main.js; its state back ({ on, hasRegion, keys })
   stats: cmd => ipcRenderer.send('rqc-stats', cmd),
   // «Обмен» (trade/): { on, lang, signs, price, link, action } → main.js; its state back

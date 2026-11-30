@@ -54,6 +54,37 @@ function run(acc, { open = 6, closed = 30, before, after, of, gen = 1, t0 = 1e6,
   check('capture break → not counted', acc.lastOutcome && acc.lastOutcome.code === 'notCounted:captureBreak', acc.lastOutcome && acc.lastOutcome.code);
 }
 
+// the window is covered (a tooltip) right before it closes: `clear` frames, then `tail` frames [offer, contentRevision, contentUncertain]
+function covered(clear, tail, after, before = 1000000) {
+  const acc = new TradeAccounting(); let t = 1e6, done = null;
+  const step = (exchange, of, bag, rev = 0, unc = false) => { t += 250; done = acc.observe({ at: t, generation: 1, exchange, offer: of, backpackGold: bag, contentRevision: rev, contentUncertain: unc }, catalog) || done; };
+  for (let i = 0; i < 4; i++) step('present', clear, before);
+  for (const [of, rev, unc] of tail) step('present', of, before, rev, unc);
+  for (let i = 0; i < 12 && !done; i++) step('absent', null, after);
+  return done;
+}
+const junk = (recvName = null) => { const o = offer([], [], null, null);
+  for (const s of ['received', 'given']) for (const r of o[s].rows.slice(0, 4)) r.occupancy = 'occupied';
+  o.given.rows[3].occupancy = 'uncertain'; o.received.rows[0].name = recvName; return o; };
+{
+  const card = offer([['Карта Воко', null]], [], 0, 125000);
+  const only = d => d && d.rows.length === 1 && d.rows[0].side === 'received' && d.rows[0].name === 'Карта Воко';
+  for (const [name, tail] of [['1 frame', [[junk(), 0, true]]], ['2 frames', [[junk(), 0, true], [junk(), 1, false]]], ['long', [[junk(), 0, true], [junk(), 1, false], [junk(), 1, false], [junk(), 1, false]]]]) {
+    const d = covered(card, tail, 875000);
+    check('covered at the end, ' + name + ': the card is kept and marked', only(d) && d.earlier === true, JSON.stringify(d && d.rows.map(r => [r.side, r.name])));
+  }
+  const noZero = covered(offer([['Карта Воко', null]], [], null, 125000), [[junk(), 1, false]], 875000);
+  check('covered, their gold not read', only(noZero) && noZero.earlier === true);
+  const paid = covered(card, [[junk(), 1, false], [junk(), 1, false]], 800000);
+  check('covered, another price paid: the old items are not used', paid && !paid.earlier && paid.rows.every(r => r.name == null));
+  const swap = covered(card, [[junk('Сталь'), 1, false], [junk('Сталь'), 1, false]], 875000);
+  check('covered, another item read at the end: the old items are not used', swap && !swap.earlier && swap.rows.some(r => r.name === 'Сталь') && !swap.rows.some(r => r.name === 'Карта Воко'));
+  const changed = covered(card, [[offer([['Сталь', 5]], [], 0, 125000), 1, false], [offer([['Сталь', 5]], [], 0, 125000), 1, false]], 875000);
+  check('a clear change of the offer wins', changed && !changed.earlier && changed.rows.length === 1 && changed.rows[0].name === 'Сталь');
+  const never = covered(junk(), [[junk(), 0, false]], 875000);
+  check('never read clearly: stays unknown', never && !never.earlier && never.rows.length === 8);
+}
+
 { // report: two trades on two days
   const day = 86400000, base = Date.UTC(2026, 10, 10, 12);
   const trades = [

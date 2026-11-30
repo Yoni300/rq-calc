@@ -21,7 +21,9 @@ const BASE_T = {
     search: 'Пошук по всій базі…', empty: 'Нічого не знайдено', pick: 'Оберіть щось у списку ліворуч', back: 'Назад', more: 'Показано {n} з {all} — уточніть пошук',
     lvl: 'рів.', level: 'Рівень', hp: 'Життя', race: 'Раса', element: 'Стихія', defense: 'Захист', exp: 'Досвід', mode: 'Атака',
     aggro: 'Агресивний', yes: 'так', no: 'ні', event: 'Івент', group: 'Група', quest: 'Завдання', summoned: 'Призивається', type: 'Тип',
-    boss: 'бос', elite: 'еліта', where: 'Де живе', resp: 'респаун', toTimer: 'У таймер',
+    boss: 'бос', elite: 'еліта', where: 'Де живе', resp: 'респаун', toTimer: 'У таймер', onMap: 'На карті', spawnOf: 'Респ на карті: {n}', spawnAll: 'Усі мітки', spawnSrc: 'Точки респу — з гайду',
+    spawnEd: { edit: '✎ Ставити точки респу', done: '✓ Готово', here: 'На цій локації', others: 'Інші боси й елітки', undo: '↶ Відмінити', pts: 'точок: {n}',
+      hint: 'Клік по карті — нова точка вибраного монстра · клік по його точці — прибрати · клік по чужій точці — вибрати того монстра', saved: 'Збережено в data/base-spawns.js', fail: 'Не вдалося зберегти' },
     drops: { equip: 'Спорядження', cards: 'Карти', drop: 'Видобуток', cons: 'Розхідники', questDrop: 'Для завдань', recipes: 'Рецепти', summon: 'Призов' },
     src: { drop: 'Хто дропає', node: 'Збір', shop: 'Продають', quest: 'Нагорода за завдання', craft: 'Створюється за рецептом', box: 'Міститься в', given: 'Видає', event: 'Івент', edition: 'Видання гри', season: 'Сезонна пригода', other: 'Ще', station: 'Створюється на верстаті', from: 'Створюється з', start: 'Початкове спорядження класу', card: 'Шанс з карти (бонус карти)' },
     notes: { leaders: 'Падає з вожаків (будь-яких)' },
@@ -53,7 +55,9 @@ const BASE_T = {
     search: 'Поиск по всей базе…', empty: 'Ничего не найдено', pick: 'Выберите что-нибудь в списке слева', back: 'Назад', more: 'Показано {n} из {all} — уточните поиск',
     lvl: 'ур.', level: 'Уровень', hp: 'Жизни', race: 'Раса', element: 'Стихия', defense: 'Защита', exp: 'Опыт', mode: 'Атака',
     aggro: 'Агрессивный', yes: 'да', no: 'нет', event: 'Ивент', group: 'Группа', quest: 'Задание', summoned: 'Призывается', type: 'Тип',
-    boss: 'босс', elite: 'элита', where: 'Где живёт', resp: 'респаун', toTimer: 'В таймер',
+    boss: 'босс', elite: 'элита', where: 'Где живёт', resp: 'респаун', toTimer: 'В таймер', onMap: 'На карте', spawnOf: 'Респ на карте: {n}', spawnAll: 'Все метки', spawnSrc: 'Точки респа — из гайда',
+    spawnEd: { edit: '✎ Ставить точки респа', done: '✓ Готово', here: 'На этой локации', others: 'Другие боссы и элитки', undo: '↶ Отменить', pts: 'точек: {n}',
+      hint: 'Клик по карте — новая точка выбранного монстра · клик по его точке — убрать · клик по чужой точке — выбрать того монстра', saved: 'Сохранено в data/base-spawns.js', fail: 'Не удалось сохранить' },
     drops: { equip: 'Снаряжение', cards: 'Карты', drop: 'Добыча', cons: 'Расходники', questDrop: 'Для заданий', recipes: 'Рецепты', summon: 'Призыв' },
     src: { drop: 'Кто дропает', node: 'Сбор', shop: 'Продают', quest: 'Награда за задание', craft: 'Создаётся по рецепту', box: 'Содержится в', given: 'Выдаёт', event: 'Ивент', edition: 'Издание игры', season: 'Сезонное приключение', other: 'Ещё', station: 'Создаётся на станке', from: 'Создаётся из', start: 'Начальная экипировка класса', card: 'Шанс с карты (бонус карты)' },
     notes: { leaders: 'Падает с вожаков (любых)' },
@@ -85,7 +89,9 @@ const BASE_T = {
     search: 'Search the whole database…', empty: 'Nothing found', pick: 'Pick something in the list on the left', back: 'Back', more: 'Showing {n} of {all} — narrow the search',
     lvl: 'lvl', level: 'Level', hp: 'Health', race: 'Race', element: 'Element', defense: 'Defence', exp: 'Experience', mode: 'Attack',
     aggro: 'Aggressive', yes: 'yes', no: 'no', event: 'Event', group: 'Group', quest: 'Quest', summoned: 'Summoned by', type: 'Type',
-    boss: 'boss', elite: 'elite', where: 'Lives in', resp: 'respawn', toTimer: 'To the timer',
+    boss: 'boss', elite: 'elite', where: 'Lives in', resp: 'respawn', toTimer: 'To the timer', onMap: 'On the map', spawnOf: 'Spawns on the map: {n}', spawnAll: 'All markers', spawnSrc: 'Spawn points from the guide',
+    spawnEd: { edit: '✎ Place spawn points', done: '✓ Done', here: 'On this location', others: 'Other bosses and elites', undo: '↶ Undo', pts: 'points: {n}',
+      hint: 'Click the map — a new point of the chosen monster · click its point — remove it · click another monster’s point — choose that monster', saved: 'Saved to data/base-spawns.js', fail: 'Could not save' },
     drops: { equip: 'Gear', cards: 'Cards', drop: 'Loot', cons: 'Consumables', questDrop: 'Quest items', recipes: 'Recipes', summon: 'Summons' },
     src: { drop: 'Dropped by', node: 'Gathering', shop: 'Sold by', quest: 'Quest reward', craft: 'Crafted by recipe', box: 'Found in', given: 'Given by', event: 'Event', edition: 'Game edition', season: 'Seasonal adventure', other: 'Also', station: 'Made on a station', from: 'Made from', start: 'Starting gear of', card: 'Chance from a card (card bonus)' },
     notes: { leaders: 'Drops from pack leaders (any)' },
@@ -346,9 +352,10 @@ function linkOfName(name) {
 }
 
 // ---------- the view ----------
-function openBase(kind, key, { push = true } = {}) {
+function openBase(kind, key, { push = true, spot = null } = {}) {
   if (push && BS.sel && !(BS.sel.kind === kind && BS.sel.key === key)) BS.back.push(BS.sel);
   BS.sel = { kind, key };
+  BS.spot = spot;
   store.set('baseSel', BS.sel);
   basePane('view');
   if (tab !== 'base') { switchTool('base'); return; }
@@ -666,8 +673,40 @@ function markOpen(m) {
   else if (k === 'exit' && X.locBy.has(m.n)) openBase('loc', m.n);
   else if (k === 'fish' && X.nodeBy.has(bnorm(m.n))) openBase('res', X.nodeBy.get(bnorm(m.n)).name);
 }
-function mapView(l) {
-  const wrap = h('div', { class: 'bs-map' });
+// ---------- where bosses and elites spawn (data/base-spawns.js: points moved from Steam guides, credited under the map) ----------
+const SPAWN = () => window.RQ_BASE_SPAWNS || { spots: {} };
+const spawnPts = (mon, loc) => (SPAWN().spots[mon] || {})[loc] || [];
+let SPAWN_AT = null;
+function spawnsAt(loc) {
+  if (!SPAWN_AT) {
+    SPAWN_AT = new Map();
+    for (const [mon, locs] of Object.entries(SPAWN().spots)) for (const [l, pts] of Object.entries(locs)) {
+      if (!SPAWN_AT.has(l)) SPAWN_AT.set(l, []);
+      SPAWN_AT.get(l).push({ mon, pts });
+    }
+  }
+  return SPAWN_AT.get(loc) || [];
+}
+function spawnTip(mon, loc) {
+  const t = BTX(), m = baseIndex().monBy.get(bnorm(mon));
+  const resp = m && (m.locs || []).find(x => x.loc === loc);
+  const img = m && m.img ? `<img class="bs-tt-img" src="../data/monsters/${m.img}">` : '';
+  const kind = m && m.type === 'Босс' ? t.boss : m && m.type === 'Элита' ? t.elite : '';
+  return `<div class="bs-tt">${img}<div><div class="bs-tt-h"><b>${esc(mon)}</b><span>${esc([kind, m && m.level != null ? `${t.lvl} ${m.level}` : ''].filter(Boolean).join(' · '))}</span></div>${resp && resp.resp ? `<div class="m">${esc(t.resp)} ${esc(fmtMin(resp.resp))}</div>` : ''}</div></div>`;
+}
+function spawnCredit(loc) {
+  const all = [].concat(SPAWN().src || []), own = all.filter(s => (s.locs || []).includes(loc));
+  return (own.length ? own : all.slice(0, 1)).map(s => h('a', { class: 'bs-wiki', href: s.url, target: '_blank', rel: 'noopener' }, `${BTX().spawnSrc} «${s.title}» (${s.author}) ↗`));
+}
+// the map; focus = the monster whose spawn points the page was opened for: they pulse, everything else fades
+// edit = { mon, add(x, y), remove(mon, i), pick(mon) }: the TEST client's spawn-point editor (locMapBox below)
+function mapView(l, focus, edit) {
+  const wrap = h('div', { class: 'bs-map' + (focus ? ' focus' : '') + (edit ? ' edit' : '') });
+  if (edit) wrap.addEventListener('click', e => {
+    if (e.target !== wrap && e.target !== im) return;
+    const r = wrap.getBoundingClientRect();
+    edit.add(Math.round((e.clientX - r.left) / r.width * 800), Math.round((e.clientY - r.top) / r.height * 640));
+  });
   const sz = l.size || 800;
   const im = h('img', { class: 'bs-map-img', src: `../data/maps/${l.map}`, draggable: 'false' });
   Object.assign(im.style, { left: `${((800 - sz) / 2 / 800) * 100}%`, top: `${(((640 - sz) / 2 + (l.off || 0)) / 640) * 100}%`, width: `${(sz / 800) * 100}%` });
@@ -677,7 +716,66 @@ function mapView(l) {
     const k = markKind(m.t);
     wrap.append(h('button', { class: `bs-mark ${k}`, style: `left:${(m.x / 800) * 100}%;top:${(m.y / 640) * 100}%`, tip: () => markTip(m), onclick: () => markOpen(m) }, MARK_GLYPH[k]));
   }
+  for (const { mon, pts } of spawnsAt(l.name)) {
+    const m = baseIndex().monBy.get(bnorm(mon)), boss = m && m.type === 'Босс';
+    pts.forEach(([x, y], i) => wrap.append(h('button', { class: `bs-mark spawn ${boss ? 'boss' : 'elite'}${focus === mon ? ' on' : ''}`, style: `left:${(x / 800) * 100}%;top:${(y / 640) * 100}%`,
+      tip: () => spawnTip(mon, l.name), onclick: () => !edit ? openBase('monster', m ? m.name : mon) : mon === edit.mon ? edit.remove(mon, i) : edit.pick(mon) }, boss ? '☠' : '★')));
+  }
   return wrap;
+}
+
+// the location's map with its spawn points; in the TEST client also the spawn-point editor: click the map to place
+// a point, every change is written to data/base-spawns.js at once (main.js rqc-save-spawns)
+const SE = { on: bget2('spawnEdit', false), mon: bget2('spawnEditMon', null), undo: [], msg: '' };
+const spawnEditable = () => typeof IS_TEST !== 'undefined' && IS_TEST && !!(window.rqcApp && window.rqcApp.saveSpawns);
+function locMapBox(x) {
+  const box = h('div', { class: 'bs-mapbox' });
+  const draw = () => {
+    const t = BTX(), X = baseIndex(), e = t.spawnEd;
+    const bossy = m => m.type === 'Босс' || m.type === 'Элита';
+    const byLv = (a, b) => (a.level ?? 0) - (b.level ?? 0) || a.name.localeCompare(b.name, 'ru');
+    const here = [...new Map(x.monsters.map(o => o.m).filter(bossy).map(m => [m.name, m])).values()].sort(byLv);
+    const others = X.monsters.filter(m => bossy(m) && !here.includes(m)).sort(byLv);
+    if (SE.on && !SE.mon) SE.mon = (here[0] || others[0] || {}).name || null;
+    const edit = SE.on && spawnEditable() ? {
+      mon: SE.mon,
+      add: (px, py) => change(sp => { ((sp[SE.mon] ||= {})[x.name] ||= []).push([px, py]); }),
+      remove: (mon, i) => change(sp => { sp[mon][x.name].splice(i, 1); if (!sp[mon][x.name].length) delete sp[mon][x.name]; if (!Object.keys(sp[mon]).length) delete sp[mon]; }),
+      pick: mon => { SE.mon = mon; store.set('spawnEditMon', mon); draw(); },
+    } : null;
+    const focus = edit ? SE.mon : BS.spot && spawnPts(BS.spot, x.name).length ? BS.spot : null;
+    const parts = [];
+    if (spawnEditable()) {
+      const bar = h('div', { class: 'bs-spawned' }, h('button', { class: 'btn small' + (SE.on ? '' : ' ghost'), onclick: () => { SE.on = !SE.on; store.set('spawnEdit', SE.on); SE.msg = ''; draw(); } }, SE.on ? e.done : e.edit));
+      if (edit) {
+        const opt = m => { const n = spawnPts(m.name, x.name).length;
+          return h('option', { value: m.name, selected: m.name === SE.mon }, `${m.name} · ${t.lvl} ${m.level ?? '?'} · ${m.type === 'Босс' ? t.boss : t.elite}${n ? ' · ' + fmtT(e.pts, { n }) : ''}`); };
+        bar.append(h('select', { class: 'bs-spawned-sel', onchange: ev => edit.pick(ev.target.value) },
+          here.length ? h('optgroup', { label: e.here }, here.map(opt)) : null, h('optgroup', { label: e.others }, others.map(opt))),
+          h('button', { class: 'btn small ghost', disabled: !SE.undo.length, onclick: () => { if (!SE.undo.length) return; SPAWN().spots = JSON.parse(SE.undo.pop()); save(); } }, e.undo),
+          h('span', { class: 'bs-spawned-msg' }, SE.msg));
+      }
+      parts.push(bar);
+      if (edit) parts.push(h('div', { class: 'bs-spawned-hint' }, e.hint));
+    }
+    if (focus && !edit) parts.push(h('div', { class: 'bs-spotbar' }, h('span', null, '📍 ' + fmtT(t.spawnOf, { n: focus })),
+      h('button', { class: 'btn small ghost', onclick: () => { BS.spot = null; draw(); } }, t.spawnAll)));
+    const mv = mapView(x, focus, edit);
+    parts.push(mv);
+    if (spawnsAt(x.name).length) parts.push(h('div', { class: 'bs-mapsrc' }, ...spawnCredit(x.name)));
+    box.replaceChildren(...parts);
+    return mv;
+  };
+  const save = async () => {
+    SPAWN_AT = null;
+    draw();
+    const ok = await window.rqcApp.saveSpawns(SPAWN().spots).catch(() => false);
+    SE.msg = ok ? BTX().spawnEd.saved : BTX().spawnEd.fail;
+    draw();
+  };
+  const change = fn => { SE.undo.push(JSON.stringify(SPAWN().spots)); fn(SPAWN().spots); save(); };
+  box._mv = draw();
+  return box;
 }
 
 // ---------- events (data/base-events.js; how they work: our own short points in tools/event-notes.mjs) ----------
@@ -811,6 +909,8 @@ function drawBaseDetail() {
       [t.exp, x.exp != null ? fmtNum(x.exp) : null], [t.mode, x.mode], [t.aggro, x.aggro ? t.yes : t.no], [t.event, evLink(x.event)], [t.group, x.group], [t.quest, x.quest], [t.summoned, x.summoned]]));
     if ((x.locs || []).length) {
       el.append(bsec(t.where, h('div', { class: 'bs-chips' }, x.locs.map(l => bchip(l.loc, { kind: 'loc', key: l.loc }, { extra: l.resp ? `${t.resp} ${fmtMin(l.resp)}` : '' })))));
+      const onMap = x.locs.filter(l => spawnPts(x.name, l.loc).length);
+      if (onMap.length) el.append(h('div', { class: 'bs-acts' }, onMap.map(l => h('button', { class: 'btn small bs-act bs-onmap', onclick: () => openBase('loc', l.loc, { spot: x.name }) }, '📍 ' + t.onMap + (x.locs.length > 1 ? ' · ' + l.loc : '')))));
       if (typeof BOSSES !== 'undefined' && BOSSES.find(b => b.name === x.name)) el.append(h('button', { class: 'btn small bs-act', onclick: () => { BT.q = x.name; switchTool('timer'); } }, iconEl('skull'), t.toTimer));
     }
     for (const k of ['equip', 'cards', 'drop', 'cons', 'questDrop', 'recipes', 'summon']) {
@@ -830,7 +930,11 @@ function drawBaseDetail() {
     el.append(bsec(t.monsters, grid));
   } else if (e.kind === 'loc') {
     el.append(bfacts([[t.locType, (x.type || []).join(', ')], [t.levels, x.min != null ? `${x.min}–${x.max}` : (x.lv || []).join('–')], [t.event, evLink(x.event)]]));
-    if (x.map) el.append(mapView(x));
+    if (x.map) {
+      const box = locMapBox(x);
+      el.append(box);
+      if (BS.spot && spawnPts(BS.spot, x.name).length) requestAnimationFrame(() => box._mv.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    }
     const marks = x.marks || [];
     const npcNames = [...new Set([...marks.filter(m => ['npc', 'shop', 'infanta', 'post'].includes(markKind(m.t))).map(m => m.n), ...x.npcs.map(n => n.name)])];
     if (npcNames.length) el.append(bsec(t.npcsHere, chips(npcNames, n => bchip(n, X.npcBy.has(bnorm(n)) ? { kind: 'npc', key: X.npcBy.get(bnorm(n)).name } : null))));
