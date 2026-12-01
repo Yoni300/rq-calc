@@ -1,6 +1,10 @@
 // "What's new" under the bell in the top bar (app/news.js). Newest first. Add an entry for every change players see.
 // at: ISO time in UTC (shown in each viewer's own time zone); text: ru / uk / en.
 window.RQ_CHANGELOG = [
+  { at: '2026-12-01T22:18Z',
+    ru: 'База, «Редактор»: локация, где игроки только начали ставить точки сундуков, остаётся в списке «Не готовые» с числом точек и больше не уходит в «Готовые». Вид сундука выбирать не нужно: точка — это место, где может стоять любой сундук локации.',
+    uk: 'База, «Редактор»: локація, де гравці лише почали ставити точки скринь, лишається у списку «Не готові» з кількістю точок і більше не переходить у «Готові». Вид скрині обирати не треба: точка — це місце, де може стояти будь-яка скриня локації.',
+    en: 'Base, “Editor”: a location where players have only started placing chest points stays in the “Not done” list with its number of points and no longer moves to “Done”. There is no need to pick a kind: a point is a place where any of the location’s chests can stand.' },
   { at: '2026-12-01T20:55Z',
     ru: 'База: точки сундуков теперь могут ставить сами игроки. Доступ даёт автор — напишите ondirty в Discord; в Базе есть вкладка «Редактор» со всеми локациями, где сундуков ещё нет: вводите код и кликаете по карте. Точки видны всем сразу, с ником того, кто их поставил.',
     uk: 'База: точки скринь тепер можуть ставити самі гравці. Доступ дає автор — напишіть ondirty у Discord; у Базі є вкладка «Редактор» з усіма локаціями, де скринь ще немає: вводите код і клікаєте по карті. Точки одразу видно всім, із ніком того, хто їх поставив.',

@@ -1069,6 +1069,7 @@ body.tool-timer .calc-only { display: none !important; }
 .bs-layer { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 8px; border-radius: 999px; border: 1px solid var(--line-3); background: rgba(255, 255, 255, .04); color: inherit; font: inherit; font-size: 12.5px; cursor: pointer; transition: opacity .12s, border-color .12s; }
 .bs-layer i { width: 18px; height: 18px; display: grid; place-items: center; font-style: normal; } .bs-layer i svg { width: 18px; height: 16px; }
 .bs-layer i.boss { border-radius: 50%; background: #e2533f; color: #2a0703; font-size: 11px; }
+.bs-mp-kind { align-items: center; } .bs-mp-kind small { color: var(--muted); font-size: 12px; } .bs-mp-one, .bs-mp-one:hover { cursor: default; border-color: #7fd16b !important; }
 .bs-layer:hover { border-color: var(--gold-hi); } .bs-layer.off { opacity: .42; filter: grayscale(1); }
 .bs-map.focus .bs-mark:not(.on) { opacity: .35; }
 .bs-map.focus .bs-mark:not(.on):hover { opacity: 1; }
