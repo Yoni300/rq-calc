@@ -357,12 +357,23 @@ ipcMain.handle('rqc-save-spawns', (_e, spots) => {
   return true;
 });
 
-// TEST client: reload the page when the app, engine or data change (main.js/preload.js need a restart)
+// TEST client: reload the page when the app, engine or data change (main.js/preload.js need a restart).
+// Windows also reports a file that was only READ (its access time changed): a click that loaded a picture reloaded the
+// client and threw it back to the home page. So only a new modification time counts.
 function watchForChanges() {
   let timer = null;
+  const started = Date.now(), seen = new Map();
+  const changed = (full) => {
+    let st = null;
+    try { st = fs.statSync(full); } catch { seen.delete(full); return true; } // deleted or renamed
+    if (st.isDirectory()) return false;
+    const key = st.mtimeMs + ':' + st.size, old = seen.get(full);
+    seen.set(full, key);
+    return old ? old !== key : st.mtimeMs > started - 1000;
+  };
   const reload = () => { clearTimeout(timer); timer = setTimeout(() => { if (win && !win.isDestroyed()) win.webContents.reloadIgnoringCache(); }, 400); };
   for (const dir of ['app', 'src', 'data']) {
-    try { fs.watch(path.join(__dirname, dir), { recursive: true }, (_e, file) => { if (file && !/\.(tmp|swp)$|~$/.test(file) && !(/base-spawns\.js$/.test(file) && Date.now() - spawnsSavedAt < 2000)) reload(); }); } catch { /* ignore */ }
+    try { fs.watch(path.join(__dirname, dir), { recursive: true }, (_e, file) => { if (!file || /\.(tmp|swp)$|~$/.test(file) || !changed(path.join(__dirname, dir, String(file)))) return; if (!(/base-spawns\.js$/.test(file) && Date.now() - spawnsSavedAt < 2000)) reload(); }); } catch { /* ignore */ }
   }
 }
 

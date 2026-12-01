@@ -21,7 +21,7 @@ const BASE_T = {
     search: 'Пошук по всій базі…', empty: 'Нічого не знайдено', pick: 'Оберіть щось у списку ліворуч', back: 'Назад', more: 'Показано {n} з {all} — уточніть пошук',
     lvl: 'рів.', level: 'Рівень', hp: 'Життя', race: 'Раса', element: 'Стихія', defense: 'Захист', exp: 'Досвід', mode: 'Атака',
     aggro: 'Агресивний', yes: 'так', no: 'ні', event: 'Івент', group: 'Група', quest: 'Завдання', summoned: 'Призивається', type: 'Тип',
-    boss: 'бос', elite: 'еліта', where: 'Де живе', resp: 'респаун', toTimer: 'У таймер', onMap: 'На карті', spawnOf: 'Респ на карті: {n}', spawnAll: 'Усі мітки', spawnSrc: 'Точки респу — з гайду',
+    boss: 'бос', elite: 'еліта', where: 'Де живе', resp: 'респаун', toTimer: 'У таймер', chests: { title: 'Скрині', any: 'Скрині (усі види локації)', boss: 'Боси й елітки', iron: 'Залізні скрині', gold: 'Золоті скрині', crystal: 'Кришталеві скрині', spot: 'Місце появи скрині', one: 'Тут з’являється', many: 'Тут може з’явитися будь-яка з них', area: 'Мітка показує невелику ділянку: скриня може стояти трохи осторонь.', click: 'Клік — що лежить у скрині', pick: 'Клік — вибрати скриню', open: 'Відкрити сторінку скрині', on: 'Скрині на карті: {n}', src: 'Місця скринь — з гайду' }, onMap: 'На карті', spawnOf: 'Респ на карті: {n}', spawnAll: 'Усі мітки', spawnSrc: 'Точки респу — з гайду',
     spawnEd: { edit: '✎ Ставити точки респу', done: '✓ Готово', here: 'На цій локації', others: 'Інші боси й елітки', undo: '↶ Відмінити', pts: 'точок: {n}',
       hint: 'Клік по карті — нова точка вибраного монстра · клік по його точці — прибрати · клік по чужій точці — вибрати того монстра', saved: 'Збережено в data/base-spawns.js', fail: 'Не вдалося зберегти' },
     drops: { equip: 'Спорядження', cards: 'Карти', drop: 'Видобуток', cons: 'Розхідники', questDrop: 'Для завдань', recipes: 'Рецепти', summon: 'Призов' },
@@ -55,7 +55,7 @@ const BASE_T = {
     search: 'Поиск по всей базе…', empty: 'Ничего не найдено', pick: 'Выберите что-нибудь в списке слева', back: 'Назад', more: 'Показано {n} из {all} — уточните поиск',
     lvl: 'ур.', level: 'Уровень', hp: 'Жизни', race: 'Раса', element: 'Стихия', defense: 'Защита', exp: 'Опыт', mode: 'Атака',
     aggro: 'Агрессивный', yes: 'да', no: 'нет', event: 'Ивент', group: 'Группа', quest: 'Задание', summoned: 'Призывается', type: 'Тип',
-    boss: 'босс', elite: 'элита', where: 'Где живёт', resp: 'респаун', toTimer: 'В таймер', onMap: 'На карте', spawnOf: 'Респ на карте: {n}', spawnAll: 'Все метки', spawnSrc: 'Точки респа — из гайда',
+    boss: 'босс', elite: 'элита', where: 'Где живёт', resp: 'респаун', toTimer: 'В таймер', chests: { title: 'Сундуки', any: 'Сундуки (все виды локации)', boss: 'Боссы и элитки', iron: 'Железные сундуки', gold: 'Золотые сундуки', crystal: 'Кристальные сундуки', spot: 'Место появления сундука', one: 'Здесь появляется', many: 'Здесь может появиться любой из них', area: 'Метка показывает небольшую область: сундук может стоять чуть в стороне.', click: 'Клик — что лежит в сундуке', pick: 'Клик — выбрать сундук', open: 'Открыть страницу сундука', on: 'Сундуки на карте: {n}', src: 'Места сундуков — из гайда' }, onMap: 'На карте', spawnOf: 'Респ на карте: {n}', spawnAll: 'Все метки', spawnSrc: 'Точки респа — из гайда',
     spawnEd: { edit: '✎ Ставить точки респа', done: '✓ Готово', here: 'На этой локации', others: 'Другие боссы и элитки', undo: '↶ Отменить', pts: 'точек: {n}',
       hint: 'Клик по карте — новая точка выбранного монстра · клик по его точке — убрать · клик по чужой точке — выбрать того монстра', saved: 'Сохранено в data/base-spawns.js', fail: 'Не удалось сохранить' },
     drops: { equip: 'Снаряжение', cards: 'Карты', drop: 'Добыча', cons: 'Расходники', questDrop: 'Для заданий', recipes: 'Рецепты', summon: 'Призыв' },
@@ -89,7 +89,7 @@ const BASE_T = {
     search: 'Search the whole database…', empty: 'Nothing found', pick: 'Pick something in the list on the left', back: 'Back', more: 'Showing {n} of {all} — narrow the search',
     lvl: 'lvl', level: 'Level', hp: 'Health', race: 'Race', element: 'Element', defense: 'Defence', exp: 'Experience', mode: 'Attack',
     aggro: 'Aggressive', yes: 'yes', no: 'no', event: 'Event', group: 'Group', quest: 'Quest', summoned: 'Summoned by', type: 'Type',
-    boss: 'boss', elite: 'elite', where: 'Lives in', resp: 'respawn', toTimer: 'To the timer', onMap: 'On the map', spawnOf: 'Spawns on the map: {n}', spawnAll: 'All markers', spawnSrc: 'Spawn points from the guide',
+    boss: 'boss', elite: 'elite', where: 'Lives in', resp: 'respawn', toTimer: 'To the timer', chests: { title: 'Chests', any: 'Chests (all kinds of the location)', boss: 'Bosses and elites', iron: 'Iron chests', gold: 'Golden chests', crystal: 'Crystal chests', spot: 'A place where a chest appears', one: 'Appears here', many: 'Any of them can appear here', area: 'The marker shows a small area: the chest can stand a little to the side.', click: 'Click — what is in the chest', pick: 'Click — choose a chest', open: 'Open the chest’s page', on: 'Chests on the map: {n}', src: 'Chest places from the guide' }, onMap: 'On the map', spawnOf: 'Spawns on the map: {n}', spawnAll: 'All markers', spawnSrc: 'Spawn points from the guide',
     spawnEd: { edit: '✎ Place spawn points', done: '✓ Done', here: 'On this location', others: 'Other bosses and elites', undo: '↶ Undo', pts: 'points: {n}',
       hint: 'Click the map — a new point of the chosen monster · click its point — remove it · click another monster’s point — choose that monster', saved: 'Saved to data/base-spawns.js', fail: 'Could not save' },
     drops: { equip: 'Gear', cards: 'Cards', drop: 'Loot', cons: 'Consumables', questDrop: 'Quest items', recipes: 'Recipes', summon: 'Summons' },
@@ -381,18 +381,23 @@ function markBaseList() {
 
 function renderBase(el) {
   const t = BTX();
+  if (BS.cat === 'maped' && !mpTabOn()) BS.cat = 'loc';
+  const catBtn = (c, label) => h('button', { class: 'bs-cat' + (BS.cat === c && !BS.q.trim() ? ' on' : ''), 'data-c': c, onclick: () => { BS.cat = c; BS.q = ''; BS.pane = 'list'; store.set('baseCat', c); renderCenter(); } }, label);
   const search = h('input', { class: 'inp', placeholder: t.search, value: BS.q, spellcheck: false });
   search.addEventListener('input', () => { BS.q = search.value; drawBaseList(); });
   el.append(h('div', { class: 'bs-wrap' + (BS.pane === 'view' && BS.sel ? ' view' : '') },
     h('div', { class: 'bs-side' },
-      h('div', { class: 'bs-cats' }, BCATS.map(c => h('button', { class: 'bs-cat' + (BS.cat === c && !BS.q.trim() ? ' on' : ''), onclick: () => { BS.cat = c; BS.q = ''; BS.pane = 'list'; store.set('baseCat', c); renderCenter(); } }, t.cats[c]))),
+      h('div', { class: 'bs-cats' }, BCATS.map(c => catBtn(c, t.cats[c])), mpTabOn() ? catBtn('maped', MPT().tab) : null),
       BS.cat === 'good' && !BS.q.trim() ? goodsFilter() : null,
+      BS.cat === 'maped' && !BS.q.trim() ? mpTabHead() : null,
       search,
       h('div', { class: 'bs-list', id: 'baseList' })),
     h('div', { class: 'bs-detail', id: 'baseDetail' })));
   drawBaseList();
   drawBaseDetail();
   if (!BS.q) search.focus({ preventScroll: true });
+  // the players' points arrive: the «Редактор» tab appears (or gets its new numbers)
+  mpLoad().then(diff => { const box = el.querySelector('.bs-cats'); if (!box || !box.isConnected) return; if (mpTabOn() && !box.querySelector('[data-c=maped]')) box.append(catBtn('maped', MPT().tab)); if (diff) mpTabRefresh(); });
 }
 
 function baseRow(e, showCat, onclick) {
@@ -410,6 +415,7 @@ function drawBaseList() {
   const t = BTX();
   el.innerHTML = '';
   const q = BS.q.trim();
+  if (!q && BS.cat === 'maped') { mpTabList(el); return; }
   let list = q ? BCATS.flatMap(c => entriesOf(c)).filter(e => matches(q, e.name)) : entriesOf(BS.cat);
   if (!q && BS.cat === 'good' && BS.sub) list = list.filter(e => e.kind === 'good' && (baseIndex().goodBy.get(bnorm(e.key)) || {}).cat === BS.sub);
   if (!list.length) { el.append(h('div', { class: 'bs-empty' }, t.empty)); return; }
@@ -432,7 +438,7 @@ function bchip(name, link, { count, extra, icon } = {}) {
   const f = link && findEntry(link.kind, link.key);
   const ic = icon || (f && f.e.icon);
   const sl = typeof name === 'string' ? slotsOf(name) : null;
-  return h(link ? 'button' : 'span', { class: 'bs-chip' + (link ? ' link' : ''), onclick: link ? () => openBase(link.kind, link.key) : null },
+  return h(link ? 'button' : 'span', { class: 'bs-chip' + (link ? ' link' : ''), onclick: link ? () => openBase(link.kind, link.key, { spot: link.spot || null }) : null },
     ic ? h('img', { src: ic, decoding: 'sync', draggable: 'false', class: f && f.e.round ? 'round' : '', onerror: hideImg }) : null,
     sl ? sl.name : name, sl ? slotIcons(sl.n) : null,
     count && count > 1 ? h('b', { class: 'bs-n' }, '×' + fmtNum(count)) : null, extra ? h('small', null, extra) : null);
@@ -696,16 +702,70 @@ function spawnTip(mon, loc) {
 }
 function spawnCredit(loc) {
   const all = [].concat(SPAWN().src || []), own = all.filter(s => (s.locs || []).includes(loc));
-  return (own.length ? own : all.slice(0, 1)).map(s => h('a', { class: 'bs-wiki', href: s.url, target: '_blank', rel: 'noopener' }, `${BTX().spawnSrc} «${s.title}» (${s.author}) ↗`));
+  // a list that names the location wins; otherwise the first guide, but only for bosses: hand-placed chests are nobody's guide
+  return (own.length ? own : spawnsAt(loc).some(x => !isChest(x.mon)) ? all.slice(0, 1) : []).map(s => h('a', { class: 'bs-wiki', href: s.url, target: '_blank', rel: 'noopener' }, `${s.chests ? BTX().chests.src : BTX().spawnSrc} «${s.title}» (${s.author}) ↗`));
 }
+// ---------- chests: points under «Сундуки» (any chest of the location) or under one chest's name; which chests a location
+// has comes from the chests' own pages («Лока» in data/base-goods.js) ----------
+const CHEST = { 'Железный сундук': 'iron', 'Золотой сундук': 'gold', 'Кристальный сундук': 'crystal' }, CHEST_ANY = 'Сундуки';
+const isChest = mon => mon === CHEST_ANY || !!CHEST[mon];
+let CHEST_AT = null;
+function chestsOf(loc) { // → the names of the chests the location has
+  if (!CHEST_AT) {
+    CHEST_AT = new Map();
+    for (const n of Object.keys(CHEST)) { const g = baseIndex().goodBy.get(bnorm(n)); for (const l of (g && g.lists && g.lists['Лока']) || []) { if (!CHEST_AT.has(l.n)) CHEST_AT.set(l.n, []); CHEST_AT.get(l.n).push(n); } }
+  }
+  return CHEST_AT.get(loc) || [];
+}
+const chestKinds = (mon, loc) => (mon === CHEST_ANY ? chestsOf(loc) : [mon]);
+// has the location points of this monster / chest?
+const spotOn = (spot, loc) => !!spot && (spawnPts(spot, loc).length > 0 || (!!CHEST[spot] && ((chestsOf(loc).includes(spot) && spawnPts(CHEST_ANY, loc).length > 0) || mpAt(loc).some(p => mpKinds(p).includes(spot)))));
+const CHEST_TINT = { iron: ['#c3ccd6', '#8792a0', '#4d5663', '#e9eef3'], gold: ['#ffd968', '#d79a22', '#8a5a10', '#fff3c4'], crystal: ['#a4f1fb', '#3fbfda', '#1b7796', '#eafdff'], any: ['#d39a5c', '#9a6430', '#5b3717', '#f2c65a'] };
+function chestSvg(kind) { // lid, body, dark edge, metal
+  const [a, b, d, m] = CHEST_TINT[kind];
+  return `<svg viewBox="0 0 20 18" aria-hidden="true"><path d="M2 8V6.4C2 3.6 4 1.6 6.6 1.6h6.8C16 1.6 18 3.6 18 6.4V8Z" fill="${a}"/><path d="M2 8.6h16v6.2c0 .9-.7 1.6-1.6 1.6H3.6c-.9 0-1.6-.7-1.6-1.6Z" fill="${b}"/><path d="M2 8h16v1.1H2Z" fill="${d}"/>`
+    + `<path d="M5 1.9V8M15 1.9V8M5 9v7.4M15 9v7.4" stroke="${d}" stroke-width="1.1" opacity=".55"/><path d="M3.6 5.2C3.9 3.8 5 2.9 6.6 2.9h4.2" stroke="${m}" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".8"/>`
+    + `<rect x="8" y="6.4" width="4" height="4.6" rx="1" fill="${m}" stroke="${d}" stroke-width=".8"/><path d="M10 7.9v1.5" stroke="${d}" stroke-width="1" stroke-linecap="round"/><path d="M2 8V6.4C2 3.6 4 1.6 6.6 1.6h6.8C16 1.6 18 3.6 18 6.4v8.4c0 .9-.7 1.6-1.6 1.6H3.6c-.9 0-1.6-.7-1.6-1.6Z" fill="none" stroke="#1b120a" stroke-width="1.1"/></svg>`;
+}
+const chestFace = kinds => kinds.length === 1 ? chestSvg(CHEST[kinds[0]]) : chestSvg('any') + `<span class="bs-dots">${kinds.map(n => `<i style="background:${CHEST_COLOR[CHEST[n]]}"></i>`).join('')}</span>`;
+const CHEST_COLOR = { iron: '#a9b4bf', gold: '#f2c230', crystal: '#62e0f2' };
+function chestTip(kinds, p) { // p = a point an editor placed (map-points.js)
+  const t = BTX().chests, X = baseIndex();
+  return `<div class="bs-ct"><div class="bs-ct-h">${esc(t.spot)}</div><div class="bs-ct-s">${esc(kinds.length > 1 ? t.many : t.one)}</div>`
+    + kinds.map(n => { const g = X.goodBy.get(bnorm(n)), ic = g && entryOf('good', g).icon;
+      return `<div class="bs-ct-r">${ic ? `<img src="${esc(ic)}">` : '<i></i>'}<span>${esc(n)}</span></div>`; }).join('')
+    + (p ? mpByHtml(p) : '') + `<div class="bs-ct-f">${esc(t.area)}<br>${esc(kinds.length > 1 ? t.pick : t.click)}</div></div>`;
+}
+// a click on a place several kinds share: a small menu by the marker, one row per chest
+function chestMenu(anchor, kinds) {
+  const X = baseIndex();
+  mapPopover(anchor, [h('div', { class: 'pop-group' }, BTX().chests.open), kinds.map(n => { const g = X.goodBy.get(bnorm(n)), ic = g && entryOf('good', g).icon;
+    return h('button', { class: 'pop-opt', onclick: () => { closePopover(); openBase('good', n); } }, ic ? h('img', { src: ic, draggable: 'false' }) : null, h('span', null, n)); })]);
+}
+function mapPopover(anchor, content) {
+  if (!popoverToggle(anchor)) return;
+  tipEl.hidden = true;
+  popover = h('div', { class: 'pop bs-cm' }, content);
+  const own = popover;
+  document.body.append(own);
+  const a = anchor.getBoundingClientRect(), m = own.getBoundingClientRect(), z = pageZoom();
+  const left = Math.max(8, Math.min(a.left + a.width / 2 - m.width / 2, innerWidth - m.width - 8)), below = a.bottom + 6 + m.height <= innerHeight - 8;
+  own.style.left = left / z + 'px'; own.style.top = Math.max(8, below ? a.bottom + 6 : a.top - m.height - 6) / z + 'px';
+  // it stands still on the screen: scrolling the page under it closes it
+  document.addEventListener('scroll', function away(e) { if (popover !== own) document.removeEventListener('scroll', away, true); else if (!own.contains(e.target)) { document.removeEventListener('scroll', away, true); closePopover(); } }, true);
+}
+function layerIcon(k) { const i = h('i', { class: k === 'boss' ? 'boss' : '' }); if (k === 'boss') i.textContent = '☠'; else i.innerHTML = chestSvg(k); return i; }
+// what the maps show: 'boss' | 'iron' | 'gold' | 'crystal' switched off by the player
+const MAP_OFF = new Set(bget2('mapOff', []));
 // the map; focus = the monster whose spawn points the page was opened for: they pulse, everything else fades
 // edit = { mon, add(x, y), remove(mon, i), pick(mon) }: the TEST client's spawn-point editor (locMapBox below)
-function mapView(l, focus, edit) {
-  const wrap = h('div', { class: 'bs-map' + (focus ? ' focus' : '') + (edit ? ' edit' : '') });
-  if (edit) wrap.addEventListener('click', e => {
+// mp = { add(x, y), draw }: the editor of the players' chest points (map-points.js)
+function mapView(l, focus, edit, mp) {
+  const wrap = h('div', { class: 'bs-map' + (focus ? ' focus' : '') + (edit || mp ? ' edit' : '') + (mp ? ' mp' : '') });
+  if (edit || mp) wrap.addEventListener('click', e => {
     if (e.target !== wrap && e.target !== im) return;
     const r = wrap.getBoundingClientRect();
-    edit.add(Math.round((e.clientX - r.left) / r.width * 800), Math.round((e.clientY - r.top) / r.height * 640));
+    (edit || mp).add(Math.round((e.clientX - r.left) / r.width * 800), Math.round((e.clientY - r.top) / r.height * 640));
   });
   const sz = l.size || 800;
   const im = h('img', { class: 'bs-map-img', src: `../data/maps/${l.map}`, draggable: 'false' });
@@ -717,9 +777,24 @@ function mapView(l, focus, edit) {
     wrap.append(h('button', { class: `bs-mark ${k}`, style: `left:${(m.x / 800) * 100}%;top:${(m.y / 640) * 100}%`, tip: () => markTip(m), onclick: () => markOpen(m) }, MARK_GLYPH[k]));
   }
   for (const { mon, pts } of spawnsAt(l.name)) {
+    if (isChest(mon)) {
+      const all = chestKinds(mon, l.name), hit = focus && (focus === mon || (!edit && all.includes(focus))), kinds = edit || mp ? all : hit && CHEST[focus] ? [focus] : all.filter(n => !MAP_OFF.has(CHEST[n]));
+      if (!kinds.length) { if (!edit) continue; }
+      pts.forEach(([x, y], i) => { const b = h('button', { class: `bs-mark spawn chest${hit ? ' on' : ''}`, style: `left:${(x / 800) * 100}%;top:${(y / 640) * 100}%`,
+        tip: () => (popAnchor === b ? '' : chestTip(kinds)), onclick: () => mp ? toast(MPT().builtin) : !edit ? (kinds.length > 1 ? chestMenu(b, kinds) : openBase('good', kinds[0])) : mon === edit.mon ? edit.remove(mon, i) : edit.pick(mon) }); b.innerHTML = chestFace(kinds); wrap.append(b); });
+      continue;
+    }
+    if (mp || (!edit && MAP_OFF.has('boss') && focus !== mon)) continue;
     const m = baseIndex().monBy.get(bnorm(mon)), boss = m && m.type === 'Босс';
     pts.forEach(([x, y], i) => wrap.append(h('button', { class: `bs-mark spawn ${boss ? 'boss' : 'elite'}${focus === mon ? ' on' : ''}`, style: `left:${(x / 800) * 100}%;top:${(y / 640) * 100}%`,
       tip: () => spawnTip(mon, l.name), onclick: () => !edit ? openBase('monster', m ? m.name : mon) : mon === edit.mon ? edit.remove(mon, i) : edit.pick(mon) }, boss ? '☠' : '★')));
+  }
+  for (const p of edit ? [] : mpAt(l.name)) {
+    const all = mpKinds(p), hit = focus && all.includes(focus), kinds = mp ? all : hit ? [focus] : all.filter(n => !MAP_OFF.has(CHEST[n]));
+    if (!kinds.length) continue;
+    const b = h('button', { class: `bs-mark spawn chest by${hit ? ' on' : ''}`, style: `left:${(p.x / 800) * 100}%;top:${(p.y / 640) * 100}%`,
+      tip: () => (popAnchor === b ? '' : chestTip(kinds, p)), onclick: () => mp ? mpMenu(b, p, mp.draw) : kinds.length > 1 ? chestMenu(b, kinds) : openBase('good', kinds[0]) });
+    b.innerHTML = chestFace(kinds); wrap.append(b);
   }
   return wrap;
 }
@@ -736,6 +811,7 @@ function locMapBox(x) {
     const byLv = (a, b) => (a.level ?? 0) - (b.level ?? 0) || a.name.localeCompare(b.name, 'ru');
     const here = [...new Map(x.monsters.map(o => o.m).filter(bossy).map(m => [m.name, m])).values()].sort(byLv);
     const others = X.monsters.filter(m => bossy(m) && !here.includes(m)).sort(byLv);
+    const chestNames = [CHEST_ANY, ...Object.keys(CHEST)];
     if (SE.on && !SE.mon) SE.mon = (here[0] || others[0] || {}).name || null;
     const edit = SE.on && spawnEditable() ? {
       mon: SE.mon,
@@ -743,7 +819,8 @@ function locMapBox(x) {
       remove: (mon, i) => change(sp => { sp[mon][x.name].splice(i, 1); if (!sp[mon][x.name].length) delete sp[mon][x.name]; if (!Object.keys(sp[mon]).length) delete sp[mon]; }),
       pick: mon => { SE.mon = mon; store.set('spawnEditMon', mon); draw(); },
     } : null;
-    const focus = edit ? SE.mon : BS.spot && spawnPts(BS.spot, x.name).length ? BS.spot : null;
+    const mp = !edit && MP.on && MP.ready && MP.code && chestsOf(x.name).length ? { add: (px, py) => mpAdd(x.name, px, py, draw), draw } : null;
+    const focus = edit ? SE.mon : mp ? null : spotOn(BS.spot, x.name) ? BS.spot : null;
     const parts = [];
     if (spawnEditable()) {
       const bar = h('div', { class: 'bs-spawned' }, h('button', { class: 'btn small' + (SE.on ? '' : ' ghost'), onclick: () => { SE.on = !SE.on; store.set('spawnEdit', SE.on); SE.msg = ''; draw(); } }, SE.on ? e.done : e.edit));
@@ -751,6 +828,7 @@ function locMapBox(x) {
         const opt = m => { const n = spawnPts(m.name, x.name).length;
           return h('option', { value: m.name, selected: m.name === SE.mon }, `${m.name} · ${t.lvl} ${m.level ?? '?'} · ${m.type === 'Босс' ? t.boss : t.elite}${n ? ' · ' + fmtT(e.pts, { n }) : ''}`); };
         bar.append(h('select', { class: 'bs-spawned-sel', onchange: ev => edit.pick(ev.target.value) },
+          h('optgroup', { label: t.chests.title }, chestNames.map(n => { const k = spawnPts(n, x.name).length; return h('option', { value: n, selected: n === SE.mon }, `${n === CHEST_ANY ? t.chests.any : n}${k ? ' · ' + fmtT(e.pts, { n: k }) : ''}`); })),
           here.length ? h('optgroup', { label: e.here }, here.map(opt)) : null, h('optgroup', { label: e.others }, others.map(opt))),
           h('button', { class: 'btn small ghost', disabled: !SE.undo.length, onclick: () => { if (!SE.undo.length) return; SPAWN().spots = JSON.parse(SE.undo.pop()); save(); } }, e.undo),
           h('span', { class: 'bs-spawned-msg' }, SE.msg));
@@ -758,11 +836,20 @@ function locMapBox(x) {
       parts.push(bar);
       if (edit) parts.push(h('div', { class: 'bs-spawned-hint' }, e.hint));
     }
-    if (focus && !edit) parts.push(h('div', { class: 'bs-spotbar' }, h('span', null, '📍 ' + fmtT(t.spawnOf, { n: focus })),
+    if (focus && !edit) parts.push(h('div', { class: 'bs-spotbar' }, h('span', null, '📍 ' + fmtT(isChest(focus) ? t.chests.on : t.spawnOf, { n: focus })),
       h('button', { class: 'btn small ghost', onclick: () => { BS.spot = null; draw(); } }, t.spawnAll)));
-    const mv = mapView(x, focus, edit);
+    // the switches: bosses and each kind of chest that has points here
+    const on = spawnsAt(x.name), layers = [];
+    if (on.some(s => !isChest(s.mon))) layers.push(['boss', t.chests.boss]);
+    for (const [n, k] of Object.entries(CHEST)) if (on.some(s => isChest(s.mon) && chestKinds(s.mon, x.name).includes(n)) || mpAt(x.name).some(p => mpKinds(p).includes(n))) layers.push([k, t.chests[k]]);
+    if (mp) parts.push(mpBar(x, draw));
+    if (!edit && !mp && !focus && layers.length) parts.push(h('div', { class: 'bs-layers' }, layers.map(([k, label]) => h('button', { class: 'bs-layer' + (MAP_OFF.has(k) ? ' off' : ''), 'aria-pressed': String(!MAP_OFF.has(k)),
+      onclick: () => { if (!MAP_OFF.delete(k)) MAP_OFF.add(k); store.set('mapOff', [...MAP_OFF]); draw(); } }, layerIcon(k), label))));
+    const mv = mapView(x, focus, edit, mp);
     parts.push(mv);
-    if (spawnsAt(x.name).length) parts.push(h('div', { class: 'bs-mapsrc' }, ...spawnCredit(x.name)));
+    const credits = [...(spawnsAt(x.name).length ? spawnCredit(x.name) : []), mpCredit(x.name)].filter(Boolean), door = edit || mp ? null : mpDoor(x, draw);
+    if (credits.length) parts.push(h('div', { class: 'bs-mapsrc' }, ...credits));
+    if (door) parts.push(door);
     box.replaceChildren(...parts);
     return mv;
   };
@@ -775,6 +862,8 @@ function locMapBox(x) {
   };
   const change = fn => { SE.undo.push(JSON.stringify(SPAWN().spots)); fn(SPAWN().spots); save(); };
   box._mv = draw();
+  // the players' points, when the page opens; a map that is already gone from the page is left alone
+  mpLoad().then(diff => { if (diff && box.isConnected && !popover) draw(); });
   return box;
 }
 
@@ -933,8 +1022,10 @@ function drawBaseDetail() {
     if (x.map) {
       const box = locMapBox(x);
       el.append(box);
-      if (BS.spot && spawnPts(BS.spot, x.name).length) requestAnimationFrame(() => box._mv.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+      if (spotOn(BS.spot, x.name)) requestAnimationFrame(() => box._mv.scrollIntoView({ block: 'center', behavior: 'smooth' }));
     }
+    const chestHere = chestsOf(x.name);
+    if (chestHere.length) el.append(bsec(t.chests.title, chips(chestHere, n => bchip(n, { kind: 'good', key: n }))));
     const marks = x.marks || [];
     const npcNames = [...new Set([...marks.filter(m => ['npc', 'shop', 'infanta', 'post'].includes(markKind(m.t))).map(m => m.n), ...x.npcs.map(n => n.name)])];
     if (npcNames.length) el.append(bsec(t.npcsHere, chips(npcNames, n => bchip(n, X.npcBy.has(bnorm(n)) ? { kind: 'npc', key: X.npcBy.get(bnorm(n)).name } : null))));
@@ -1045,7 +1136,9 @@ function drawBaseDetail() {
     if (L['Требуется']) el.append(bsec(gt.needs, chips(L['Требуется'], d => bchip(d.n))));
     if (L['Создание']) el.append(bsec(gt.make, chips(L['Создание'], d => bchip(d.n))));
     if (L['Монстр']) el.append(bsec(gt.mons, chips(L['Монстр'], d => bchip(d.n))));
-    if (L['Лока']) el.append(bsec(gt.where, chips(L['Лока'], d => bchip(d.n, X.locBy.has(d.n) ? { kind: 'loc', key: d.n } : null))));
+    // a chest's locations: those with points on the map come first and open with the points highlighted
+    if (L['Лока']) el.append(bsec(gt.where, chips(CHEST[g.name] ? [...L['Лока']].sort((a, b) => spotOn(g.name, b.n) - spotOn(g.name, a.n)) : L['Лока'],
+      d => bchip(d.n, X.locBy.has(d.n) ? { kind: 'loc', key: d.n, spot: CHEST[g.name] && spotOn(g.name, d.n) ? g.name : null } : null, { extra: CHEST[g.name] && spotOn(g.name, d.n) ? '📍' : '' }))));
     el.append(...whereBlocks(g.name));
     el.append(h('div', { class: 'bs-foot' }, wikiLink(g.name)));
   } else if (e.kind === 'loot' || e.kind === 'thing') {

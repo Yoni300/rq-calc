@@ -1,6 +1,14 @@
 // "What's new" under the bell in the top bar (app/news.js). Newest first. Add an entry for every change players see.
 // at: ISO time in UTC (shown in each viewer's own time zone); text: ru / uk / en.
 window.RQ_CHANGELOG = [
+  { at: '2026-12-01T20:55Z',
+    ru: 'База: точки сундуков теперь могут ставить сами игроки. Доступ даёт автор — напишите ondirty в Discord; в Базе есть вкладка «Редактор» со всеми локациями, где сундуков ещё нет: вводите код и кликаете по карте. Точки видны всем сразу, с ником того, кто их поставил.',
+    uk: 'База: точки скринь тепер можуть ставити самі гравці. Доступ дає автор — напишіть ondirty у Discord; у Базі є вкладка «Редактор» з усіма локаціями, де скринь ще немає: вводите код і клікаєте по карті. Точки одразу видно всім, із ніком того, хто їх поставив.',
+    en: 'Base: players can now place chest points themselves. The author gives access — write to ondirty on Discord; the Base has an “Editor” tab with every location that has no chests yet: enter the code and click the map. Everybody sees the points at once, with the nick of who placed them.' },
+  { at: '2026-12-01T19:32Z',
+    ru: 'База: точки сундуков на картах — 324 места на 19 локациях (болота хлюбат, проклятые земли, север, катакомбы). Над картой можно включать и выключать железные, золотые, кристальные сундуки и боссов; на странице сундука локации с 📍 открывают карту с его точками. Точки — из гайда Steam игрока LuckyDen, ссылка под картами.',
+    uk: 'База: точки скринь на картах — 324 місця на 19 локаціях (болота хлюбат, прокляті землі, північ, катакомби). Над картою можна вмикати й вимикати залізні, золоті, кришталеві скрині та босів; на сторінці скрині локації з 📍 відкривають карту з її точками. Точки — з гайда Steam гравця LuckyDen, посилання під картами.',
+    en: 'Base: chest points on the maps — 324 places on 19 locations (the swamps, the cursed lands, the north, the catacombs). Iron, golden and crystal chests and bosses can be switched on and off above the map; on a chest’s page the locations with 📍 open the map with its points. The points come from LuckyDen’s Steam guide, linked under the maps.' },
   { at: '2026-11-30T22:53Z',
     ru: '🐊 В правом нижнем углу вместо хомяка теперь крокодил — «Ждуны Себека».',
     uk: '🐊 У правому нижньому куті замість хом’яка тепер крокодил — «Ждуны Себека».',

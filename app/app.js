@@ -20,7 +20,9 @@ let buildName = store.get('currentName', '');
 // the app opens on the home page (app/home.js); the calculator's last tab is kept for «Калькулятор»
 if (['gear', 'talents', 'effects', 'collection'].includes(store.get('tab', ''))) store.set('calcTab', store.get('tab'));
 if (!['gear', 'talents', 'effects', 'collection'].includes(store.get('calcTab', 'gear'))) store.set('calcTab', 'gear'); // e.g. the removed community builds
-let tab = 'home';
+// (the TEST client reloaded after a change of its files stays where it was)
+const HOT = IS_TEST && (performance.getEntriesByType('navigation')[0] || {}).type === 'reload';
+let tab = HOT ? store.get('tab', 'home') : 'home';
 store.set('tab', tab);
 let baseline = null;      // pinned stats (Map) or null
 let previous = null;      // stats before the last change
