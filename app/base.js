@@ -351,55 +351,227 @@ function linkOfName(name) {
   return null;
 }
 
-// ---------- the view ----------
+// ---------- the view (after nwdb.info): a tree of sections on the left; on the right a table with filters, or one page ----------
+const DB_T = {
+  uk: { db: 'База даних', tools: 'Інструменти', filters: 'Фільтри', reset: 'Скинути', lvFrom: 'від', lvTo: 'до', onlyAggro: 'Лише агресивні', find: 'Знайти в цьому списку…',
+    none: 'Нічого не знайдено — зніміть частину фільтрів', of: '{n} з {all}', name: 'Назва', found: 'Пошук: «{q}»', section: 'Розділ', moreN: 'ще {n}…', less: 'згорнути',
+    type: 'Тип', norm: 'звичайний', bosses: 'Боси', elites: 'Еліти', norms: 'Звичайні', where: 'Де', from: 'Видає', price: 'Ціна', status: 'Статус', last: 'Востаннє',
+    cat: 'Категорія', kind: 'Вид', quests: 'Завдань', goods: 'Товарів', monsters: 'Монстрів', ingr: 'Ресурсів', locs: 'Локацій', signs: 'Знаки', variants: 'Кольорів', toList: 'До списку', moreMaps: 'Ще карт: {n} — у списку вище' },
+  ru: { db: 'База данных', tools: 'Инструменты', filters: 'Фильтры', reset: 'Сбросить', lvFrom: 'от', lvTo: 'до', onlyAggro: 'Только агрессивные', find: 'Найти в этом списке…',
+    none: 'Ничего не найдено — снимите часть фильтров', of: '{n} из {all}', name: 'Название', found: 'Поиск: «{q}»', section: 'Раздел', moreN: 'ещё {n}…', less: 'свернуть',
+    type: 'Тип', norm: 'обычный', bosses: 'Боссы', elites: 'Элиты', norms: 'Обычные', where: 'Где', from: 'Выдаёт', price: 'Цена', status: 'Статус', last: 'Последний раз',
+    cat: 'Категория', kind: 'Вид', quests: 'Заданий', goods: 'Товаров', monsters: 'Монстров', ingr: 'Ресурсов', locs: 'Локаций', signs: 'Знаки', variants: 'Цветов', toList: 'К списку', moreMaps: 'Ещё карт: {n} — в списке выше' },
+  en: { db: 'Database', tools: 'Tools', filters: 'Filters', reset: 'Reset', lvFrom: 'from', lvTo: 'to', onlyAggro: 'Aggressive only', find: 'Find in this list…',
+    none: 'Nothing found — remove some filters', of: '{n} of {all}', name: 'Name', found: 'Search: “{q}”', section: 'Section', moreN: '{n} more…', less: 'show less',
+    type: 'Type', norm: 'normal', bosses: 'Bosses', elites: 'Elites', norms: 'Normal', where: 'Where', from: 'Given by', price: 'Price', status: 'Status', last: 'Last time',
+    cat: 'Category', kind: 'Kind', quests: 'Quests', goods: 'Goods', monsters: 'Monsters', ingr: 'Resources', locs: 'Locations', signs: 'Signs', variants: 'Colours', toList: 'To the list', moreMaps: '{n} more maps — in the list above' },
+};
+const DBT = () => DB_T[lang] || DB_T.ru;
+const DB_GLYPH = { monster: '☠', loc: '⌖', npc: '☺', quest: '!', event: '✦', recipe: '⚗', res: '⛏', item: '⚔', good: '◈', card: '▣', stamp: '✪', ref: '≡', maped: '✎' };
+const DB_PER = 50;
+// filters, sorting and the page of every section live while the program runs
+BS.f = {}; BS.sort = {}; BS.page = {}; BS.tabs = {}; BS.navMore = false;
+const dbF = kind => (BS.f[kind] ||= { sets: kind === 'good' && BS.sub ? { cat: [BS.sub] } : {}, lmin: '', lmax: '', aggro: false, q: '' });
+const monT = m => (/босс/i.test(m.type || '') ? 'boss' : /элит/i.test(m.type || '') ? 'elite' : 'norm');
+const monLabel = k => (k === 'boss' ? BTX().boss : k === 'elite' ? BTX().elite : DBT().norm);
+const EL_COLOR = { 'Нейтрал': '#c9c2b2', 'Воздух': '#9fe0ff', 'Земля': '#c99a5b', 'Огонь': '#ff7b4f', 'Вода': '#4fa6ff', 'Хаос': '#b07bff', 'Яд': '#86d46d', 'Все': '#e6b85c' };
+const elDot = v => (v ? h('span', { class: 'db-el' }, h('i', { style: `background:${EL_COLOR[String(v).split(' ')[0]] || '#888'}` }), v) : '—');
+const dbNum = v => (v == null || v === '' ? '—' : fmtNum(v));
+const dbMany = list => (list.length ? h('span', { class: 'db-many' }, list[0], list.length > 1 ? h('em', null, ' +' + (list.length - 1)) : null) : '—');
+
+// rows of a section: { kind, x, e } — the raw thing and its entry
+const DBR = new Map();
+function dbSource(kind) {
+  const X = baseIndex();
+  return { event: X.events, monster: X.monsters, item: X.items, card: X.cards, stamp: X.stamps, loc: X.locs, good: X.goods, npc: X.npcs, quest: X.quests, recipe: X.recipes, res: X.nodes, ref: X.refs }[kind] || [];
+}
+function rowsOf(kind) {
+  const ck = kind + ':' + lang;
+  if (DBR.has(ck)) return DBR.get(ck);
+  const rows = dbSource(kind).map(x => ({ kind, x, e: entryOf(kind, x) }));
+  if (kind === 'good') rows.push(...baseIndex().lootOnly.map(x => ({ kind: 'loot', x, e: entryOf('loot', x) })));
+  DBR.set(ck, rows);
+  return rows;
+}
+const dbCount = kind => dbSource(kind).length + (kind === 'good' ? baseIndex().lootOnly.length : 0);
+
+// the columns of each section's table (the name with its icon always comes first); hide = not on a phone
+function dbCols(kind) {
+  const t = BTX(), d = DBT(), X = baseIndex();
+  const lv = { k: 'lv', label: t.level, num: true, get: r => r.x.level ?? -1, cell: r => r.x.level ?? '—' };
+  switch (kind) {
+    case 'monster': return [lv,
+      { k: 'type', label: d.type, get: r => ['boss', 'elite', 'norm'].indexOf(monT(r.x)), cell: r => h('span', { class: 'db-tag ' + monT(r.x) }, monLabel(monT(r.x))) },
+      { k: 'el', label: t.element, hide: true, get: r => r.x.element || '', cell: r => elDot(r.x.element) },
+      { k: 'hp', label: t.hp, num: true, hide: true, get: r => r.x.hp ?? -1, cell: r => dbNum(r.x.hp) },
+      { k: 'exp', label: t.exp, num: true, hide: true, get: r => r.x.exp ?? -1, cell: r => dbNum(r.x.exp) },
+      { k: 'where', label: t.where, hide: true, get: r => (r.x.locs || [])[0]?.loc || '', cell: r => dbMany((r.x.locs || []).map(l => l.loc)) }];
+    case 'loc': return [
+      { k: 'lv', label: t.levels, num: true, get: r => r.x.min ?? -1, cell: r => (r.x.min != null ? (r.x.min === r.x.max ? r.x.min : `${r.x.min}–${r.x.max}`) : '—') },
+      { k: 'mon', label: d.monsters, num: true, hide: true, get: r => r.x.monsters.length, cell: r => dbNum(r.x.monsters.length || null) },
+      { k: 'npc', label: t.npcsHere, num: true, hide: true, get: r => r.x.npcs.length, cell: r => dbNum(r.x.npcs.length || null) },
+      { k: 'chest', label: t.chests.title, hide: true, get: r => chestsOf(r.x.name).length, cell: r => h('span', { class: 'db-chests' }, chestsOf(r.x.name).map(n => { const i = h('i', { title: n }); i.innerHTML = chestSvg(CHEST[n]); return i; })) }];
+    case 'npc': return [
+      { k: 'where', label: t.standsIn, get: r => (r.x.locs || [])[0] || '', cell: r => dbMany(r.x.locs || []) },
+      { k: 'q', label: d.quests, num: true, get: r => (X.questsFrom.get(r.x.name) || []).length, cell: r => dbNum((X.questsFrom.get(r.x.name) || []).length || null) },
+      { k: 'shop', label: d.goods, num: true, hide: true, get: r => (r.x.shop || []).length, cell: r => dbNum((r.x.shop || []).length || null) }];
+    case 'quest': return [lv,
+      { k: 'from', label: d.from, hide: true, get: r => r.x.from || '', cell: r => r.x.from || '—' },
+      { k: 'type', label: d.type, get: r => r.x.type || '', cell: r => r.x.type || '—' }];
+    case 'event': return [
+      { k: 'st', label: d.status, get: r => (r.x.running ? 0 : 1), cell: r => h('span', { class: 'db-tag ' + (r.x.running ? 'on' : 'norm') }, r.x.running ? t.ev.yearly : t.ev.past) },
+      { k: 'last', label: d.last, hide: true, get: r => (r.x.dates[0] || {}).to || '', cell: r => (r.x.dates[0] ? evRange(r.x.dates[0]) : '—') }];
+    case 'recipe': return [
+      { k: 'ch', label: t.chance, num: true, get: r => r.x.chance ?? -1, cell: r => (r.x.chance != null ? r.x.chance + '%' : '—') },
+      { k: 'res', label: d.ingr, num: true, get: r => (r.x.res || []).length, cell: r => (r.x.res || []).length }];
+    case 'res': return [
+      { k: 'kind', label: d.kind, get: r => t.nodeKind[r.x.kind] || '', cell: r => t.nodeKind[r.x.kind] || '—' },
+      { k: 'locs', label: d.locs, num: true, get: r => (r.x.locs || []).length, cell: r => dbNum((r.x.locs || []).length || null) }];
+    case 'item': return [
+      { k: 'type', label: d.type, get: r => ctx.eqTypes.get(r.x.typeId)?.name || '', cell: r => ctx.eqTypes.get(r.x.typeId)?.name || '—' }, lv];
+    case 'good': return [
+      { k: 'cat', label: d.cat, get: r => (r.kind === 'loot' ? r.x.type : r.x.cat) || '', cell: r => (r.kind === 'loot' ? r.x.type : r.x.cat) || '—' },
+      { k: 'lv', label: t.level, num: true, hide: true, get: r => +((r.x.f || {})['МинУровень'] || -1), cell: r => (r.x.f || {})['МинУровень'] || '—' },
+      { k: 'price', label: d.price, num: true, hide: true, get: r => +((r.kind === 'loot' ? r.x.npc : (r.x.f || {})['Цена']) ?? -1), cell: r => { const p = r.kind === 'loot' ? r.x.npc : (r.x.f || {})['Цена']; return p != null && p !== '' ? priceEl(p) : '—'; } }];
+    case 'card': return [
+      { k: 'type', label: d.type, get: r => cardTypeLabel(r.x), cell: r => cardTypeLabel(r.x) },
+      { k: 'signs', label: d.signs, num: true, get: r => cardSignsOf(r.x.name) ?? -1, cell: r => dbNum(cardSignsOf(r.x.name)) }];
+    case 'stamp': return [{ k: 'var', label: d.variants, num: true, get: r => r.x.variants.length, cell: r => r.x.variants.length }];
+    case 'ref': return [{ k: 'grp', label: d.section, get: r => rtr(r.x.group) || '', cell: r => rtr(r.x.group) || '—' }];
+    case 'found': return [{ k: 'sec', label: d.section, get: r => t.cats[r.e.kind] || '', cell: r => t.cats[r.e.kind] || '' },
+      { k: 'meta', label: '', hide: true, get: r => r.e.meta || '', cell: r => r.e.meta || '' }];
+  }
+  return [];
+}
+// the small line under a name
+function dbSub(r) {
+  const t = BTX(), x = r.x;
+  switch (r.kind) {
+    case 'monster': return [x.race, x.aggro ? t.aggro.toLowerCase() : ''].filter(Boolean).join(' · ');
+    case 'loc': return (x.type || []).join(', ');
+    case 'quest': return x.chain || x.event || '';
+    case 'recipe': return x.result || '';
+    case 'npc': return x.race || x.event || '';
+    case 'item': case 'good': case 'loot': case 'card': case 'stamp': case 'ref': case 'res': case 'event': return r.e.tail || '';
+  }
+  return r.e.meta || '';
+}
+// the filters of each section: chips over a field (of → a value or a list of values), a level range, aggressive only
+function dbFilters(kind) {
+  const t = BTX(), d = DBT();
+  switch (kind) {
+    case 'monster': return { chips: [{ k: 'type', label: d.type, of: r => monT(r.x), name: monLabel, order: ['boss', 'elite', 'norm'] },
+      { k: 'race', label: t.race, of: r => r.x.race }, { k: 'el', label: t.element, of: r => (r.x.element || '').split(' ')[0] }], level: r => r.x.level, aggro: true };
+    case 'loc': return { chips: [{ k: 'type', label: t.locType, of: r => r.x.type || [] }], level: r => r.x.min };
+    case 'quest': return { chips: [{ k: 'type', label: d.type, of: r => r.x.type }], level: r => r.x.level };
+    case 'item': return { chips: [{ k: 'type', label: d.type, of: r => ctx.eqTypes.get(r.x.typeId)?.name }], level: r => r.x.level };
+    case 'good': return { chips: [{ k: 'cat', label: d.cat, of: r => (r.kind === 'loot' ? r.x.type : r.x.cat) }] };
+    case 'res': return { chips: [{ k: 'kind', label: d.kind, of: r => t.nodeKind[r.x.kind] }] };
+    case 'card': return { chips: [{ k: 'type', label: d.type, of: r => cardTypeLabel(r.x) }] };
+    case 'event': return { chips: [{ k: 'st', label: d.status, of: r => (r.x.running ? t.ev.yearly : t.ev.past) }] };
+  }
+  return { chips: [] };
+}
+function dbFiltered(kind) {
+  const F = dbF(kind), spec = dbFilters(kind), q = F.q.trim();
+  return rowsOf(kind).filter(r => spec.chips.every(c => { const s = F.sets[c.k]; if (!s || !s.length) return true; const v = c.of(r); return Array.isArray(v) ? v.some(y => s.includes(y)) : s.includes(v); })
+    && (!spec.level || ((F.lmin === '' || (spec.level(r) ?? -1) >= +F.lmin) && (F.lmax === '' || (spec.level(r) ?? 1e9) <= +F.lmax)))
+    && (!F.aggro || r.x.aggro) && (!q || matches(q, r.e.name)));
+}
+const dbActive = kind => { const F = dbF(kind); return Object.values(F.sets).reduce((n, s) => n + s.length, 0) + (F.lmin !== '' ? 1 : 0) + (F.lmax !== '' ? 1 : 0) + (F.aggro ? 1 : 0); };
+
 function openBase(kind, key, { push = true, spot = null } = {}) {
-  if (push && BS.sel && !(BS.sel.kind === kind && BS.sel.key === key)) BS.back.push(BS.sel);
+  if (typeof popView === 'function') popView(kind, key); // «Популярне» (popular.js)
+  // from a list a new way starts: «Назад» leads back to that list, not to pages seen before it
+  if (BS.pane !== 'view') BS.back = [];
+  else if (push && BS.sel && !(BS.sel.kind === kind && BS.sel.key === key)) BS.back.push(BS.sel);
   BS.sel = { kind, key };
   BS.spot = spot;
   store.set('baseSel', BS.sel);
   basePane('view');
   if (tab !== 'base') { switchTool('base'); return; }
-  markBaseList();
   drawBaseDetail();
+  drawNav();
 }
-// a phone shows either the list or the opened page (CSS: .bs-wrap.view); a wide screen shows both side by side
+// the list or the opened page; the list keeps its place while a page is open
 const basePhone = () => matchMedia('(max-width: 760px)').matches;
+const dbScroller = () => (basePhone() ? null : document.getElementById('dbMain'));
 function basePane(p) {
-  const was = BS.pane;
+  const was = BS.pane, sc = dbScroller();
   BS.pane = p;
-  const w = document.querySelector('.bs-wrap:not(.sn-wrap)');
+  const w = document.querySelector('.db');
+  const y = () => (sc ? sc.scrollTop : scrollY), to = v => (sc ? (sc.scrollTop = v) : scrollTo(0, v));
+  // the list's place is read before it is hidden (a phone's page gets shorter then)
+  if (p === 'view' && was !== 'view' && w) BS.listY = y();
   if (w) w.classList.toggle('view', p === 'view');
-  if (!basePhone() || was === p) return;
-  if (p === 'view') { if (w) BS.listY = scrollY; scrollTo(0, 0); } else scrollTo(0, BS.listY);
+  if (p === 'view') to(0); else if (was === 'view') to(BS.listY || 0);
 }
-// only move the highlight in the list: rebuilding its 300 rows makes every icon load again and the page blink
-function markBaseList() {
-  const el = document.getElementById('baseList');
-  if (!el) return;
-  for (const r of el.children) if (r._bs) r.classList.toggle('on', !!BS.sel && BS.sel.kind === r._bs.kind && BS.sel.key === r._bs.key);
-}
+// kept for the code that only moves a highlight (the list and the page are not side by side any more)
+function markBaseList() {}
 
 function renderBase(el) {
   const t = BTX();
   if (BS.cat === 'maped' && !mpTabOn()) BS.cat = 'loc';
-  const catBtn = (c, label) => h('button', { class: 'bs-cat' + (BS.cat === c && !BS.q.trim() ? ' on' : ''), 'data-c': c, onclick: () => { BS.cat = c; BS.q = ''; BS.pane = 'list'; store.set('baseCat', c); renderCenter(); } }, label);
-  const search = h('input', { class: 'inp', placeholder: t.search, value: BS.q, spellcheck: false });
-  search.addEventListener('input', () => { BS.q = search.value; drawBaseList(); });
-  el.append(h('div', { class: 'bs-wrap' + (BS.pane === 'view' && BS.sel ? ' view' : '') },
-    h('div', { class: 'bs-side' },
-      h('div', { class: 'bs-cats' }, BCATS.map(c => catBtn(c, t.cats[c])), mpTabOn() ? catBtn('maped', MPT().tab) : null),
-      BS.cat === 'good' && !BS.q.trim() ? goodsFilter() : null,
-      BS.cat === 'maped' && !BS.q.trim() ? mpTabHead() : null,
-      search,
-      h('div', { class: 'bs-list', id: 'baseList' })),
-    h('div', { class: 'bs-detail', id: 'baseDetail' })));
+  if (BS.cat === 'pop' && !popOn()) BS.cat = 'monster';
+  if (!BS.sel || !findEntry(BS.sel.kind, BS.sel.key)) BS.pane = 'list';
+  const search = h('input', { class: 'inp db-search', placeholder: t.search, value: BS.q, spellcheck: false });
+  search.addEventListener('input', () => { BS.q = search.value; BS.page.found = 1; if (BS.pane === 'view') basePane('list'); drawBaseList(); drawNav(); });
+  el.append(h('div', { class: 'db' + (BS.pane === 'view' ? ' view' : '') },
+    h('nav', { class: 'db-nav' }, search, h('div', { id: 'dbTree' })),
+    h('div', { class: 'db-main', id: 'dbMain' }, h('div', { class: 'db-listview', id: 'dbList' }), h('div', { class: 'db-page', id: 'baseDetail' }))));
+  drawNav();
   drawBaseList();
   drawBaseDetail();
-  if (!BS.q) search.focus({ preventScroll: true });
-  // the players' points arrive: the «Редактор» tab appears (or gets its new numbers)
-  mpLoad().then(diff => { const box = el.querySelector('.bs-cats'); if (!box || !box.isConnected) return; if (mpTabOn() && !box.querySelector('[data-c=maped]')) box.append(catBtn('maped', MPT().tab)); if (diff) mpTabRefresh(); });
+  if (BS.pane === 'view' && dbScroller()) dbScroller().scrollTop = 0;
+  // the players' points arrive: «Редактор карт» appears in the tree (or gets its new numbers)
+  mpLoad().then(diff => { if (!document.getElementById('dbTree')) return; drawNav(); if (diff) mpTabRefresh(); });
+  // «Популярне» appears in the tree once the server answers
+  popProbe().then(() => { if (document.getElementById('dbTree')) drawNav(); });
+}
+// a section of the tree: the whole list, or a preset of its filters (bosses, a category of items)
+function dbGo(cat, preset) {
+  BS.cat = cat; BS.q = ''; store.set('baseCat', cat);
+  if (preset) { const F = dbF(cat); F.sets = { ...preset }; F.q = ''; F.lmin = F.lmax = ''; F.aggro = false; }
+  BS.page[cat] = 1;
+  const s = document.querySelector('.db-search'); if (s) s.value = '';
+  basePane('list');
+  drawNav(); drawBaseList();
+  const sc = dbScroller(); if (sc) sc.scrollTop = 0; else scrollTo(0, 0);
+}
+function drawNav() {
+  const el = document.getElementById('dbTree');
+  if (!el) return;
+  const t = BTX(), d = DBT(), q = BS.q.trim(), cur = q ? null : BS.pane === 'view' && BS.sel ? ({ loot: 'good', thing: 'good' }[BS.sel.kind] || BS.sel.kind) : BS.cat;
+  const F = c => dbF(c).sets;
+  const one = (c, k, v) => { const s = F(c)[k] || []; return s.length === 1 && s[0] === v && Object.values(F(c)).flat().length === 1; };
+  const item = (label, n, on, onclick, glyph, sub) => h('a', { class: 'db-ti' + (on ? ' on' : '') + (sub ? ' sub' : ''), onclick }, glyph != null ? h('i', null, glyph) : null, h('span', null, label), n != null ? h('small', null, fmtNum(n)) : null);
+  const kids = [popOn() ? item(POPT().tab, null, cur === 'pop', () => dbGo('pop'), '🔥') : null, h('h4', null, d.db)].filter(Boolean);
+  for (const c of BCATS) {
+    const plain = cur === c && !(BS.pane === 'list' && Object.values(F(c)).flat().length && (c === 'monster' || c === 'good'));
+    kids.push(item(t.cats[c], dbCount(c), plain, () => dbGo(c, {}), DB_GLYPH[c]));
+    if (c === 'monster') {
+      const box = h('div', { class: 'db-tsub' });
+      for (const [v, label] of [['boss', d.bosses], ['elite', d.elites], ['norm', d.norms]]) box.append(item(label, baseIndex().monsters.filter(m => monT(m) === v).length, cur === 'monster' && BS.pane === 'list' && one('monster', 'type', v), () => dbGo('monster', { type: [v] }), null, true));
+      kids.push(box);
+    }
+    if (c === 'good') {
+      const cnt = new Map();
+      for (const g of baseIndex().goods) cnt.set(g.cat, (cnt.get(g.cat) || 0) + 1);
+      const cats = [...cnt.entries()].sort((a, b) => b[1] - a[1]), N = 7;
+      const box = h('div', { class: 'db-tsub' });
+      for (const [v, n] of BS.navMore ? cats : cats.slice(0, N)) box.append(item(v, n, cur === 'good' && BS.pane === 'list' && one('good', 'cat', v), () => dbGo('good', { cat: [v] }), null, true));
+      if (cats.length > N) box.append(h('a', { class: 'db-ti sub more', onclick: () => { BS.navMore = !BS.navMore; drawNav(); } }, h('span', null, BS.navMore ? d.less : fmtT(d.moreN, { n: cats.length - N }))));
+      kids.push(box);
+    }
+  }
+  if (mpTabOn()) {
+    const left = mpLocs().filter(l => !mpDone(l.name)).length;
+    kids.push(h('h4', null, d.tools), item(MPT().tab.replace(/^✎\s*/, ''), left, cur === 'maped', () => dbGo('maped'), DB_GLYPH.maped));
+  }
+  el.replaceChildren(...kids);
 }
 
+// a row of the Base's own lists that are not tables (the map editor, the home page's search)
 function baseRow(e, showCat, onclick) {
   const on = BS.sel && BS.sel.kind === e.kind && BS.sel.key === e.key;
   const row = h('div', { class: 'bs-row' + (on ? ' on' : ''), onclick: onclick || (() => openBase(e.kind, e.key, { push: false })) },
@@ -408,20 +580,80 @@ function baseRow(e, showCat, onclick) {
   row._bs = e;
   return row;
 }
+const dbIcon = e => (e.icon ? h('img', { class: 'db-ic' + (e.round ? ' round' : '') + (e.cover ? ' cover' : '') + (e.kind === 'monster' && e._t ? ' ' + e._t : ''), src: e.icon, loading: 'lazy', decoding: 'sync', draggable: 'false', onerror: hideImg })
+  : h('span', { class: 'db-ic ph' }, iconEl(ph(e.kind))));
 
 function drawBaseList() {
-  const el = document.getElementById('baseList');
-  if (!el) return;
-  const t = BTX();
-  el.innerHTML = '';
-  const q = BS.q.trim();
-  if (!q && BS.cat === 'maped') { mpTabList(el); return; }
-  let list = q ? BCATS.flatMap(c => entriesOf(c)).filter(e => matches(q, e.name)) : entriesOf(BS.cat);
-  if (!q && BS.cat === 'good' && BS.sub) list = list.filter(e => e.kind === 'good' && (baseIndex().goodBy.get(bnorm(e.key)) || {}).cat === BS.sub);
-  if (!list.length) { el.append(h('div', { class: 'bs-empty' }, t.empty)); return; }
-  const N = 300;
-  for (const e of list.slice(0, N)) el.append(baseRow(e, !!q));
-  if (list.length > N) el.append(h('div', { class: 'bs-empty' }, fmtT(t.more, { n: N, all: list.length })));
+  const box = document.getElementById('dbList');
+  if (!box) return;
+  const t = BTX(), d = DBT(), q = BS.q.trim();
+  if (!q && BS.cat === 'pop') { popPage(box); return; } // popular.js
+  // the map editor keeps its own head and rows (map-points.js)
+  if (!q && BS.cat === 'maped') {
+    if (!box.querySelector('#mpTabHead')) box.replaceChildren(h('div', { class: 'db-crumbs' }, h('span', { class: 'db-path' }, d.tools, ' › ', h('b', null, MPT().tab))), mpTabHead(), h('div', { class: 'bs-list db-rows', id: 'baseList' }));
+    const el = document.getElementById('baseList');
+    el.innerHTML = '';
+    mpTabList(el);
+    return;
+  }
+  const kind = q ? 'found' : BS.cat, cols = dbCols(kind), spec = q ? { chips: [] } : dbFilters(kind), F = q ? null : dbF(kind);
+  const all = q ? BCATS.flatMap(c => rowsOf(c)).filter(r => matches(q, r.e.name)) : rowsOf(kind);
+  const rows = q ? all.slice() : dbFiltered(kind);
+  const S = BS.sort[kind] || { k: '', dir: 1 };
+  if (S.k) {
+    const col = S.k === 'name' ? { get: r => r.e.name } : cols.find(c => c.k === S.k);
+    if (col) rows.sort((a, b) => { const x = col.get(a), y = col.get(b); return (typeof x === 'string' ? x.localeCompare(y, 'ru') : x - y) * S.dir || a.e.name.localeCompare(b.e.name, 'ru'); });
+  }
+  const pages = Math.max(1, Math.ceil(rows.length / DB_PER)), page = Math.min(BS.page[kind] || 1, pages);
+  BS.page[kind] = page;
+  const redraw = () => { const f = document.activeElement, id = f && f.dataset ? f.dataset.k : null, pos = f && f.selectionStart; drawBaseList(); drawNav();
+    if (id) { const n = document.querySelector(`#dbList [data-k="${id}"]`); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } } };
+  const toPage = p => { BS.page[kind] = p; drawBaseList(); const sc = dbScroller(); if (sc) sc.scrollTop = 0; else document.getElementById('dbList').scrollIntoView(); };
+  const sortBy = k => { BS.sort[kind] = { k, dir: S.k === k ? -S.dir : 1 }; BS.page[kind] = 1; drawBaseList(); };
+  const th = (k, label, c = {}) => h('th', { class: [c.num ? 'num' : '', c.hide ? 'db-h' : '', S.k === k ? 'on' : ''].filter(Boolean).join(' '), onclick: () => sortBy(k) }, label, S.k === k ? (S.dir > 0 ? ' ▲' : ' ▼') : '');
+
+  // the title, the search in this list and the filters that are on
+  const title = q ? fmtT(d.found, { q }) : (() => { const s = F.sets, one = Object.values(s).flat(); if (one.length === 1 && kind === 'monster' && (s.type || []).length) return { boss: d.bosses, elite: d.elites, norm: d.norms }[s.type[0]]; if (one.length === 1 && kind === 'good' && (s.cat || []).length) return s.cat[0]; return t.cats[kind]; })();
+  const head = h('div', { class: 'db-lhead' }, h('h2', null, title), h('span', null, fmtT(d.of, { n: fmtNum(rows.length), all: fmtNum(q ? all.length : rowsOf(kind).length) })));
+  const crumbs = h('div', { class: 'db-crumbs' }, h('span', { class: 'db-path' }, h('a', { onclick: () => dbGo(q ? BS.cat : kind, {}) }, t.title), ' › ', h('b', null, q ? d.found.replace(/[:：].*$/, '') : t.cats[kind])));
+  const on = [];
+  if (F) for (const c of spec.chips) for (const v of F.sets[c.k] || []) on.push(h('button', { class: 'db-chip on', onclick: () => { F.sets[c.k] = F.sets[c.k].filter(x => x !== v); BS.page[kind] = 1; redraw(); } }, (c.name ? c.name(v) : v) + ' ✕'));
+  const find = F ? h('input', { class: 'inp db-find', 'data-k': 'find', placeholder: d.find, value: F.q, spellcheck: false }) : null;
+  if (find) find.addEventListener('input', () => { F.q = find.value; BS.page[kind] = 1; clearTimeout(find._t); find._t = setTimeout(redraw, 160); });
+  const ftoggle = F && spec.chips.length ? h('button', { class: 'btn small ghost db-ft', onclick: () => box.querySelector('.db-filters').classList.toggle('open') }, dbActive(kind) ? fmtT(d.filters + ' · {n}', { n: dbActive(kind) }) : d.filters) : null;
+  const tools = h('div', { class: 'db-tools' }, find, ftoggle, on);
+
+  // the table: 50 rows a page
+  const slice = rows.slice((page - 1) * DB_PER, page * DB_PER);
+  const table = h('table', { class: 'db-table' },
+    h('thead', null, h('tr', null, th('name', d.name), cols.map(c => th(c.k, c.label, c)))),
+    h('tbody', null, slice.map(r => { if (r.kind === 'monster') r.e._t = monT(r.x); return h('tr', { onclick: () => openBase(r.e.kind, r.e.key) },
+      h('td', null, h('div', { class: 'db-nm', tip: () => dbCard(r.e.kind, r.e.key) }, dbIcon(r.e), h('div', null, h('b', null, r.e.name), (s => (s ? h('small', null, s) : null))(dbSub(r))))),
+      cols.map(c => h('td', { class: [c.num ? 'num' : '', c.hide ? 'db-h' : ''].filter(Boolean).join(' ') }, c.cell(r)))); })));
+  const nums = Array.from({ length: pages }, (_, i) => i + 1).filter(p => p === 1 || p === pages || Math.abs(p - page) <= 2);
+  const pager = pages > 1 ? h('div', { class: 'db-pager' },
+    h('button', { disabled: page === 1, onclick: () => toPage(page - 1) }, '‹'),
+    nums.map((p, i) => [i && p - nums[i - 1] > 1 ? h('span', null, '…') : null, h('button', { class: p === page ? 'on' : '', onclick: () => toPage(p) }, p)]),
+    h('button', { disabled: page === pages, onclick: () => toPage(page + 1) }, '›')) : null;
+
+  // the filters on the right
+  let panel = null;
+  if (F && (spec.chips.length || spec.level)) {
+    const cnt = (c, v) => rowsOf(kind).filter(r => { const x = c.of(r); return Array.isArray(x) ? x.includes(v) : x === v; }).length;
+    const groups = spec.chips.map(c => {
+      const vals = c.order || [...new Set(rowsOf(kind).flatMap(r => { const x = c.of(r); return Array.isArray(x) ? x : [x]; }).filter(v => v != null && v !== ''))].sort((a, b) => cnt(c, b) - cnt(c, a));
+      return h('div', { class: 'db-fg' }, h('b', null, c.label), h('div', { class: 'db-chips' }, vals.map(v => { const s = F.sets[c.k] || [], is = s.includes(v);
+        return h('button', { class: 'db-chip' + (is ? ' on' : ''), onclick: () => { F.sets[c.k] = is ? s.filter(x => x !== v) : [...s, v]; BS.page[kind] = 1; redraw(); } }, c.name ? c.name(v) : v, h('small', null, ' ' + cnt(c, v))); })));
+    });
+    const lvIn = k => { const i = h('input', { class: 'inp', type: 'number', min: 0, placeholder: d[k === 'lmin' ? 'lvFrom' : 'lvTo'], value: F[k] }); i.addEventListener('change', () => { F[k] = i.value; BS.page[kind] = 1; redraw(); }); return i; };
+    panel = h('aside', { class: 'db-filters' }, h('div', { class: 'db-fh' }, h('b', null, d.filters), h('button', { class: 'db-reset', onclick: () => { F.sets = {}; F.lmin = F.lmax = ''; F.aggro = false; BS.page[kind] = 1; redraw(); } }, d.reset)),
+      spec.chips.length ? groups[0] : null,
+      spec.level ? h('div', { class: 'db-fg' }, h('b', null, t.level), h('div', { class: 'db-range' }, lvIn('lmin'), '—', lvIn('lmax'))) : null,
+      groups.slice(1),
+      spec.aggro ? h('label', { class: 'db-chk' }, h('input', { type: 'checkbox', checked: F.aggro, onchange: e => { F.aggro = e.target.checked; BS.page[kind] = 1; redraw(); } }), d.onlyAggro) : null);
+  }
+  box.replaceChildren(crumbs, head, h('div', { class: 'db-lgrid' + (panel ? '' : ' wide') },
+    h('div', { class: 'db-lcol' }, tools, rows.length ? table : h('div', { class: 'bs-empty' }, q ? t.empty : d.none), pager), panel));
 }
 
 // ---------- pieces of a page ----------
@@ -438,7 +670,7 @@ function bchip(name, link, { count, extra, icon } = {}) {
   const f = link && findEntry(link.kind, link.key);
   const ic = icon || (f && f.e.icon);
   const sl = typeof name === 'string' ? slotsOf(name) : null;
-  return h(link ? 'button' : 'span', { class: 'bs-chip' + (link ? ' link' : ''), onclick: link ? () => openBase(link.kind, link.key, { spot: link.spot || null }) : null },
+  return h(link ? 'button' : 'span', { class: 'bs-chip' + (link ? ' link' : ''), tip: link ? () => dbCard(link.kind, link.key) : null, onclick: link ? () => openBase(link.kind, link.key, { spot: link.spot || null }) : null },
     ic ? h('img', { src: ic, decoding: 'sync', draggable: 'false', class: f && f.e.round ? 'round' : '', onerror: hideImg }) : null,
     sl ? sl.name : name, sl ? slotIcons(sl.n) : null,
     count && count > 1 ? h('b', { class: 'bs-n' }, '×' + fmtNum(count)) : null, extra ? h('small', null, extra) : null);
@@ -982,22 +1214,28 @@ function drawBaseDetail() {
   el.innerHTML = '';
   const f = BS.sel && findEntry(BS.sel.kind, BS.sel.key);
   if (!f) { el.append(h('div', { class: 'bs-empty big' }, t.pick)); return; }
-  const { e, x } = f;
-  el.append(h('div', { class: 'bs-nav' },
-    h('button', { class: 'btn small ghost bs-tolist', onclick: () => basePane('list') }, '☰ ' + t.toList),
-    BS.back.length ? h('button', { class: 'btn small ghost bs-back', onclick: () => { const p = BS.back.pop(); if (p) openBase(p.kind, p.key, { push: false }); } }, '← ' + t.back) : null));
-  el.append(h('div', { class: 'bs-head' },
-    e.kind === 'event' ? null : e.icon ? h('img', { class: 'bs-big' + (e.round ? ' round' : '') + (e.cover ? ' cover' : ''), src: e.icon, draggable: 'false', onerror: hideImg }) : h('span', { class: 'bs-big ph' }, iconEl(ph(e.kind))),
+  const { e, x } = f, d = DBT(), cat = { loot: 'good', thing: 'good' }[e.kind] || e.kind;
+  // the way back: the page before, or the list; the path opens the section
+  el.append(h('div', { class: 'db-crumbs' },
+    h('button', { class: 'btn small ghost db-back', onclick: () => { const p = BS.back.pop(); if (p) openBase(p.kind, p.key, { push: false }); else basePane('list'); } }, '← ' + (BS.back.length ? t.back : d.toList)),
+    h('span', { class: 'db-path' }, h('a', { onclick: () => dbGo(BS.cat, null) }, t.title), ' › ',
+      BCATS.includes(cat) ? h('a', { onclick: () => dbGo(cat, {}) }, t.cats[cat]) : t.cats[e.kind], ' › ', h('b', null, e.name))));
+  const mt = e.kind === 'monster' ? monT(x) : null;
+  el.append(h('div', { class: 'db-hero bs-head' },
+    e.kind === 'event' ? null : e.icon ? h('img', { class: 'bs-big' + (e.round ? ' round' : '') + (e.cover ? ' cover' : '') + (mt ? ' ' + mt : ''), src: e.icon, draggable: 'false', onerror: hideImg }) : h('span', { class: 'bs-big ph' }, iconEl(ph(e.kind))),
     h('div', { class: 'bs-title' }, h('h2', null, e.name),
       // in English / Ukrainian: the name as the Russian game client shows it (app/game-names.js leaves .gn-raw alone)
       gameName(e.name) !== e.name ? h('div', { class: 'bs-orig gn-raw' }, e.name) : null,
-      h('div', { class: 'bs-meta' }, t.cats[e.kind] + (e.meta ? ' · ' + e.meta : '')))));
+      h('div', { class: 'bs-meta' }, t.cats[e.kind] + (e.meta ? ' · ' + e.meta : '')),
+      mt ? h('div', { class: 'db-tags' }, h('span', { class: 'db-tag ' + mt }, monLabel(mt)), x.aggro ? h('span', { class: 'db-tag boss soft' }, t.aggro) : null, x.mode ? h('span', { class: 'db-tag norm' }, x.mode) : null) : null),
+    h('div', { class: 'db-acts' })));
 
   if (e.kind === 'monster') {
     el.append(bfacts([[t.level, x.level], [t.hp, x.hp != null ? fmtNum(x.hp) : null], [t.race, x.race], [t.element, x.element], [t.defense, x.defense],
-      [t.exp, x.exp != null ? fmtNum(x.exp) : null], [t.mode, x.mode], [t.aggro, x.aggro ? t.yes : t.no], [t.event, evLink(x.event)], [t.group, x.group], [t.quest, x.quest], [t.summoned, x.summoned]]));
+      [t.exp, x.exp != null ? fmtNum(x.exp) : null], [t.event, evLink(x.event)], [t.group, x.group], [t.quest, x.quest], [t.summoned, x.summoned]]));
     if ((x.locs || []).length) {
-      el.append(bsec(t.where, h('div', { class: 'bs-chips' }, x.locs.map(l => bchip(l.loc, { kind: 'loc', key: l.loc }, { extra: l.resp ? `${t.resp} ${fmtMin(l.resp)}` : '' })))));
+      el.append(bsec(t.where, h('div', { class: 'bs-chips' }, x.locs.map(l => bchip(l.loc, { kind: 'loc', key: l.loc }, { extra: l.resp ? `${t.resp} ${fmtMin(l.resp)}` : '' }))),
+        locMaps(x.locs.map(l => l.loc), x.name, l => { const r = x.locs.find(y => y.loc === l.name); return r && r.resp ? `${t.resp} ${fmtMin(r.resp)}` : ''; })));
       const onMap = x.locs.filter(l => spawnPts(x.name, l.loc).length);
       if (onMap.length) el.append(h('div', { class: 'bs-acts' }, onMap.map(l => h('button', { class: 'btn small bs-act bs-onmap', onclick: () => openBase('loc', l.loc, { spot: x.name }) }, '📍 ' + t.onMap + (x.locs.length > 1 ? ' · ' + l.loc : '')))));
       if (typeof BOSSES !== 'undefined' && BOSSES.find(b => b.name === x.name)) el.append(h('button', { class: 'btn small bs-act', onclick: () => { BT.q = x.name; switchTool('timer'); } }, iconEl('skull'), t.toTimer));
@@ -1138,7 +1376,8 @@ function drawBaseDetail() {
     if (L['Монстр']) el.append(bsec(gt.mons, chips(L['Монстр'], d => bchip(d.n))));
     // a chest's locations: those with points on the map come first and open with the points highlighted
     if (L['Лока']) el.append(bsec(gt.where, chips(CHEST[g.name] ? [...L['Лока']].sort((a, b) => spotOn(g.name, b.n) - spotOn(g.name, a.n)) : L['Лока'],
-      d => bchip(d.n, X.locBy.has(d.n) ? { kind: 'loc', key: d.n, spot: CHEST[g.name] && spotOn(g.name, d.n) ? g.name : null } : null, { extra: CHEST[g.name] && spotOn(g.name, d.n) ? '📍' : '' }))));
+      d => bchip(d.n, X.locBy.has(d.n) ? { kind: 'loc', key: d.n, spot: CHEST[g.name] && spotOn(g.name, d.n) ? g.name : null } : null, { extra: CHEST[g.name] && spotOn(g.name, d.n) ? '📍' : '' })),
+      CHEST[g.name] ? locMaps(L['Лока'].map(d => d.n).filter(n => spotOn(g.name, n)), g.name) : null));
     el.append(...whereBlocks(g.name));
     el.append(h('div', { class: 'bs-foot' }, wikiLink(g.name)));
   } else if (e.kind === 'loot' || e.kind === 'thing') {
@@ -1149,7 +1388,82 @@ function drawBaseDetail() {
     el.append(...whereBlocks(e.kind === 'loot' ? x.name : x));
   }
   el.append(h('div', { class: 'note bs-src' }, t.src2));
-  el.scrollTop = 0;
+  dbDress(el, e.kind);
+}
+// maps of some locations side by side, the ones with the thing's points first (they pulse); a caption opens the location
+function locMaps(names, focus, extra) {
+  const X = baseIndex(), on = l => !!focus && spotOn(focus, l.name);
+  const list = [...new Set(names)].map(n => X.locBy.get(n)).filter(l => l && l.map).sort((a, b) => on(b) - on(a));
+  if (!list.length) return null;
+  const N = 4;
+  return h('div', { class: 'db-maps' }, list.slice(0, N).map(l => h('figure', null, mapView(l, on(l) ? focus : null),
+    h('figcaption', null, h('a', { onclick: () => openBase('loc', l.name, { spot: on(l) ? focus : null }) }, l.name), h('span', null, extra ? extra(l) : on(l) ? '📍' : '')))),
+    list.length > N ? h('div', { class: 'hint db-maps-more' }, fmtT(DBT().moreMaps, { n: list.length - N })) : null);
+}
+// a hover card of anything in the Base (after nwdb's tooltips): the picture, what it is, a few facts, where it comes from
+function dbCard(kind, key) {
+  const f = findEntry(kind, key);
+  if (!f) return '';
+  const { e, x } = f, t = BTX(), X = baseIndex();
+  if (kind === 'item') return itemTip(x, null);
+  if (kind === 'card') return cardTip(x);
+  const rows = [], lines = [];
+  const src = name => { const s = sourcesOf(name), parts = [];
+    for (const [k, label] of [['drop', t.src.drop], ['box', t.src.box], ['shop', t.src.shop], ['quest', t.src.quest], ['craft', t.src.craft], ['node', t.src.node]]) if ((s[k] || []).length) parts.push(`${label}: ${s[k].length}`);
+    return parts.join(' · '); };
+  let foot = '';
+  switch (kind) {
+    case 'monster': rows.push([t.hp, dbNum(x.hp)], [t.exp, dbNum(x.exp)], [t.element, x.element || '—'], [t.where, (x.locs || []).map(l => l.loc).slice(0, 2).join(', ') + ((x.locs || []).length > 2 ? ' …' : '') || '—']);
+      foot = [['drop', t.drops.drop], ['equip', t.drops.equip], ['cards', t.drops.cards]].filter(([k]) => (x[k] || []).length).map(([k, l]) => `${l}: ${x[k].length}`).join(' · '); break;
+    case 'loc': rows.push([t.levels, x.min != null ? `${x.min}–${x.max}` : '—'], [t.monsters, x.monsters.length], [t.npcsHere, x.npcs.length]);
+      if (chestsOf(x.name).length) rows.push([t.chests.title, chestsOf(x.name).length]); break;
+    case 'npc': rows.push([t.standsIn, (x.locs || []).join(', ') || '—']);
+      foot = [(X.questsFrom.get(x.name) || []).length ? fmtT(t.questsN, { n: X.questsFrom.get(x.name).length }) : '', (x.shop || []).length ? fmtT(t.sellsN, { n: x.shop.length }) : ''].filter(Boolean).join(' · '); break;
+    case 'quest': rows.push([t.from, x.from || '—'], [t.type, x.type || '—']);
+      if ((x.reward || []).length) lines.push(...x.reward.slice(0, 4).map(r => r.n + (r.c > 1 ? ' ×' + r.c : ''))); break;
+    case 'recipe': rows.push([t.result, x.result || '—'], [t.chance, x.chance != null ? x.chance + '%' : '—']);
+      lines.push(...(x.res || []).slice(0, 5).map(r => r.n + (r.c > 1 ? ' ×' + r.c : ''))); break;
+    case 'res': lines.push(...(x.drops || []).slice(0, 5).map(d => d.n)); rows.push([t.locsOf, (x.locs || []).length]); break;
+    case 'event': rows.push([t.ev.status, x.running ? t.ev.yearly : t.ev.past], [t.ev.usual, x.running ? evMonths(x) : '—']); break;
+    case 'good': { const F = x.f || {}, L = x.lists || {};
+      if (F['Цена']) rows.push([t.price, priceHtml(F['Цена'])]);
+      if (F['Ключ']) rows.push([goodLabel('Ключ'), esc(F['Ключ'])]);
+      if (F['МинУровень']) rows.push([goodLabel('МинУровень'), F['МинУровень']]);
+      lines.push(...(L['Бонус'] || []).slice(0, 3).map(b => b.n));
+      if ((L['Дроп'] || []).length) rows.push([t.goods.box, L['Дроп'].length]);
+      foot = src(x.name); break; }
+    case 'loot': if (x.npc != null) rows.push([t.npc, priceHtml(x.npc)]); foot = src(x.name); break;
+    case 'thing': foot = src(x); break;
+    case 'stamp': rows.push([t.variants, x.variants.length]); break;
+  }
+  const img = e.icon ? `<img class="bs-tt-img db-tt-img${e.round ? ' round' : ''}${e.cover ? ' cover' : ''}" src="${esc(e.icon)}">` : '';
+  const kv = rows.length ? `<div class="db-tt-kv">${rows.map(([k, v]) => `<span>${esc(k)}</span><b>${typeof v === 'number' ? fmtNum(v) : String(v).startsWith('<') ? v : esc(v)}</b>`).join('')}</div>` : '';
+  return `<div class="bs-tt db-tt">${img}<div><div class="bs-tt-h"><b>${esc(e.name)}</b><span>${esc(t.cats[kind] + (e.meta ? ' · ' + e.meta : ''))}</span></div>${kv}`
+    + (lines.length ? `<div class="db-tt-l">${lines.map(l => `<div>${esc(l)}</div>`).join('')}</div>` : '') + (foot ? `<div class="db-tt-f">${esc(foot)}</div>` : '') + '</div></div>';
+}
+// the page after nwdb: the actions go up into the head, the lists of things become tabs with their numbers
+const DB_TABS = new Set(['monster', 'loc', 'npc', 'good', 'loot', 'thing', 'item', 'card', 'res']);
+function dbDress(el, kind) {
+  const acts = el.querySelector('.db-acts');
+  for (const a of el.querySelectorAll(':scope > .bs-acts .bs-act, :scope > .bs-act, :scope > .bs-foot .bs-wiki')) acts.append(a);
+  for (const x of el.querySelectorAll(':scope > .bs-acts, :scope > .bs-foot')) if (!x.children.length) x.remove();
+  if (!acts.children.length) acts.remove();
+  if (!DB_TABS.has(kind)) return;
+  const own = c => c.querySelector(':scope > h4, :scope > h3');
+  const secs = [...el.children].filter(c => (c.classList.contains('bs-sec') && !c.querySelector('.bs-bonuses, .bs-how')) || (c.classList.contains('bs-group') && !c.classList.contains('ct')));
+  if (secs.length < 2) return;
+  const label = s => (own(s)?.textContent || '').replace(/\s*\(\d+\)$/, '').replace(/\s*·\s*\d+$/, '');
+  // a monster: what it drops first, where it lives last
+  if (kind === 'monster') secs.sort((a, b) => (label(a) === BTX().where) - (label(b) === BTX().where));
+  const count = s => s.querySelectorAll('.bs-chip, .bs-row, .bs-strow, .bs-shop > div').length;
+  const bar = h('div', { class: 'db-tabs', role: 'tablist' });
+  secs[0].before(bar);
+  bar.after(...secs);
+  const want = BS.tabs[kind], start = Math.max(0, secs.findIndex(s => label(s) === want));
+  const pick = i => { secs.forEach((s, j) => { s.hidden = j !== i; }); [...bar.children].forEach((b, j) => b.classList.toggle('on', j === i)); };
+  secs.forEach((s, i) => { s.classList.add('db-pane'); const n = count(s);
+    bar.append(h('button', { role: 'tab', onclick: () => { BS.tabs[kind] = label(s); pick(i); } }, label(s), n ? h('small', null, fmtNum(n)) : null)); });
+  pick(start);
 }
 
 // the wiki's field names → readable labels («МинУровень» → «Мин. уровень»); unknown ones get spaces between words
@@ -1159,14 +1473,3 @@ const GOOD_L = {
   en: { Цена: 'Price', Тип: 'Type', Ивент: 'Event', Выдаёт: 'Given by', МинУровень: 'Min level', МаксУровень: 'Max level', ФактУровень: 'Actual level', КлассПредмета: 'Grade', Класс: 'Class', Слоты: 'Card slots', Защита: 'Defense', Атака: 'Attack', Пол: 'Gender', Скорость: 'Speed', БонусКоллекции: 'Collection bonus', Корм: 'Food', Создаётся: 'Made at', СоздаётсяШт: 'Made, pcs', Жизни: 'HP', Требования: 'Requirements', Раса: 'Race', Элемент: 'Element', Устаревший: 'Obsolete', РыбнаяЦена: 'Fish price' },
 };
 const goodLabel = k => (GOOD_L[lang] || GOOD_L.ru)[k] || k.replace(/([а-яё])([А-ЯЁ])/g, (m, a, b) => a + ' ' + b.toLowerCase());
-
-// «Предметы»: one chip per wiki category (Еда, Зелья, Контейнеры, Трофеи…), the biggest first
-function goodsFilter() {
-  const t = BTX(), cnt = new Map();
-  for (const g of baseIndex().goods) cnt.set(g.cat, (cnt.get(g.cat) || 0) + 1);
-  const cats = [...cnt.entries()].sort((a, b) => b[1] - a[1]);
-  const pick = c => { BS.sub = c; store.set('baseSub', c); renderCenter(); };
-  return h('div', { class: 'bs-subs' },
-    h('button', { class: 'bs-sub' + (!BS.sub ? ' on' : ''), onclick: () => pick('') }, t.goods.all),
-    cats.map(([c, n]) => h('button', { class: 'bs-sub' + (BS.sub === c ? ' on' : ''), onclick: () => pick(c) }, c, h('small', null, ' ' + n))));
-}
