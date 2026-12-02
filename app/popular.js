@@ -81,7 +81,8 @@ function popPage(box) {
     if (!rows.length && POP.period === 'day') { const y = rowsOf(await popLoad('yday')); if (y.length) { rows = y; why = t.dayEmpty; } }
     if (!list.isConnected) return;
     if (!rows.length) { list.replaceChildren(h('div', { class: 'bs-empty' }, t.empty)); return; }
-    list.replaceChildren(why ? h('div', { class: 'db-popwhy' }, why) : null, ...rows.map(({ r, f }, i) => h('a', { class: 'db-pt ' + popTone(f), tip: () => dbCard(f.e.kind, f.e.key), onclick: () => openBase(f.e.kind, f.e.key) },
+    // (replaceChildren writes a null as the text «null»)
+    list.replaceChildren(...(why ? [h('div', { class: 'db-popwhy' }, why)] : []), ...rows.map(({ r, f }, i) => h('a', { class: 'db-pt ' + popTone(f), tip: () => dbCard(f.e.kind, f.e.key), onclick: () => openBase(f.e.kind, f.e.key) },
       dbIcon(f.e), h('b', null, f.e.name), h('span', { class: 'db-pt-n' + (i < 4 ? ' top' : '') }, fmtNum(+r.n)))));
   }).catch(e => { if (list.isConnected) list.replaceChildren(h('div', { class: 'bs-empty' }, /^404:/.test(e.message) ? t.off : t.net)); });
 }
