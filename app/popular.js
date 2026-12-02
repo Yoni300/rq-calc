@@ -6,13 +6,13 @@
 
 const POP_T = {
   uk: { tab: 'Популярне', head: 'Популярне в Базі', day: 'Сьогодні', yday: 'Вчора', week: 'Останні 7 днів', month: 'Останні 30 днів',
-    note: 'Число біля запису — скільки людей відкривали його сторінку в Базі (програма й сайт) за цей час. Що більше число, то популярніше.', empty: 'Ще мало даних — зазирніть пізніше.',
+    note: 'Число біля запису — скільки людей відкривали його сторінку в Базі (програма й сайт) за цей час. Що більше число, то популярніше.', empty: 'Ще мало даних — зазирніть пізніше.', dayEmpty: 'Новий день (за московським часом, як у грі) щойно почався, сьогодні ще нічого не відкривали — нижче вчорашні.',
     off: 'Сервер ще не налаштовано (server/014-popular.sql)', net: 'Немає зв’язку із сервером', loading: 'Завантаження…' },
   ru: { tab: 'Популярное', head: 'Популярное в Базе', day: 'Сегодня', yday: 'Вчера', week: 'Последние 7 дней', month: 'Последние 30 дней',
-    note: 'Число рядом с записью — сколько людей открывали её страницу в Базе (программа и сайт) за это время. Чем больше число, тем популярнее.', empty: 'Пока мало данных — загляните позже.',
+    note: 'Число рядом с записью — сколько людей открывали её страницу в Базе (программа и сайт) за это время. Чем больше число, тем популярнее.', empty: 'Пока мало данных — загляните позже.', dayEmpty: 'Новый день (по московскому времени, как в игре) только начался, сегодня ещё ничего не открывали — ниже вчерашние.',
     off: 'Сервер ещё не настроен (server/014-popular.sql)', net: 'Нет связи с сервером', loading: 'Загрузка…' },
   en: { tab: 'Popular', head: 'Popular in the Base', day: 'Today', yday: 'Yesterday', week: 'Last 7 days', month: 'Last 30 days',
-    note: 'The number next to an entry is how many people opened its page in the Base (the program and the site) in that time. The higher the number, the more popular.', empty: 'Not much data yet — look again later.',
+    note: 'The number next to an entry is how many people opened its page in the Base (the program and the site) in that time. The higher the number, the more popular.', empty: 'Not much data yet — look again later.', dayEmpty: 'A new day (Moscow time, like the game) has just begun and nothing has been opened yet — yesterday’s below.',
     off: 'The server is not set up yet (server/014-popular.sql)', net: 'No connection to the server', loading: 'Loading…' },
 };
 const POPT = () => POP_T[lang] || POP_T.ru;
@@ -74,11 +74,14 @@ function popPage(box) {
   const list = h('div', { class: 'db-pop' }, h('div', { class: 'bs-empty' }, t.loading));
   box.replaceChildren(h('div', { class: 'db-crumbs' }, h('span', { class: 'db-path' }, h('a', { onclick: () => dbGo('monster', null) }, b.title), ' › ', h('b', null, t.tab))),
     h('h2', { class: 'db-poptitle' }, t.head), tabs, list, h('div', { class: 'db-popnote' }, t.note));
-  popLoad(POP.period).then(v => {
+  const rowsOf = v => v.now.map(r => ({ r, f: popEntry(r) })).filter(x => x.f).slice(0, 32);
+  // a new day (Moscow time) has just begun and nobody has opened anything yet: yesterday's list, with a word why
+  popLoad(POP.period).then(async v => {
+    let rows = rowsOf(v), why = null;
+    if (!rows.length && POP.period === 'day') { const y = rowsOf(await popLoad('yday')); if (y.length) { rows = y; why = t.dayEmpty; } }
     if (!list.isConnected) return;
-    const rows = v.now.map(r => ({ r, f: popEntry(r) })).filter(x => x.f).slice(0, 32);
     if (!rows.length) { list.replaceChildren(h('div', { class: 'bs-empty' }, t.empty)); return; }
-    list.replaceChildren(...rows.map(({ r, f }, i) => h('a', { class: 'db-pt ' + popTone(f), tip: () => dbCard(f.e.kind, f.e.key), onclick: () => openBase(f.e.kind, f.e.key) },
+    list.replaceChildren(why ? h('div', { class: 'db-popwhy' }, why) : null, ...rows.map(({ r, f }, i) => h('a', { class: 'db-pt ' + popTone(f), tip: () => dbCard(f.e.kind, f.e.key), onclick: () => openBase(f.e.kind, f.e.key) },
       dbIcon(f.e), h('b', null, f.e.name), h('span', { class: 'db-pt-n' + (i < 4 ? ' top' : '') }, fmtNum(+r.n)))));
   }).catch(e => { if (list.isConnected) list.replaceChildren(h('div', { class: 'bs-empty' }, /^404:/.test(e.message) ? t.off : t.net)); });
 }

@@ -2103,7 +2103,7 @@ body.tool-timer .calc-only { display: none !important; }
 .db-pt.grey { --tone: 200, 200, 200; } .db-pt.gold { --tone: 232, 163, 60; } .db-pt.purple { --tone: 214, 92, 230; } .db-pt.red { --tone: 226, 104, 92; }
 .db-pt.blue { --tone: 72, 200, 222; } .db-pt.green { --tone: 112, 208, 104; } .db-pt.teal { --tone: 96, 196, 170; }
 .db-pt.grey b { color: #d8d8d8; }
-.db-pop .bs-empty { grid-column: 1 / -1; }
+.db-pop .bs-empty { grid-column: 1 / -1; } .db-popwhy { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 2px; }
 .db-popnote { margin-top: 16px; color: var(--fg); font-size: 13.5px; }
 @media (max-width: 1350px) { .db-pop { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1050px) { .db-pop { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
