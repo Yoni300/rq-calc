@@ -320,11 +320,12 @@ function homePaintBoss(r, st, now) {
   }
 }
 const b2meta = b => (b.npc ? T.bossNpc : `${T.lvl} ${b.level}`) + (b.loc ? ' · ' + b.loc : '');
+// (typeof tab: on a slow site app.js, where `tab` lives, may not be loaded yet)
 setInterval(() => {
-  if (tab !== 'home' || document.hidden) return;
+  if (typeof tab === 'undefined' || tab !== 'home' || document.hidden) return;
   const now = Date.now();
   if (homeBossSig(homeBosses(now)) !== HM.bossSig) { homeRefresh(['timer']); return; }
   for (const r of HM.boss) homePaintBoss(r, bossState(r.b, now), now);
 }, 1000);
 // the rest moves slower: every 20 seconds
-setInterval(() => { if (tab === 'home' && !document.hidden && !document.querySelector('.hm-tile.dragging')) homeRefresh(['status', 'cal', 'news', 'stats']); }, 20000);
+setInterval(() => { if (typeof tab !== 'undefined' && tab === 'home' && !document.hidden && !document.querySelector('.hm-tile.dragging')) homeRefresh(['status', 'cal', 'news', 'stats']); }, 20000);

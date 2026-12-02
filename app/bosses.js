@@ -459,6 +459,8 @@ function paintRow(r, st, now) {
 // every second: countdowns, alerts; the group is re-read every 15 s on this tab, every minute otherwise
 let bossPoll = 0;
 setInterval(() => {
+  // a slow site: app.js (where `tab` and the settings live) is not loaded yet — the next second will do
+  if (typeof tab === 'undefined') return;
   const now = Date.now();
   checkAlerts(now);
   if (tab === 'bosses' && BT.rows.size) {
