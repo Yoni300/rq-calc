@@ -10,8 +10,8 @@ const GW_T = {
   ru: {
     title: 'Розыгрыш', sub: 'Призы от программы креаторов Royal Quest',
     soon: 'Скоро начнётся · {d}', open: 'Идёт приём заявок', drawing: 'Приём закрыт · подводим итоги', done: 'Розыгрыш завершён · {d}',
-    lead: '{w}. Каждый сам выбирает предметы в премиум-магазине на {p} реалов — костюмы, маунты, питомцы.',
-    winners: ['победитель', 'победителя', 'победителей'], people: ['участник', 'участника', 'участников'],
+    lead: '{w}. Каждый сам выбирает предметы в премиум-магазине на {p} — костюмы, маунты, питомцы.',
+    reals: ['реал', 'реала', 'реалов'], winners: ['победитель', 'победителя', 'победителей'], people: ['участник', 'участника', 'участников'],
     days: ['день', 'дня', 'дней'], hours: 'часов', mins: 'минут', secs: 'секунд', d: 'дн', toStart: 'до начала', toEnd: 'до конца', toDraw: 'до выбора победителей',
     join: 'Участвовать через Discord', joinApp: 'Откроется сайт в браузере — участвовать можно только там.', joinBtn: 'Участвовать',
     youIn: 'Ты участвуешь!', entry: 'заявка №{n}', edit: 'Изменить', logout: 'Выйти', young: 'Твоему Discord-аккаунту меньше {n} дней — в этом розыгрыше участвовать нельзя.',
@@ -25,7 +25,7 @@ const GW_T = {
     hash: 'Отпечаток списка', rnd: 'Случайное число', files: 'Файлы', match: '✓ совпадает', mismatch: '✗ не совпадает', sig: '✓ подпись', list: 'список участников', howCheck: 'как проверить',
     check: ['Скачай список участников: строки «номер;ник;сервер;шансы» по порядку заявок, через перевод строки.', 'Отпечаток списка — SHA-256 этого текста (UTF-8). Он должен совпасть с тем, что выше.', 'Случайное число — randomness раунда {r} сети drand quicknet: {u}', 'Для k = 0, 1, 2… считаем SHA-256 от «randomness:k» (текст), берём его как число и остаток от деления на сумму шансов тех, кто ещё не выиграл. Идём по списку, складывая шансы: на ком сумма впервые станет больше остатка — тот победитель k+1; убираем его и повторяем.'],
     frozen: 'заморожен {d}',
-    prize: 'Приз', prizeEach: '{p} реалов', prizeSub: 'предметы из премиум-магазина', prizeNote: 'Розыгрыш при поддержке программы креаторов Royal Quest. Призы начисляет команда игры.',
+    prize: 'Приз', prizeEach: '{p}', prizeSub: 'предметы из премиум-магазина', prizeNote: 'Розыгрыш при поддержке программы креаторов Royal Quest. Призы начисляет команда игры.',
     recent: 'Новые участники', past: 'Прошлые розыгрыши', pastNone: 'Это первый розыгрыш. Здесь будут итоги всех прошлых — с победителями и проверкой.', results: 'итоги →', back: '← к текущему',
     wait: 'Пока ждёшь', wTimer: 'кто скоро появится', wCalc: 'собери билд', wBase: 'монстры, дроп, карты',
     winnersH: 'Победители', you: 'это ты!', paid: 'Призы начислит команда Royal Quest в течение 7 дней. Участвовало: {n}.', copy: 'Скопировать список победителей', copied: 'Скопировано',
@@ -39,8 +39,8 @@ const GW_T = {
   uk: {
     title: 'Розіграш', sub: 'Призи від програми креаторів Royal Quest',
     soon: 'Скоро почнеться · {d}', open: 'Триває прийом заявок', drawing: 'Прийом закрито · підбиваємо підсумки', done: 'Розіграш завершено · {d}',
-    lead: '{w}. Кожен сам обирає предмети в преміум-магазині на {p} реалів — костюми, маунти, улюбленці.',
-    winners: ['переможець', 'переможці', 'переможців'], people: ['учасник', 'учасники', 'учасників'],
+    lead: '{w}. Кожен сам обирає предмети в преміум-магазині на {p} — костюми, маунти, улюбленці.',
+    reals: ['реал', 'реали', 'реалів'], winners: ['переможець', 'переможці', 'переможців'], people: ['учасник', 'учасники', 'учасників'],
     days: ['день', 'дні', 'днів'], hours: 'годин', mins: 'хвилин', secs: 'секунд', d: 'дн', toStart: 'до початку', toEnd: 'до кінця', toDraw: 'до вибору переможців',
     join: 'Взяти участь через Discord', joinApp: 'Відкриється сайт у браузері — взяти участь можна лише там.', joinBtn: 'Взяти участь',
     youIn: 'Ти береш участь!', entry: 'заявка №{n}', edit: 'Змінити', logout: 'Вийти', young: 'Твоєму Discord-акаунту менше {n} днів — у цьому розіграші брати участь не можна.',
@@ -54,7 +54,7 @@ const GW_T = {
     hash: 'Відбиток списку', rnd: 'Випадкове число', files: 'Файли', match: '✓ збігається', mismatch: '✗ не збігається', sig: '✓ підпис', list: 'список учасників', howCheck: 'як перевірити',
     check: ['Завантаж список учасників: рядки «номер;нік;сервер;шанси» за порядком заявок, через перенесення рядка.', 'Відбиток списку — SHA-256 цього тексту (UTF-8). Він має збігтися з тим, що вище.', 'Випадкове число — randomness раунду {r} мережі drand quicknet: {u}', 'Для k = 0, 1, 2… рахуємо SHA-256 від «randomness:k» (текст), беремо його як число й остачу від ділення на суму шансів тих, хто ще не виграв. Ідемо списком, складаючи шанси: на кому сума вперше стане більшою за остачу — той переможець k+1; прибираємо його й повторюємо.'],
     frozen: 'заморожено {d}',
-    prize: 'Приз', prizeEach: '{p} реалів', prizeSub: 'предмети з преміум-магазину', prizeNote: 'Розіграш за підтримки програми креаторів Royal Quest. Призи нараховує команда гри.',
+    prize: 'Приз', prizeEach: '{p}', prizeSub: 'предмети з преміум-магазину', prizeNote: 'Розіграш за підтримки програми креаторів Royal Quest. Призи нараховує команда гри.',
     recent: 'Нові учасники', past: 'Минулі розіграші', pastNone: 'Це перший розіграш. Тут будуть підсумки всіх минулих — з переможцями й перевіркою.', results: 'підсумки →', back: '← до поточного',
     wait: 'Поки чекаєш', wTimer: 'хто скоро з’явиться', wCalc: 'збери білд', wBase: 'монстри, дроп, карти',
     winnersH: 'Переможці', you: 'це ти!', paid: 'Призи нарахує команда Royal Quest протягом 7 днів. Брали участь: {n}.', copy: 'Скопіювати список переможців', copied: 'Скопійовано',
@@ -68,8 +68,8 @@ const GW_T = {
   en: {
     title: 'Giveaway', sub: 'Prizes from the Royal Quest creator programme',
     soon: 'Starts soon · {d}', open: 'Entries are open', drawing: 'Entries closed · picking the winners', done: 'Giveaway over · {d}',
-    lead: '{w}. Each picks items in the premium shop for {p} reals — costumes, mounts, pets.',
-    winners: ['winner', 'winners', 'winners'], people: ['entrant', 'entrants', 'entrants'],
+    lead: '{w}. Each picks items in the premium shop for {p} — costumes, mounts, pets.',
+    reals: ['real', 'reals', 'reals'], winners: ['winner', 'winners', 'winners'], people: ['entrant', 'entrants', 'entrants'],
     days: ['day', 'days', 'days'], hours: 'hours', mins: 'minutes', secs: 'seconds', d: 'd', toStart: 'until the start', toEnd: 'until the end', toDraw: 'until the draw',
     join: 'Enter with Discord', joinApp: 'The site opens in your browser — entries are taken only there.', joinBtn: 'Enter',
     youIn: 'You are in!', entry: 'entry #{n}', edit: 'Change', logout: 'Sign out', young: 'Your Discord account is less than {n} days old — it cannot enter this giveaway.',
@@ -83,7 +83,7 @@ const GW_T = {
     hash: 'List fingerprint', rnd: 'Random number', files: 'Files', match: '✓ matches', mismatch: '✗ does not match', sig: '✓ signature', list: 'entrants list', howCheck: 'how to check',
     check: ['Download the list: lines «number;nick;server;chances» in the order of entries, separated by new lines.', 'The fingerprint is the SHA-256 of that text (UTF-8). It must match the one above.', 'The random number is the randomness of round {r} of drand quicknet: {u}', 'For k = 0, 1, 2… take the SHA-256 of the text «randomness:k» as a number and its remainder by the total chances of those who have not won yet. Walk the list adding chances up: the first entry where the sum gets above the remainder is winner k+1; take it out and repeat.'],
     frozen: 'frozen {d}',
-    prize: 'Prize', prizeEach: '{p} reals', prizeSub: 'items from the premium shop', prizeNote: 'Supported by the Royal Quest creator programme. Prizes are given by the game team.',
+    prize: 'Prize', prizeEach: '{p}', prizeSub: 'items from the premium shop', prizeNote: 'Supported by the Royal Quest creator programme. Prizes are given by the game team.',
     recent: 'New entrants', past: 'Past giveaways', pastNone: 'This is the first giveaway. Results of all past ones will be here — with winners and checks.', results: 'results →', back: '← to the current one',
     wait: 'While you wait', wTimer: 'who comes up soon', wCalc: 'make a build', wBase: 'monsters, loot, maps',
     winnersH: 'Winners', you: 'that’s you!', paid: 'The Royal Quest team gives the prizes within 7 days. Entrants: {n}.', copy: 'Copy the winners', copied: 'Copied',
@@ -253,6 +253,7 @@ const gwPl = (n, forms) => {
 const gwDate = (iso, time = true) => new Date(iso).toLocaleString(lang === 'en' ? 'en-GB' : lang === 'uk' ? 'uk-UA' : 'ru-RU',
   { day: 'numeric', month: 'long', ...(time ? { hour: '2-digit', minute: '2-digit' } : {}), timeZone: 'Europe/Moscow' });
 const gwSrv = s => GWT().srv[s] || s;
+const gwReals = n => `${fmtNum(n)} ${gwPl(n, GWT().reals)}`;
 const gwInitial = s => (String(s || '?').trim()[0] || '?').toUpperCase();
 const GW_TONES = ['#e8a06d,#9a4f3c', '#6de8b0,#2f8a62', '#e86dc4,#8a2f72', '#d8d86d,#7a7a2f', '#6d9ce8,#2f4f8a', '#e86d6d,#8a2f2f', '#b06de8,#5a2f8a'];
 function gwAva(nick, big) {
@@ -319,7 +320,7 @@ function gwDraw() {
   if (authErr) { gwSet('gwAuthErr', null); setTimeout(() => toast(fmtT(t.err.auth, { e: authErr })), 50); }
 
   // hero
-  const lead = fmtT(t.lead, { w: `${g.winners} ${gwPl(g.winners, t.winners)}`.replace(/^./, c => c.toUpperCase()), p: fmtNum(g.prize_each) });
+  const lead = fmtT(t.lead, { w: `${g.winners} ${gwPl(g.winners, t.winners)}`.replace(/^./, c => c.toUpperCase()), p: gwReals(g.prize_each) });
   const tag = ph === 'done' || ph === 'drawing'
     ? h('span', { class: 'gw-tag' + (ph === 'done' ? ' end' : '') }, (ph === 'done' ? '✓ ' : '● ') + fmtT(t[ph], { d: gwDate(g.ends_at, false) }))
     : h('span', { class: 'gw-tag' }, '● ' + fmtT(t[ph], { d: gwDate(g.starts_at) }));
@@ -343,15 +344,13 @@ function gwDraw() {
       h('p', { class: 'gw-lead strong' }, t.winnersH + ':'),
       h('div', { class: 'gw-wins' }, GW.picked.map(w => {
         const you = mine === `${w.nick.toLowerCase()}|${w.server}`;
-        return h('div', { class: 'gw-win' + (you ? ' you' : '') }, gwAva(w.nick, true), h('b', null, w.nick), h('small', null, gwSrv(w.server) + (you ? ' · ' + t.you : '')), h('div', { class: 'gw-pr' }, fmtT(t.prizeEach, { p: fmtNum(g.prize_each) })));
+        return h('div', { class: 'gw-win' + (you ? ' you' : '') }, gwAva(w.nick, true), h('b', null, w.nick), h('small', null, gwSrv(w.server) + (you ? ' · ' + t.you : '')), h('div', { class: 'gw-pr' }, fmtT(t.prizeEach, { p: gwReals(g.prize_each) })));
       })),
       h('div', { class: 'gw-row gw-after' }, h('p', { class: 'gw-lead small' }, fmtT(t.paid, { n: fmtNum(g.entries) })),
         h('button', { class: 'gw-link', onclick: () => { navigator.clipboard.writeText(GW.picked.map(w => `${w.nick} — ${gwSrv(w.server)}`).join('\n')).then(() => toast(t.copied)); } }, t.copy)));
   }
   if (ph === 'drawing') results = h('p', { class: 'gw-lead small' }, GW.rnd === null && gwNow() >= gwRoundTime(g.round) && GW.list ? t.noRnd : fmtT(t.drawWait, { r: fmtNum(g.round) }));
   const hero = h('section', { class: 'gw-card gw-hero' + (ph === 'done' ? ' done' : '') },
-    h('img', { class: 'gw-art gw-art2', src: '../data/costumes/1250.png', alt: '', draggable: 'false' }),
-    h('img', { class: 'gw-art', src: '../data/costumes/1928.png', alt: '', draggable: 'false' }),
     GW.sel ? h('button', { class: 'gw-link gw-back', onclick: () => { GW.sel = null; GW.cur = null; gwLoad(true).then(gwDraw); gwDraw(); } }, t.back) : null,
     tag, h('h1', { class: 'gw-title' }, g.title), h('p', { class: 'gw-lead' }, lead), timer, action, results);
 
@@ -393,7 +392,7 @@ function gwDraw() {
 
   // side
   const prize = h('section', { class: 'gw-card gw-sec' }, h('h2', null, t.prize),
-    h('div', { class: 'gw-prize' }, h('div', { class: 'gw-coin' }, String(g.prize_each)), h('div', null, h('b', null, fmtT(t.prizeEach, { p: fmtNum(g.prize_each) })), h('small', null, t.prizeSub)), h('b', { class: 'gw-x' }, '×' + g.winners)),
+    h('div', { class: 'gw-prize' }, h('div', { class: 'gw-coin' }, String(g.prize_each)), h('div', null, h('b', null, fmtT(t.prizeEach, { p: gwReals(g.prize_each) })), h('small', null, t.prizeSub)), h('b', { class: 'gw-x' }, '×' + g.winners)),
     h('div', { class: 'gw-muted' }, t.prizeNote));
   const recent = ph === 'open' && g.recent && g.recent.length ? h('section', { class: 'gw-card gw-sec' }, h('h2', null, t.recent),
     h('div', { class: 'gw-list' }, g.recent.map(r => h('div', { class: 'gw-li' }, gwAva(r.nick), h('div', null, h('b', null, r.nick), h('span', { class: 'gw-srv' }, gwSrv(r.server))), h('em', null, gwAgo(r.at)))))) : null;

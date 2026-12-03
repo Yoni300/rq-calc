@@ -2151,12 +2151,12 @@ body.tool-timer .calc-only { display: none !important; }
 .gw-card h2 { font-family: var(--f-display); color: var(--gold); font-size: 19px; margin: 0 0 14px; letter-spacing: .02em; }
 .gw-muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .gw-hero { overflow: hidden; padding: 28px 30px; min-height: 330px; border-color: var(--line-2); }
-.gw-hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(500px 300px at 85% 40%, rgba(var(--gold-rgb), .16), transparent 70%), radial-gradient(400px 260px at 75% 100%, rgba(200, 90, 30, .22), transparent 70%); }
-.gw-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14, 12, 9, .96) 40%, rgba(14, 12, 9, .5) 72%, rgba(14, 12, 9, .15)); pointer-events: none; }
+.gw-hero { background: #0e0c09; }
+.gw-hero::before { content: ""; position: absolute; inset: 0 0 0 26%; background: url(../data/giveaway/mimic.jpg) 45% 55% / cover no-repeat; }
+.gw-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, #0e0c09 0%, #0e0c09 28%, rgba(14, 12, 9, .85) 42%, rgba(14, 12, 9, .35) 60%, rgba(14, 12, 9, 0) 78%), linear-gradient(0deg, rgba(14, 12, 9, .5), transparent 30%); }
+.gw-hero.done::after { background: linear-gradient(90deg, rgba(12, 10, 8, .96) 0%, rgba(12, 10, 8, .88) 50%, rgba(12, 10, 8, .55) 80%, rgba(12, 10, 8, .35)); }
 .gw-hero > * { position: relative; z-index: 2; }
-.gw-hero > .gw-art { position: absolute; right: 30px; bottom: -10px; height: 350px; z-index: 1; filter: drop-shadow(0 0 30px rgba(var(--gold-rgb), .35)); pointer-events: none; user-select: none; }
-.gw-hero > .gw-art2 { right: 170px; height: 290px; opacity: .55; filter: drop-shadow(0 0 20px rgba(var(--gold-rgb), .25)) brightness(.8); }
-.gw-hero.done > .gw-art { display: none; }
 .gw-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); padding: 4px 10px; border: 1px solid var(--line-3); border-radius: 20px; background: rgba(var(--gold-rgb), .08); }
 .gw-tag.end { color: var(--up); border-color: rgba(134, 212, 109, .5); background: rgba(134, 212, 109, .08); }
 .gw-title { font-family: var(--f-display); font-size: 42px; font-weight: 400; line-height: 1.05; margin: 14px 0 8px; color: var(--gold-hi); text-shadow: 0 2px 0 #000, 0 0 30px rgba(var(--gold-rgb), .3); max-width: 560px; }
@@ -2273,8 +2273,8 @@ button.gw-li:hover b { color: var(--gold); }
   .gw { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .gw-main, .gw-side { gap: 14px; }
   .gw-hero { padding: 22px 18px 24px; min-height: 0; }
-  .gw-hero > .gw-art { height: 200px; right: -20px; top: 10px; bottom: auto; opacity: .45; }
-  .gw-hero > .gw-art2 { display: none; }
+  .gw-hero::before { inset: 0; background-image: url(../data/giveaway/mimic-s.jpg); background-position: 45% 30%; }
+  .gw-hero::after { background: linear-gradient(180deg, rgba(12, 10, 8, .55), rgba(12, 10, 8, .9) 45%, rgba(12, 10, 8, .96)); }
   .gw-title { font-size: 32px; }
   .gw-lead { font-size: 14px; max-width: none; }
   .gw-tb { min-width: 0; flex: 1; }
