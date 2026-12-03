@@ -6,7 +6,18 @@ const CHART_STEP_MS = 2_000;
 // a fight with one target (by name) ends when it dies, or after this long without a hit on it
 const FIGHT_GAP_MS = 60_000;
 const FIGHTS_KEPT = 30;
-const nameKey = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+// the stats are counted again for every snapshot over the whole session (tens of thousands of hits on a few names):
+// the key of a name is made once
+const keyCache = new Map();
+const nameKey = (s) => {
+  let k = keyCache.get(s);
+  if (k === undefined) {
+    k = String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+    if (keyCache.size > 5000) keyCache.clear(); // OCR can make many garbled names: keep the cache small
+    keyCache.set(s, k);
+  }
+  return k;
+};
 
 // activeMs: session time without the time the app was closed (defaults to now - start).
 function computeStats(events, start, now, activeMs) {

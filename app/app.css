@@ -2290,3 +2290,6 @@ button.gw-li:hover b { color: var(--gold); }
   .gw-wins { grid-template-columns: minmax(0, 1fr); }
   .gw-dlg { height: auto; }
 }
+
+/* long lists: cards below the screen are not laid out or painted until they scroll near (faster first opening) */
+.gd-card { content-visibility: auto; contain-intrinsic-size: auto 120px; }

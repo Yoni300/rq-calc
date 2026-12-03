@@ -1473,3 +1473,7 @@ const GOOD_L = {
   en: { Цена: 'Price', Тип: 'Type', Ивент: 'Event', Выдаёт: 'Given by', МинУровень: 'Min level', МаксУровень: 'Max level', ФактУровень: 'Actual level', КлассПредмета: 'Grade', Класс: 'Class', Слоты: 'Card slots', Защита: 'Defense', Атака: 'Attack', Пол: 'Gender', Скорость: 'Speed', БонусКоллекции: 'Collection bonus', Корм: 'Food', Создаётся: 'Made at', СоздаётсяШт: 'Made, pcs', Жизни: 'HP', Требования: 'Requirements', Раса: 'Race', Элемент: 'Element', Устаревший: 'Obsolete', РыбнаяЦена: 'Fish price' },
 };
 const goodLabel = k => (GOOD_L[lang] || GOOD_L.ru)[k] || k.replace(/([а-яё])([А-ЯЁ])/g, (m, a, b) => a + ' ' + b.toLowerCase());
+
+// the index takes a few tens of ms: it is made while the app is idle after the start, so the first search
+// (here or on the home page) and the first opening of the Base don't wait for it
+(window.requestIdleCallback || (f => setTimeout(f, 2000)))(() => { try { baseIndex(); } catch { /* made on first use instead */ } }, { timeout: 5000 });

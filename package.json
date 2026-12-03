@@ -1,6 +1,6 @@
 {
   "name": "rq-calc",
-  "version": "1.0.54",
+  "version": "1.0.55",
   "description": "Royal Quest character stat calculator",
   "main": "main.js",
   "private": true,
@@ -41,6 +41,10 @@
       "!node_modules/tesseract.js-core/tesseract-core-relaxedsimd-lstm.{js,wasm,wasm.js}",
       "!node_modules/tesseract.js/dist/**",
       "!node_modules/@techstark/opencv-js/dist/src/**",
+      "!node_modules/tesseract.js-core/*.wasm.js",
+      "!node_modules/@techstark/opencv-js/src/**",
+      "!**/*.map",
+      "!**/*.d.ts",
       "!test/**"
     ],
     "directories": {
@@ -97,7 +101,13 @@
       "node_modules/regenerator-runtime/**",
       "node_modules/wasm-feature-detect/**",
       "node_modules/zlibjs/**"
-    ]
+    ],
+    "electronLanguages": [
+      "en-US",
+      "ru",
+      "uk"
+    ],
+    "compression": "maximum"
   },
   "dependencies": {
     "@techstark/opencv-js": "4.12.0-release.1",
