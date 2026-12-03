@@ -2179,7 +2179,7 @@ body.tool-timer .calc-only { display: none !important; }
 .gw-dis { display: inline-flex; }
 .gw-count { color: var(--muted); }
 .gw-count b { color: var(--fg); font-size: 16px; }
-.gw-hint { flex-basis: 100%; color: var(--dim); font-size: 12px; }
+.gw-hint { flex-basis: 100%; max-width: 560px; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .gw-link { background: none; border: 0; padding: 0; color: var(--gold); font: inherit; font-size: 13px; cursor: pointer; }
 .gw-link:hover { text-decoration: underline; }
 .gw-back { display: block; margin-bottom: 12px; }

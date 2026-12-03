@@ -13,7 +13,7 @@ const GW_T = {
     lead: '{w}. Каждый сам выбирает предметы в премиум-магазине на {p} — костюмы, маунты, питомцы.',
     reals: ['реал', 'реала', 'реалов'], winners: ['победитель', 'победителя', 'победителей'], people: ['участник', 'участника', 'участников'],
     days: ['день', 'дня', 'дней'], hours: 'часов', mins: 'минут', secs: 'секунд', d: 'дн', toStart: 'до начала', toEnd: 'до конца', toDraw: 'до выбора победителей',
-    join: 'Участвовать через Discord', joinApp: 'Откроется сайт в браузере — участвовать можно только там.', joinBtn: 'Участвовать',
+    join: 'Участвовать через Discord', joinApp: 'Откроется сайт в браузере — участвовать можно только там.', joinBtn: 'Участвовать', trust: 'Сайт получает от Discord только ник, аватар и почту — без пароля и без доступа к сообщениям и серверам. Отключить в любой момент: Discord → Настройки → Авторизованные приложения.',
     youIn: 'Ты участвуешь!', entry: 'заявка №{n}', edit: 'Изменить', logout: 'Выйти', young: 'Твоему Discord-аккаунту меньше {n} дней — в этом розыгрыше участвовать нельзя.',
     chances: 'Твои шансы', perDay: '+1 шанс за каждый день, когда заходишь на сайт', perDaySub: 'Заходи до {d} и жми кнопку — чем больше дней, тем больше шансов.',
     take: 'Получить шанс за сегодня', taken: '✓ Сегодня получен',
@@ -42,7 +42,7 @@ const GW_T = {
     lead: '{w}. Кожен сам обирає предмети в преміум-магазині на {p} — костюми, маунти, улюбленці.',
     reals: ['реал', 'реали', 'реалів'], winners: ['переможець', 'переможці', 'переможців'], people: ['учасник', 'учасники', 'учасників'],
     days: ['день', 'дні', 'днів'], hours: 'годин', mins: 'хвилин', secs: 'секунд', d: 'дн', toStart: 'до початку', toEnd: 'до кінця', toDraw: 'до вибору переможців',
-    join: 'Взяти участь через Discord', joinApp: 'Відкриється сайт у браузері — взяти участь можна лише там.', joinBtn: 'Взяти участь',
+    join: 'Взяти участь через Discord', joinApp: 'Відкриється сайт у браузері — взяти участь можна лише там.', joinBtn: 'Взяти участь', trust: 'Сайт отримує від Discord лише нік, аватар і пошту — без пароля й без доступу до повідомлень і серверів. Вимкнути будь-коли: Discord → Налаштування → Авторизовані програми.',
     youIn: 'Ти береш участь!', entry: 'заявка №{n}', edit: 'Змінити', logout: 'Вийти', young: 'Твоєму Discord-акаунту менше {n} днів — у цьому розіграші брати участь не можна.',
     chances: 'Твої шанси', perDay: '+1 шанс за кожен день, коли заходиш на сайт', perDaySub: 'Заходь до {d} і тисни кнопку — що більше днів, то більше шансів.',
     take: 'Отримати шанс за сьогодні', taken: '✓ Сьогодні отримано',
@@ -71,7 +71,7 @@ const GW_T = {
     lead: '{w}. Each picks items in the premium shop for {p} — costumes, mounts, pets.',
     reals: ['real', 'reals', 'reals'], winners: ['winner', 'winners', 'winners'], people: ['entrant', 'entrants', 'entrants'],
     days: ['day', 'days', 'days'], hours: 'hours', mins: 'minutes', secs: 'seconds', d: 'd', toStart: 'until the start', toEnd: 'until the end', toDraw: 'until the draw',
-    join: 'Enter with Discord', joinApp: 'The site opens in your browser — entries are taken only there.', joinBtn: 'Enter',
+    join: 'Enter with Discord', joinApp: 'The site opens in your browser — entries are taken only there.', joinBtn: 'Enter', trust: 'The site gets only your Discord name, avatar and email — no password, no access to messages or servers. Turn it off any time: Discord → Settings → Authorized Apps.',
     youIn: 'You are in!', entry: 'entry #{n}', edit: 'Change', logout: 'Sign out', young: 'Your Discord account is less than {n} days old — it cannot enter this giveaway.',
     chances: 'Your chances', perDay: '+1 chance for every day you visit the site', perDaySub: 'Come back until {d} and press the button — more days, more chances.',
     take: 'Take today’s chance', taken: '✓ Taken today',
@@ -330,7 +330,7 @@ function gwDraw() {
   if (ph === 'open') {
     const count = h('span', { class: 'gw-count' }, h('b', null, fmtNum(g.entries)), ' ', gwPl(g.entries, t.people));
     if (!user) action = h('div', { class: 'gw-row' }, h('button', { class: 'gw-btn', onclick: gwLogin }, gwDiscordIcon(), t.join), count,
-      !window.RQC_WEB ? h('small', { class: 'gw-hint' }, t.joinApp) : null);
+      h('small', { class: 'gw-hint' }, window.RQC_WEB ? '🔒 ' + t.trust : t.joinApp));
     else if (me && me.entered) action = h('div', { class: 'gw-row' }, h('div', { class: 'gw-mine' }, h('div', { class: 'gw-ok' }, '✓'),
       h('div', null, h('b', null, t.youIn), h('small', null, `${me.nick} · ${gwSrv(me.server)} · ${fmtT(t.entry, { n: me.no })}`)),
       h('button', { class: 'gw-link', onclick: gwDialog }, t.edit)), count);
