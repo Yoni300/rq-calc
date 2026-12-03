@@ -481,6 +481,7 @@ const TOP_ICONS = {
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7.5h8M8 11h6"/>',
   font: '<path d="M3 19.5 8.6 5h1.3l5.6 14.5M5 14.5h7.5"/><path d="M17 19.5V12M17 12c.6-1.3 1.8-2 3.3-1.8M17 15.5c.6-1.3 1.8-2 3.3-1.8"/>',
   guide: '<path d="M2 5.5c3-1.4 6-1.4 10 1v14c-4-2.4-7-2.4-10-1z"/><path d="M22 5.5c-3-1.4-6-1.4-10 1v14c4-2.4 7-2.4 10-1z"/>',
+  gift: '<rect x="3.5" y="8" width="17" height="4.5" rx="1"/><path d="M5 12.5v8h14v-8M12 8v12.5"/><path d="M12 8c-1.5-3.5-5.5-4-5.5-1.5S10 8 12 8zM12 8c1.5-3.5 5.5-4 5.5-1.5S14 8 12 8z"/>',
   chart: '<path d="M4 4v16h16"/><path d="M7.5 15l3.5-4 3 2.5 5-6.5"/>',
   trade: '<path d="M4 8h14l-3.5-3.5"/><path d="M20 16H6l3.5 3.5"/>',
   market: '<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-4.5h4V20"/>',
@@ -586,6 +587,8 @@ const TOOLS = [
   { id: 'calendar', tab: 'cal', icon: 'calendar', name: () => CTX().title, sub: () => CTX().sub },
   { id: 'stats', tab: 'stats', icon: 'chart', name: () => STT().title, sub: () => STT().sub },
   { id: 'trade', tab: 'trade', icon: 'trade', name: () => TRT().title, sub: () => TRT().sub },
+  // only while the server has a giveaway (app/giveaway.js)
+  { id: 'giveaway', tab: 'giveaway', icon: 'gift', name: () => GWT().title, sub: () => GWT().sub, hidden: () => !gwShown() },
 ];
 const toolOfTab = t => TOOLS.find(x => x.tab && x.tab === t);
 const curTool = () => toolOfTab(tab)?.id || 'calc';
@@ -605,6 +608,7 @@ $('brandBtn').addEventListener('click', e => {
   if (!menu.hidden) { menu.hidden = true; $('brandBtn').classList.remove('open'); return; }
   menu.innerHTML = '';
   for (const t of TOOLS) {
+    if (t.hidden && t.hidden()) continue;
     const on = t.id === curTool();
     menu.append(h('button', { class: 'tool-item' + (on ? ' on' : ''), onclick: () => { menu.hidden = true; $('brandBtn').classList.remove('open'); switchTool(t.id); } },
       h('span', { class: 'tool-ic' }, iconEl(t.icon)),
@@ -853,6 +857,7 @@ function renderCenter() {
   else if (tab === 'stats') renderStatsTool(el);
   else if (tab === 'trade') renderTradeTool(el);
   else if (tab === 'market') renderMarket(el);
+  else if (tab === 'giveaway') renderGiveaway(el);
   else renderCollection(el);
   el.scrollTop = scroll;
 }

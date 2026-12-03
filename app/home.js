@@ -72,6 +72,7 @@ function renderHome(el) {
     h('div', { class: 'hm-head' },
       h('div', { class: 'hm-hello' }, h('h1', null, greet), h('p', { id: 'hmSum' })),
       homeSearch()),
+    typeof gwHomeBanner === 'function' ? gwHomeBanner() : null,
     h('div', { class: 'hm-grid', id: 'hmGrid' }),
     h('div', { class: 'hm-foot' }, h('span', { class: 'hm-drag' }, t.drag),
       store.get('homeOrder', null) ? h('button', { class: 'hm-link', onclick: () => { store.set('homeOrder', null); renderCenter(); } }, t.reset) : null)));
