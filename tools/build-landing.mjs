@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { buildLore } from './build-lore.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -175,6 +176,9 @@ const PAGES = [
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const openUrl = p => (p.tool ? `/#${p.tool}` : '/');
+// the header menu of the static pages: the tools, then the lore (tools/build-lore.mjs)
+const navHtml = cur => PAGES.map(x => `<a href="/${x.slug}/"${x.slug === cur ? ' aria-current="page"' : ''}>${esc(x.nav)}</a>`).join('')
+  + `<a href="/lore/"${cur === 'lore' ? ' aria-current="page"' : ''}>Лор</a>`;
 
 function page(p) {
   const url = `${SITE}/${p.slug}/`;
@@ -183,7 +187,7 @@ function page(p) {
     { '@context': 'https://schema.org', '@type': 'WebApplication', name: p.h1, url, applicationCategory: 'GameApplication', operatingSystem: p.tool ? 'Any' : 'Windows', description: p.desc, image: img, inLanguage: 'ru', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ];
-  const nav = PAGES.map(x => `<a href="/${x.slug}/"${x === p ? ' aria-current="page"' : ''}>${esc(x.nav)}</a>`).join('');
+  const nav = navHtml(p.slug);
   const cta = (p.open ? `<a class="btn gold" href="${openUrl(p)}">${esc(p.open)}</a>` : '') +
     `<a class="btn${p.open ? '' : ' gold'}" href="${DOWNLOAD}" rel="noopener">Скачать для Windows</a>`;
   const shot = name => `<figure class="shot"><img src="/landing/img/${name}.jpg" width="1200" height="675" alt="${esc(p.h1)} — снимок экрана" loading="${name === p.img ? 'eager' : 'lazy'}"></figure>`;
@@ -276,7 +280,7 @@ function patchMain() {
   // chosen language. Paths are absolute: the page has <base href="app/">
   const foot = `<footer class="site-foot" id="siteFoot">
     <h1>RQ Tools — калькулятор, таймер боссов и база Royal Quest</h1>
-    <nav>${PAGES.map(p => `<a href="/${p.slug}/" data-page="${p.slug}">${esc(p.nav)}</a>`).join('')}</nav>
+    <nav>${PAGES.map(p => `<a href="/${p.slug}/" data-page="${p.slug}">${esc(p.nav)}</a>`).join('')}<a href="/lore/" data-page="lore">Лор</a></nav>
   </footer>`;
   s = s.replace('</main>', '</main>\n  ' + foot);
   if (!s.includes('id="siteFoot"')) throw new Error('main page: </main> not found');
@@ -296,11 +300,12 @@ for (const p of PAGES) {
   fs.writeFileSync(path.join(OUT, p.slug, 'index.html'), page(p));
 }
 patchMain();
+const lorePaths = buildLore({ ROOT, OUT, SITE, nav: navHtml });
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['', ...PAGES.map(p => p.slug + '/')].map(u => `  <url><loc>${SITE}/${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${['', ...PAGES.map(p => p.slug + '/'), ...lorePaths].map(u => `  <url><loc>${SITE}/${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log('landing pages:', PAGES.map(p => p.slug).join(', '), N);
+console.log('landing pages:', PAGES.map(p => p.slug).join(', '), '+', lorePaths.join(', '), N);

@@ -1,6 +1,10 @@
 // "What's new" under the bell in the top bar (app/news.js). Newest first. Add an entry for every change players see.
 // at: ISO time in UTC (shown in each viewer's own time zone); text: ru / uk / en.
 window.RQ_CHANGELOG = [
+  { at: '2026-12-04T00:35Z',
+    ru: '📜 На сайте появился лор Royal Quest — история мира Ауры одной страницей: боги, эльфы и Великий Исход, Золотая Империя и Геометры, Чёрные Алхимики, народы Элении и все большие сюжетные истории, собранные по текстам 1363 заданий. rqcalc.com/lore',
+    uk: '📜 На сайті з’явився лор Royal Quest — історія світу Аури на одній сторінці: боги, ельфи й Великий Вихід, Золота Імперія та Геометри, Чорні Алхіміки, народи Еленії та всі великі сюжетні історії, зібрані за текстами 1363 завдань. rqcalc.com/lore/uk',
+    en: '📜 The site now has the Royal Quest lore — the history of the world of Aura on one page: the gods, the elves and their Great Exodus, the Golden Empire and the Geometers, the Black Alchemists, the peoples of Elenia and every big story line, gathered from the texts of 1363 quests (in Russian and Ukrainian). rqcalc.com/lore' },
   { at: '2026-12-03T21:56Z',
     ru: 'Программа стала легче и быстрее: установщик меньше на 18 МБ, на диске она занимает на 69 МБ меньше (картинки сжаты без потерь, лишние файлы убраны). Оверлей статистики в долгой сессии пересчитывает цифры в 5 раз быстрее, База и Гайды открываются быстрее.',
     uk: 'Програма стала легшою й швидшою: інсталятор менший на 18 МБ, на диску вона займає на 69 МБ менше (картинки стиснуті без втрат, зайві файли прибрані). Оверлей статистики в довгій сесії перераховує цифри в 5 разів швидше, База й Гайди відкриваються швидше.',
