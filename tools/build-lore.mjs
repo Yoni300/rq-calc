@@ -9,7 +9,7 @@ const inline = s => esc(s)
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
   .replace(/\*(.+?)\*/g, '<em>$1</em>');
 
-const IDS = ['world', 'ancient', 'alchemists', 'elenium', 'elenia', 'peoples', 'stories', 'mysteries'];
+const IDS = ['myth', 'ancient', 'desert', 'dark', 'alchemists', 'liberation', 'elenia', 'hero', 'mysteries'];
 
 // a small Markdown reader for our own file: ## sections, ### headings, paragraphs, nested - / 1. lists, ** and *
 function parse(md) {
@@ -118,18 +118,20 @@ const T = {
   ru: {
     path: '/lore/', html: 'ru', locale: 'ru_RU', other: 'uk', otherLabel: 'Українською',
     title: 'Лор Royal Quest — история мира Ауры',
-    desc: 'Лор Royal Quest одной страницей: боги Аура и Морра, эльфы и Великий Исход, Золотая Империя и Геометры, Чёрные Алхимики и гомункулы, народы Элении и все большие сюжетные истории — по текстам 1363 заданий.',
+    desc: 'Лор Royal Quest по хронологии: боги Аура и Морра, эльфы и Великий Исход, Золотая Империя и Геометры, Чёрные Алхимики и гомункулы, народы Элении и все большие сюжетные истории — по текстам 1363 заданий.',
     h1: 'Лор Royal Quest', tag: 'Неофициальный фанатский пересказ мира Ауры',
     alt: 'Летающие острова, поднятые элениумом, под солнцем Ауры',
-    chron: 'Хроника эпох', note: 'Порядок относительный: точных дат игра не даёт. Место Империи Мёртвых и Северной Войны в этом ряду — наше предположение.',
-    now: 'Сейчас Эления короля Роланда Мудрого зовёт героев. Что с ними происходит дальше — в разделе <a href="#stories">«Большие истории»</a>.',
+    chron: 'Хроника эпох', note: 'Порядок относительный: точных дат игра не даёт. Что было раньше — эльфы или Золотая Империя — и место Тёмных веков в этом ряду — наше предположение. Приключения героя выстроены по уровням заданий.',
+    now: 'Каким королевство встречает героя — в разделе <a href="#elenia">«Эления сегодня»</a>.',
     eras: [
-      ['Странники', 'Прокладывают тропы через леса, болота и пустыни. На их записях держатся нынешние карты.', 'ancient'],
-      ['Эльфы', 'Шахты с орками-рабами, автоматоны, изгнание северных богов, а потом Великий Исход.', 'ancient'],
-      ['Золотая Империя', 'Фараоны пустыни, жрецы Анубиса. Ашкалоты на грани истребления.', 'ancient'],
-      ['Геометры', 'Прилетают со звезды и возводят Пирамиду. Война с ними губит Империю.', 'ancient'],
-      ['Северная Война и Н\'Галу', 'Варвары Одина на границах. Империя Мёртвых покоряет Восточные Степи.', 'ancient'],
-      ['Чёрные Алхимики', 'Гнёт и гомункулы. Освобождение: башню Теллура отбили «пару лет назад».', 'alchemists'],
+      ['Боги', 'Аура заточает свою жестокую сестру Морру. Первое известное событие мира.', 'myth'],
+      ['Эльфы', 'Странники прокладывают тропы. Эльфы правят: орки-рабы, автоматоны, изгнание северных богов, затем Великий Исход.', 'ancient'],
+      ['Золотая Империя', 'Фараоны пустыни, жрецы Анубиса. Ашкалоты на грани истребления.', 'desert'],
+      ['Геометры', 'Прилетают со звезды и возводят Пирамиду. Война с ними губит Империю.', 'desert'],
+      ['Тёмные века', 'Н\'Галу берёт Восточные Степи, исчезает Орден Безликих, идёт Северная Война, на Алатику падает звезда.', 'dark'],
+      ['Чёрные Алхимики', 'Захватчики с Терры, гомункулы и охота за элениумом.', 'alchemists'],
+      ['Освобождение', 'Король Роланд зовёт смельчаков. Башню Теллура отбили «пару лет назад».', 'liberation'],
+      ['Путь героя', 'Наше время: от лагеря новобранцев до Плато вечных льдов, по уровням заданий.', 'hero'],
     ],
     nav: 'Разделы', foot: 'RQ Tools — бесплатный фанатский проект для игроков Royal Quest. Не связан с разработчиками игры. Связь: Discord <b>ondirty</b>.',
     base: 'Задания, НПС, монстры и предметы из этого текста — в <a href="/#base">Базе RQ Tools</a>.',
@@ -137,18 +139,20 @@ const T = {
   uk: {
     path: '/lore/uk/', html: 'uk', locale: 'uk_UA', other: 'ru', otherLabel: 'По-русски',
     title: 'Лор Royal Quest — історія світу Аури',
-    desc: 'Лор Royal Quest на одній сторінці: богині Аура й Морра, ельфи та Великий Вихід, Золота Імперія й Геометри, Чорні Алхіміки й гомункули, народи Еленії та всі великі сюжетні історії — за текстами 1363 завдань.',
+    desc: 'Лор Royal Quest за хронологією: богині Аура й Морра, ельфи та Великий Вихід, Золота Імперія й Геометри, Чорні Алхіміки й гомункули, народи Еленії та всі великі сюжетні історії — за текстами 1363 завдань.',
     h1: 'Лор Royal Quest', tag: 'Неофіційний фанатський переказ світу Аури',
     alt: 'Летючі острови, підняті елениумом, під сонцем Аури',
-    chron: 'Хроніка епох', note: 'Порядок відносний: точних дат гра не дає. Місце Імперії Мертвих і Північної війни в цьому ряду — наше припущення.',
-    now: 'Тепер Еленія короля Роланда Мудрого кличе героїв. Що відбувається з ними далі — у розділі <a href="#stories">«Великі історії»</a>.',
+    chron: 'Хроніка епох', note: 'Порядок відносний: точних дат гра не дає. Що було раніше — ельфи чи Золота Імперія — і місце Темних століть у цьому ряду — наше припущення. Пригоди героя впорядковано за рівнями завдань.',
+    now: 'Яким королівство зустрічає героя — у розділі <a href="#elenia">«Еленія сьогодні»</a>.',
     eras: [
-      ['Мандрівники', 'Прокладають стежки крізь ліси, болота й пустелі. На їхніх записах тримаються сучасні карти.', 'ancient'],
-      ['Ельфи', 'Шахти з орками-рабами, автоматони, вигнання північних богів, а потім Великий Вихід.', 'ancient'],
-      ['Золота Імперія', 'Фараони пустелі, жерці Анубіса. Ашкалоти на межі винищення.', 'ancient'],
-      ['Геометри', 'Прилітають із зірки й зводять Піраміду. Війна з ними губить Імперію.', 'ancient'],
-      ['Північна війна й Н\'Галу', 'Варвари Одіна на кордонах. Імперія Мертвих підкорює Східні степи.', 'ancient'],
-      ['Чорні Алхіміки', 'Гніт і гомункули. Звільнення: башту Теллура відбито «пару років тому».', 'alchemists'],
+      ['Боги', 'Аура ув\'язнює свою жорстоку сестру Морру. Перша відома подія світу.', 'myth'],
+      ['Ельфи', 'Мандрівники прокладають стежки. Ельфи правлять: орки-раби, автоматони, вигнання північних богів, потім Великий Вихід.', 'ancient'],
+      ['Золота Імперія', 'Фараони пустелі, жерці Анубіса. Ашкалоти на межі винищення.', 'desert'],
+      ['Геометри', 'Прилітають із зірки й зводять Піраміду. Війна з ними губить Імперію.', 'desert'],
+      ['Темні століття', 'Н\'Галу бере Східні степи, зникає Орден Безликих, триває Північна війна, на Алатику падає зірка.', 'dark'],
+      ['Чорні Алхіміки', 'Загарбники з Терри, гомункули й полювання на елениум.', 'alchemists'],
+      ['Звільнення', 'Король Роланд кличе сміливців. Башту Теллура відбито «пару років тому».', 'liberation'],
+      ['Шлях героя', 'Наш час: від табору новобранців до Плато вічних льодів, за рівнями завдань.', 'hero'],
     ],
     nav: 'Розділи', foot: 'RQ Tools — безкоштовний фанатський проєкт для гравців Royal Quest. Не пов\'язаний із розробниками гри. Зв\'язок: Discord <b>ondirty</b>.',
     base: 'Завдання, НПС, монстри й предмети з цього тексту — у <a href="/#base">Базі RQ Tools</a>.',
@@ -173,14 +177,14 @@ const CSS = `
 .secnav a:hover,.secnav a:focus-visible{color:var(--gold-hi);border-color:var(--gold);outline:none}
 .chron h2{margin-top:28px;margin-bottom:6px}
 .chron .note{margin:0 0 22px;color:var(--muted);font-size:14px}
-.eras{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.eras{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:28px}
 .eras li{padding-right:16px}
 .eras a{display:block;text-decoration:none;color:inherit}
 .eras i{display:block;height:12px;margin-bottom:14px;border-radius:2px}
 .eras b{display:block;font:400 21px/1.15 var(--f-display);color:var(--gold-hi);margin-bottom:6px}
 .eras span{display:block;font-size:14px;line-height:1.5;color:var(--muted)}
 .eras a:hover b,.eras a:focus-visible b{color:var(--gold)}
-.eras li:nth-child(1) i{background:#8f9a5c}.eras li:nth-child(2) i{background:#9a6cf0}.eras li:nth-child(3) i{background:#e6b85c}.eras li:nth-child(4) i{background:#4d93b5}.eras li:nth-child(5) i{background:#77726a}.eras li:nth-child(6) i{background:#c0283f}
+.eras li:nth-child(1) i{background:#d8c8a0}.eras li:nth-child(2) i{background:#9a6cf0}.eras li:nth-child(3) i{background:#e6b85c}.eras li:nth-child(4) i{background:#4d93b5}.eras li:nth-child(5) i{background:#77726a}.eras li:nth-child(6) i{background:#c0283f}.eras li:nth-child(7) i{background:#8f9a5c}.eras li:nth-child(8) i{background:#f2c771}
 .chron .now{margin:22px 0 0;font-size:15px}
 .read{max-width:740px;margin:0 auto}
 .read section{padding-top:8px}
@@ -200,7 +204,7 @@ const CSS = `
 .myst li{position:relative;padding-left:30px;color:#f6e3e6}
 .myst li::before{content:"?";position:absolute;left:0;top:-3px;font:400 24px var(--f-display);color:#ff9fb0}
 .lore-foot{max-width:740px;margin:0 auto;color:var(--muted);font-size:14px}
-@media (max-width:1000px){.eras{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:24px}}
+@media (max-width:1000px){.eras{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}}
 @media (max-width:760px){.lore-top{grid-template-columns:minmax(0,1fr);padding-top:28px}}
 @media (max-width:600px){.eras{grid-template-columns:minmax(0,1fr);row-gap:16px}.eras a{display:grid;grid-template-columns:8px minmax(0,1fr);gap:14px}.eras i{height:auto;margin:0}.read p,.read li{font-size:16px}}
 `;
