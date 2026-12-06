@@ -1,1 +1,1 @@
-window.RQC_VERSION = {"version":"1.0.55","date":"03.12.2026"};
+window.RQC_VERSION = {"version":"1.0.56","date":"06.12.2026"};
