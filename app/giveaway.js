@@ -17,7 +17,7 @@ const GW_T = {
     youIn: 'Ты участвуешь!', entry: 'заявка №{n}', edit: 'Изменить', logout: 'Выйти', young: 'Твоему Discord-аккаунту меньше {n} дней — в этом розыгрыше участвовать нельзя.',
     chances: 'Твои шансы', perDay: '+1 шанс за каждый день, когда заходишь на сайт', perDaySub: 'Заходи до {d} и жми кнопку — чем больше дней, тем больше шансов.',
     take: 'Получить шанс за сегодня', taken: '✓ Сегодня получен',
-    how: 'Как участвовать', s1: 'Войди через Discord', s1s: 'Один Discord — одна заявка. Так никто не накрутит.', s2: 'Укажи ник и сервер', s2s: 'Ник персонажа и Феникс или Гелиос — туда придёт приз.', s3: 'Жди итогов', s3s: '{d} по Москве. Победители появятся здесь.',
+    how: 'Как участвовать', s1: 'Войди через Discord', s1s: 'Один Discord — одна заявка. Так никто не накрутит.', s2: 'Укажи ник и сервер', s2s: 'Ник персонажа и Феникс или Гелиос — туда придёт приз.', s3: 'Жди итогов', s3s: '{d} по твоему времени. Победители появятся здесь.', msk: 'МСК',
     free: ['Бесплатно', 'Без доната и подписок', 'Открыто для всех'],
     fair: 'Честный выбор',
     fairOpen: 'Когда приём закроется, список участников замораживается и здесь появится его отпечаток. Победителей выберет публичное случайное число drand (раунд {r}) — оно появится {d}, через 2 минуты после конца, и заранее его не знает никто: ни мы, ни участники.',
@@ -46,7 +46,7 @@ const GW_T = {
     youIn: 'Ти береш участь!', entry: 'заявка №{n}', edit: 'Змінити', logout: 'Вийти', young: 'Твоєму Discord-акаунту менше {n} днів — у цьому розіграші брати участь не можна.',
     chances: 'Твої шанси', perDay: '+1 шанс за кожен день, коли заходиш на сайт', perDaySub: 'Заходь до {d} і тисни кнопку — що більше днів, то більше шансів.',
     take: 'Отримати шанс за сьогодні', taken: '✓ Сьогодні отримано',
-    how: 'Як узяти участь', s1: 'Увійди через Discord', s1s: 'Один Discord — одна заявка. Так ніхто не накрутить.', s2: 'Вкажи нік і сервер', s2s: 'Нік персонажа і Фенікс або Геліос — туди прийде приз.', s3: 'Чекай підсумків', s3s: '{d} за Москвою. Переможці з’являться тут.',
+    how: 'Як узяти участь', s1: 'Увійди через Discord', s1s: 'Один Discord — одна заявка. Так ніхто не накрутить.', s2: 'Вкажи нік і сервер', s2s: 'Нік персонажа і Фенікс або Геліос — туди прийде приз.', s3: 'Чекай підсумків', s3s: '{d} за твоїм часом. Переможці з’являться тут.', msk: 'МСК',
     free: ['Безкоштовно', 'Без донату й підписок', 'Відкрито для всіх'],
     fair: 'Чесний вибір',
     fairOpen: 'Коли прийом закриється, список учасників заморожується і тут з’явиться його відбиток. Переможців обере публічне випадкове число drand (раунд {r}) — воно з’явиться {d}, за 2 хвилини після кінця, і наперед його не знає ніхто: ні ми, ні учасники.',
@@ -75,7 +75,7 @@ const GW_T = {
     youIn: 'You are in!', entry: 'entry #{n}', edit: 'Change', logout: 'Sign out', young: 'Your Discord account is less than {n} days old — it cannot enter this giveaway.',
     chances: 'Your chances', perDay: '+1 chance for every day you visit the site', perDaySub: 'Come back until {d} and press the button — more days, more chances.',
     take: 'Take today’s chance', taken: '✓ Taken today',
-    how: 'How to enter', s1: 'Sign in with Discord', s1s: 'One Discord — one entry. Nobody can cheat.', s2: 'Give your nick and server', s2s: 'The character’s nick and Phoenix or Helios — the prize goes there.', s3: 'Wait for the results', s3s: '{d} Moscow time. The winners appear here.',
+    how: 'How to enter', s1: 'Sign in with Discord', s1s: 'One Discord — one entry. Nobody can cheat.', s2: 'Give your nick and server', s2s: 'The character’s nick and Phoenix or Helios — the prize goes there.', s3: 'Wait for the results', s3s: '{d} your time. The winners appear here.', msk: 'Moscow time',
     free: ['Free', 'No donations or subscriptions', 'Open to everyone'],
     fair: 'A fair draw',
     fairOpen: 'When entries close, the list is frozen and its fingerprint appears here. The winners are picked by a public drand random number (round {r}) — it comes out {d}, 2 minutes after the end, and nobody knows it in advance: neither we nor the entrants.',
@@ -250,8 +250,9 @@ const gwPl = (n, forms) => {
   const a = n % 10, b = n % 100;
   return forms[a === 1 && b !== 11 ? 0 : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 1 : 2];
 };
-const gwDate = (iso, time = true) => new Date(iso).toLocaleString(lang === 'en' ? 'en-GB' : lang === 'uk' ? 'uk-UA' : 'ru-RU',
-  { day: 'numeric', month: 'long', ...(time ? { hour: '2-digit', minute: '2-digit' } : {}), timeZone: 'Europe/Moscow' });
+// Показуємо за годинником глядача; msk=true — московський час (для підказки).
+const gwDate = (iso, time = true, msk = false) => new Date(iso).toLocaleString(lang === 'en' ? 'en-GB' : lang === 'uk' ? 'uk-UA' : 'ru-RU',
+  { day: 'numeric', month: 'long', ...(time ? { hour: '2-digit', minute: '2-digit' } : {}), ...(msk ? { timeZone: 'Europe/Moscow' } : {}) });
 const gwSrv = s => GWT().srv[s] || s;
 const gwReals = n => `${fmtNum(n)} ${gwPl(n, GWT().reals)}`;
 const gwInitial = s => (String(s || '?').trim()[0] || '?').toUpperCase();
@@ -323,7 +324,7 @@ function gwDraw() {
   const lead = fmtT(t.lead, { w: `${g.winners} ${gwPl(g.winners, t.winners)}`.replace(/^./, c => c.toUpperCase()), p: gwReals(g.prize_each) });
   const tag = ph === 'done' || ph === 'drawing'
     ? h('span', { class: 'gw-tag' + (ph === 'done' ? ' end' : '') }, (ph === 'done' ? '✓ ' : '● ') + fmtT(t[ph], { d: gwDate(g.ends_at, false) }))
-    : h('span', { class: 'gw-tag' }, '● ' + fmtT(t[ph], { d: gwDate(g.starts_at) }));
+    : h('span', { class: 'gw-tag', title: fmtT(t[ph], { d: gwDate(g.starts_at, true, true) }) + ' ' + t.msk }, '● ' + fmtT(t[ph], { d: gwDate(g.starts_at) }));
   const timer = ph !== 'done' ? h('div', { class: 'gw-tw' }, h('div', { class: 'gw-timer', id: 'gwTimer' }, gwTimerBoxes(gwTarget(g, ph) - gwNow())),
     h('small', null, ph === 'soon' ? t.toStart : ph === 'open' ? t.toEnd : t.toDraw)) : null;
   let action = null;
