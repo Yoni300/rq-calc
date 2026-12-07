@@ -32,7 +32,7 @@ const GW_T = {
     noRnd: 'Случайное число drand пока не получено — попробуем ещё раз через минуту.', drawWait: 'Список заморожен. Победители появятся, когда выйдет раунд drand {r}.',
     dlgH: 'Данные персонажа', dlgSub: 'Куда отправить приз, если ты победишь.', viaDiscord: 'вход через Discord', nick: 'Ник персонажа', server: 'Сервер',
     agree: 'С условиями розыгрыша ознакомлен(а). Ник и сервер будут видны в списке участников.', save: 'Участвовать', saveEdit: 'Сохранить',
-    err: { login: 'Нужно войти через Discord.', nodiscord: 'Вход должен быть через Discord.', closed: 'Приём заявок закрыт.', young: 'Discord-аккаунт слишком новый.', nick: 'Ник: 2–24 буквы, цифры, пробел, _ или -.', server: 'Выбери сервер.', taken: 'Этот ник на этом сервере уже участвует.', notin: 'Сначала прими участие.', none: 'Розыгрыш не найден.', net: 'Нет связи с сервером. Попробуй ещё раз.', auth: 'Discord не пустил: {e}' },
+    err: { login: 'Нужно войти через Discord.', nodiscord: 'Вход должен быть через Discord.', closed: 'Приём заявок закрыт.', young: 'Discord-аккаунт слишком новый.', nick: 'Ник: 2–32 символа — буквы, цифры, пробел, _, - и скобки, например Ник(Pyros).', server: 'Выбери сервер.', taken: 'Этот ник на этом сервере уже участвует.', notin: 'Сначала прими участие.', none: 'Розыгрыш не найден.', net: 'Нет связи с сервером. Попробуй ещё раз.', auth: 'Discord не пустил: {e}' },
     loading: 'Загрузка…', nothing: 'Сейчас розыгрышей нет.', home: 'Розыгрыш {t}', homeOpen: 'ещё {t}', homeGo: 'Участвовать', homeSoon: 'начнётся через {t}', homeDone: 'итоги готовы', homeSee: 'Смотреть',
     srv: { fenix: 'Феникс', helios: 'Гелиос' },
   },
@@ -61,7 +61,7 @@ const GW_T = {
     noRnd: 'Випадкове число drand ще не отримано — спробуємо ще раз за хвилину.', drawWait: 'Список заморожено. Переможці з’являться, коли вийде раунд drand {r}.',
     dlgH: 'Дані персонажа', dlgSub: 'Куди надіслати приз, якщо ти переможеш.', viaDiscord: 'вхід через Discord', nick: 'Нік персонажа', server: 'Сервер',
     agree: 'З умовами розіграшу ознайомлений(а). Нік і сервер буде видно в списку учасників.', save: 'Взяти участь', saveEdit: 'Зберегти',
-    err: { login: 'Треба увійти через Discord.', nodiscord: 'Вхід має бути через Discord.', closed: 'Прийом заявок закрито.', young: 'Discord-акаунт занадто новий.', nick: 'Нік: 2–24 літери, цифри, пробіл, _ або -.', server: 'Обери сервер.', taken: 'Цей нік на цьому сервері вже бере участь.', notin: 'Спершу візьми участь.', none: 'Розіграш не знайдено.', net: 'Немає зв’язку із сервером. Спробуй ще раз.', auth: 'Discord не пустив: {e}' },
+    err: { login: 'Треба увійти через Discord.', nodiscord: 'Вхід має бути через Discord.', closed: 'Прийом заявок закрито.', young: 'Discord-акаунт занадто новий.', nick: 'Нік: 2–32 символи — літери, цифри, пробіл, _, - і дужки, наприклад Нік(Pyros).', server: 'Обери сервер.', taken: 'Цей нік на цьому сервері вже бере участь.', notin: 'Спершу візьми участь.', none: 'Розіграш не знайдено.', net: 'Немає зв’язку із сервером. Спробуй ще раз.', auth: 'Discord не пустив: {e}' },
     loading: 'Завантаження…', nothing: 'Зараз розіграшів немає.', home: 'Розіграш {t}', homeOpen: 'ще {t}', homeGo: 'Взяти участь', homeSoon: 'почнеться через {t}', homeDone: 'підсумки готові', homeSee: 'Дивитися',
     srv: { fenix: 'Фенікс', helios: 'Геліос' },
   },
@@ -90,7 +90,7 @@ const GW_T = {
     noRnd: 'The drand random number has not come yet — trying again in a minute.', drawWait: 'The list is frozen. The winners appear when drand round {r} is out.',
     dlgH: 'Your character', dlgSub: 'Where to send the prize if you win.', viaDiscord: 'signed in with Discord', nick: 'Character nick', server: 'Server',
     agree: 'I have read the rules. My nick and server will be shown in the list of entrants.', save: 'Enter', saveEdit: 'Save',
-    err: { login: 'Sign in with Discord first.', nodiscord: 'Sign in with Discord.', closed: 'Entries are closed.', young: 'The Discord account is too new.', nick: 'Nick: 2–24 letters, digits, space, _ or -.', server: 'Pick a server.', taken: 'This nick on this server has already entered.', notin: 'Enter first.', none: 'Giveaway not found.', net: 'No connection to the server. Try again.', auth: 'Discord said no: {e}' },
+    err: { login: 'Sign in with Discord first.', nodiscord: 'Sign in with Discord.', closed: 'Entries are closed.', young: 'The Discord account is too new.', nick: 'Nick: 2–32 characters — letters, digits, space, _, - and brackets, e.g. Nick(Pyros).', server: 'Pick a server.', taken: 'This nick on this server has already entered.', notin: 'Enter first.', none: 'Giveaway not found.', net: 'No connection to the server. Try again.', auth: 'Discord said no: {e}' },
     loading: 'Loading…', nothing: 'No giveaways right now.', home: 'Giveaway {t}', homeOpen: '{t} left', homeGo: 'Enter', homeSoon: 'starts in {t}', homeDone: 'results are in', homeSee: 'See',
     srv: { fenix: 'Phoenix', helios: 'Helios' },
   },
@@ -428,7 +428,7 @@ function gwDiscordIcon() {
 function gwDialog() {
   const t = GWT(), g = GW.cur, me = GW.me || {}, user = gwUser() || {};
   let server = me.server || gwGet('gwServer', 'fenix');
-  const nick = h('input', { class: 'inp gw-inp', maxlength: 24, spellcheck: false, autocomplete: 'off', value: me.nick || gwGet('gwNick', '') });
+  const nick = h('input', { class: 'inp gw-inp', maxlength: 32, spellcheck: false, autocomplete: 'off', value: me.nick || gwGet('gwNick', '') });
   const seg = h('div', { class: 'gw-seg' });
   const drawSeg = () => seg.replaceChildren(...['fenix', 'helios'].map(s => h('button', { class: server === s ? 'on' : '', onclick: () => { server = s; drawSeg(); } }, gwSrv(s))));
   drawSeg();

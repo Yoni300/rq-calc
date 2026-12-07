@@ -1,6 +1,14 @@
 // "What's new" under the bell in the top bar (app/news.js). Newest first. Add an entry for every change players see.
 // at: ISO time in UTC (shown in each viewer's own time zone); text: ru / uk / en.
 window.RQ_CHANGELOG = [
+  { at: '2026-12-07T19:40Z',
+    ru: '🎁 Розыгрыш: теперь можно участвовать с ником, в котором есть сервер в скобках, например «Ник(Pyros)», и с длинным ником — до 32 символов.',
+    uk: '🎁 Розіграш: тепер можна брати участь із ніком, у якому є сервер у дужках, наприклад «Нік(Pyros)», і з довгим ніком — до 32 символів.',
+    en: '🎁 Giveaway: you can now enter with a nick that has the server in brackets, like «Nick(Pyros)», and with a long nick — up to 32 characters.' },
+  { at: '2026-12-07T18:13Z',
+    ru: '⚡ RQ Tools 1.1.0 — программа переехала на новый движок: установщик 54 МБ вместо 176, на диске около 55 МБ вместо 414, окно открывается примерно за четверть секунды. Внутри всё то же самое. Старый «RQ Calc» обновится сам, все сборки, настройки и статистика перенесутся, а старая программа удалится. Название теперь везде одно — RQ Tools.',
+    uk: '⚡ RQ Tools 1.1.0 — програма переїхала на новий рушій: інсталятор 54 МБ замість 176, на диску близько 55 МБ замість 414, вікно відкривається приблизно за чверть секунди. Усередині все те саме. Старий «RQ Calc» оновиться сам, усі збірки, налаштування й статистика перенесуться, а стара програма видалиться. Назва тепер скрізь одна — RQ Tools.',
+    en: '⚡ RQ Tools 1.1.0 — the app moved to a new engine: the installer is 54 MB instead of 176, about 55 MB on disk instead of 414, and the window opens in about a quarter of a second. Everything inside is the same. The old «RQ Calc» updates itself, your builds, settings and stats move over, and the old app is removed. The name is now RQ Tools everywhere.' },
   { at: '2026-12-06T16:40Z',
     ru: '🎁 Розыгрыш: даты и время теперь показаны по твоим часам, а не по Москве — «Скоро начнётся» больше не путает. Московское время — в подсказке, если навести мышь.',
     uk: '🎁 Розіграш: дати й час тепер показано за твоїм годинником, а не за Москвою — «Скоро почнеться» більше не плутає. Московський час — у підказці, якщо навести мишу.',
