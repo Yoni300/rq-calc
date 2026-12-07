@@ -115,7 +115,7 @@ RQC_GAME_I18N.en = {
     43: "Armor Burner", 44: "Anatomy Knowledge (lower Movement speed)", 45: "Fortification", 46: "Mirror Orb", 47: "Leg Shot",
     48: "Pack Leader", 49: "Banner of Darkness", 50: "Banner of Light (Warrior of Light talent)", 51: "Unbridled Rage (Ice Strike passive)",
     52: "Clumsiness", 53: "Icing", 54: "Slowness", 55: "Vigor", 56: "Ailment", 57: "Beast Rage", 58: "Planar Barrier",
-    59: "Crystal of Four Elements", 60: "Campfire (lvl 65)",
+    59: "Crystal of Four Elements", 60: "Bonfire", 61: "Furious Fight",
   },
   Consumable: {
     1: "Herbal Gum", 2: "Herbal Tea", 3: "Soda", 4: "Royal Blessing", 5: "Angry Zhuzha Cocktail", 6: "Flycatcher Tincture", 7: "Four-leaf Clover",

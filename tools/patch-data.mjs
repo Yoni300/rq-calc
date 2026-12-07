@@ -14,21 +14,21 @@ const D = require(dataFile);
 
 // bonus type ids (see BonusType table)
 const T = {
-  CRIT_RATING: 12, ATK_SPEED_PCT: 11, DEF_PCT: 7, DEF: 2,
+  CRIT_RATING: 12, ATK_SPEED_PCT: 11, DEF_PCT: 7, DEF: 2, RUN_PCT: 29,
   RES_FIRE: 63, RES_WATER: 64, RES_EARTH: 65, RES_AIR: 66,
   DMG_FIRE: 46, DMG_WATER: 47, DMG_EARTH: 48, DMG_AIR: 49,
 };
-const CLASS = { CRUSADER: 2, HUNTER: 5, SNIPER: 6, WIZARD: 8, ROGUE: 11 };
-const TALENT = { PACK_LEADER: 120, WILD_WEST: 122, FOUR_ELEMENTS: 192, PLANAR: 26 };
+const CLASS = { FIGHTER: 1, CRUSADER: 2, HUNTER: 5, SNIPER: 6, WIZARD: 8, ROGUE: 11 };
+const TALENT = { FURIOUS_FIGHT: 4, PACK_LEADER: 120, WILD_WEST: 122, FOUR_ELEMENTS: 192, PLANAR: 26 };
 
 const patched = [];
 const nextBuffId = () => Math.max(...D.Buff.map(b => b.Id)) + 1;
 const nextTalentBonusId = () => Math.max(...D.TalentBonus.map(b => b.Id)) + 1;
 
-function addBuff({ name, classId, level = 1, talentId = null, imageId = null, bonuses, talentBoosts = [] }) {
+function addBuff({ name, classId, level = 1, maxStack = 1, talentId = null, imageId = null, bonuses, talentBoosts = [] }) {
   if (D.Buff.some(b => b.Name === name && b.Class_Id === classId)) return; // already there
   const id = nextBuffId();
-  D.Buff.push({ Id: id, Name: name, MaxStackCount: 1, Level: level, Class_Id: classId, ...(talentId ? { TalentCondition_Id: talentId } : {}), AutoEnabled: 0, IsNegate: 0, ...(imageId ? { Image_Id: imageId } : {}) });
+  D.Buff.push({ Id: id, Name: name, MaxStackCount: maxStack, Level: level, Class_Id: classId, ...(talentId ? { TalentCondition_Id: talentId } : {}), AutoEnabled: 0, IsNegate: 0, ...(imageId ? { Image_Id: imageId } : {}) });
   bonuses.forEach(([typeId, value], i) => D.BuffBonus.push({ Buff_Id: id, Type_Id: typeId, Value: value, OrderIndex: i }));
   // a talent that strengthens the buff: its bonus replaces the buff's bonus of the same type
   for (const [tId, typeId, value] of talentBoosts) D.TalentBonus.push({ Id: nextTalentBonusId(), Talent_Id: tId, Type_Id: typeId, Value: value, BuffCondition_Id: id });
@@ -52,8 +52,15 @@ addBuff({ name: 'Планарный барьер', classId: CLASS.CRUSADER, imag
 addBuff({ name: 'Кристалл четырёх стихий', classId: CLASS.WIZARD, talentId: TALENT.FOUR_ELEMENTS, imageId: 1097,
   bonuses: [[T.RES_FIRE, 5], [T.RES_WATER, 5], [T.RES_EARTH, 5], [T.RES_AIR, 5], [T.DMG_FIRE, 5], [T.DMG_WATER, 5], [T.DMG_EARTH, 5], [T.DMG_AIR, 5]] });
 
-// 5. Разбойник — «Костёр»: +2098 defense around the campfire (value for 65 lvl)
-addBuff({ name: 'Костёр (65 ур.)', classId: CLASS.ROGUE, bonuses: [[T.DEF, 2098]] });
+// 5. Разбойник — «Костёр»: +2098 defense around the campfire (value for 65 lvl; the engine counts it for the
+//    character's level, LEVEL_BUFFS in src/engine.js)
+addBuff({ name: 'Костёр', classId: CLASS.ROGUE, bonuses: [[T.DEF, 2098]] });
+
+// 5g. Мечник (and Крестоносец, Тёмный рыцарь) — talent «Яростный бой»: +1% defense and +1% running speed per unit of
+//     Ярость (the game: buffdb 96 F2 = 1, buffdb 111 F1 = self.Ap * F2; a player's report 2026-12-06). Stacks = units of
+//     Ярость: 8, +1 per «к Ярости» card bonus in the gear (Карта Желудя) — the engine raises the limit (buffMaxStack in src/engine.js).
+addBuff({ name: 'Яростный бой', classId: CLASS.FIGHTER, maxStack: 8, talentId: TALENT.FURIOUS_FIGHT, imageId: 909,
+  bonuses: [[T.DEF_PCT, 1], [T.RUN_PCT, 1]] });
 
 // 5a. «Зеркальный шар», «Штандарт тьмы» and «Знамя света» stack in the game, but Anon's database put them
 // in one group, so turning one on turned the others off
@@ -97,6 +104,15 @@ if (zeal) {
   const before = D.TalentBonus.length;
   D.TalentBonus = D.TalentBonus.filter(b => !(b.Talent_Id === zeal.Id && b.Type_Id === 221));
   if (D.TalentBonus.length < before) patched.push('Рвение (Крестоносец): без +25 стійкості до контролю');
+}
+
+// 5f. «Парящие кинжалы Дарина»: +5% max health and +3% running speed (wiki, a player's report 2026-12-04);
+//     Anon's database has the two numbers the other way round
+const darin = D.Equipment.find(e => e.Name === 'Парящие кинжалы Дарина' && e.Type_Id === 13);
+for (const [typeId, value] of [[8, 5], [29, 3]]) {
+  const b = darin && D.EquipmentBonus.find(x => x.Equipment_Id === darin.Id && x.Type_Id === typeId);
+  const v = b && D.EquipmentBonusVariable.find(x => x.EquipmentBonus_Id === b.Id && x.Index === 0);
+  if (v && v.Value !== value) { v.Value = value; patched.push(`Парящие кинжалы Дарина: тип ${typeId} = ${value}`); }
 }
 
 // 6. Collection trophies have no pictures in the database: give each a fitting icon of a pet, mount,

@@ -1,6 +1,10 @@
 // "What's new" under the bell in the top bar (app/news.js). Newest first. Add an entry for every change players see.
 // at: ISO time in UTC (shown in each viewer's own time zone); text: ru / uk / en.
 window.RQ_CHANGELOG = [
+  { at: '2026-12-07T19:52Z',
+    ru: '🛠 Калькулятор, по сообщениям игроков: защита от пассивки «Ангел-хранитель» и от «Костра» теперь считается по уровню персонажа, как в игре (на 62 уровне Ангел даёт 1665, а не 1934). У «Парящих кинжалов Дарина» исправлены перепутанные бонусы: +5% к здоровью и +3% к скорости бега. Новый бафф от таланта «Яростный бой»: +1% к защите и скорости бега за каждую единицу Ярости — до 8, с Картой Желудя в доспехе до 9.',
+    uk: '🛠 Калькулятор, за повідомленнями гравців: захист від пасивки «Ангел-хранитель» і від «Багаття» тепер рахується за рівнем персонажа, як у грі (на 62 рівні Ангел дає 1665, а не 1934). У «Парящих кинжалов Дарина» виправлено переплутані бонуси: +5% до здоров’я і +3% до швидкості бігу. Новий баф від таланту «Яростный бой»: +1% до захисту й швидкості бігу за кожну одиницю Люті — до 8, з Картою Жолудя в обладунку до 9.',
+    en: '🛠 Calculator, from players’ reports: the defense from the «Guardian Angel» passive and from «Bonfire» now follows the character’s level, as in the game (at level 62 the Angel gives 1665, not 1934). «Darin’s Floating Daggers» had their two bonuses swapped: now +5% max health and +3% running speed. New buff from the «Furious Fight» talent: +1% defense and running speed per unit of Fury — up to 8, up to 9 with the Acorn Card in the armor.' },
   { at: '2026-12-07T19:40Z',
     ru: '🎁 Розыгрыш: теперь можно участвовать с ником, в котором есть сервер в скобках, например «Ник(Pyros)», и с длинным ником — до 32 символов.',
     uk: '🎁 Розіграш: тепер можна брати участь із ніком, у якому є сервер у дужках, наприклад «Нік(Pyros)», і з довгим ніком — до 32 символів.',

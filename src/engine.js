@@ -408,6 +408,35 @@
     const MULTIPLY_AS_BUFFS = new Set([48]);
     const buffs = new Map();
     for (const b of T.Buff || []) buffs.set(b.Id, { id: b.Id, name: b.Name, maxStack: b.MaxStackCount || 1, level: b.Level ?? 1, classId: b.Class_Id ?? null, cardId: b.Card_Id ?? null, stampId: b.Stamp_Id ?? null, talentId: b.TalentCondition_Id ?? null, guildTalentId: b.GuildCondition_Id ?? null, autoEnabled: !!b.AutoEnabled, inVersion: inVersion(b), imageId: b.Image_Id ?? null, isNegate: !!b.IsNegate, group: b.Group ?? null, bonuses: g(buffBonusRows, b.Id).slice().sort((x, y) => (x.OrderIndex ?? 0) - (y.OrderIndex ?? 0)).map(x => ({ typeId: MULTIPLY_AS_BUFFS.has(b.Id) && x.Type_Id === 11 ? 273 : x.Type_Id, vars: [x.Value] })) });
+    // skill buffs whose number grows with the character's level (2026-12-07, player's report: «Ангел-хранитель» gave 1934
+    // defense on every level, the game gives 1665 on 62). The database holds the 65-level value; these are the game's own
+    // formulas from logic.strg:
+    //   «Ангел-хранитель» (Crusader seal, passive, buffdb 41): round(0.15 * armor_by_level(lv)),
+    //     armor_by_level(lv) = base_lv_function(lv) * 10042.5, base_lv_function(lv) = pow(2.71828, 0.05 * lv) / 20.085
+    //   «Костёр» (Rogue, buffdb 163): round(0.12 * get_normal_stat(lv, 0)), get_normal_stat(lv, 0) = 4 * lv² + 8 * lv + 60
+    const armorByLevel = lv => Math.pow(2.71828, 0.05 * lv) / 20.085 * 10042.5;
+    const LEVEL_BUFFS = {
+      'Ангел-хранитель': { 2: lv => Math.round(0.15 * armorByLevel(lv)) },
+      'Костёр': { 2: lv => Math.round(0.12 * (4 * lv * lv + 8 * lv + 60)) },
+    };
+    // marked here, by the Russian name: the app swaps buff.name for the player's language later (applyGameLang)
+    for (const b of buffs.values()) if (LEVEL_BUFFS[b.name]) b.byLevel = LEVEL_BUFFS[b.name];
+    // a buff's bonuses for a character of this level (the same list as buff.bonuses for buffs that don't depend on it)
+    const buffBonuses = (buff, level) => (buff.byLevel && level > 0
+      ? buff.bonuses.map(x => (buff.byLevel[x.typeId] ? { ...x, vars: [buff.byLevel[x.typeId](level)] } : x))
+      : buff.bonuses);
+    // buffs whose stacks are units of Ярость («Яростный бой», tools/patch-data.mjs 5g): the database limit (8) plus every
+    // «к Ярости» bonus (type 195) of the cards in the gear (Карта Желудя in the armour: 9)
+    for (const b of buffs.values()) if (b.name === 'Яростный бой') b.fury = true;
+    const buffMaxStack = (buff, ch) => {
+      if (!buff.fury) return buff.maxStack;
+      let n = buff.maxStack;
+      for (const e of Object.values(ch.equipment || {})) for (const id of e.cards || []) {
+        const c = id != null && cards.get(id);
+        if (c) for (const b of c.bonuses) if (b.typeId === 195) n += b.variables[0]?.value || 0;
+      }
+      return n;
+    };
     const simpleBonusMap = (rows, key) => { const m = group(rows, key); return id => g(m, id).slice().sort((x, y) => (x.OrderIndex ?? 0) - (y.OrderIndex ?? 0)).map(b => ({ typeId: b.Type_Id, vars: [b.Value] })); };
     const elixirBonuses = simpleBonusMap(T.ElixirBonus, 'Elixir_Id');
     const elixirs = new Map((T.Elixir || []).map(e => [e.Id, { id: e.Id, name: e.Name, isLegacy: !!e.IsLegacy, imageId: e.Image_Id ?? null, bonuses: elixirBonuses(e.Id) }]));
@@ -466,7 +495,7 @@
     const ctx = {
       settings, lastVersion, formulaWarnings, StatType,
       stats, bonusTypes, classes, slots, eqTypes, equipment, cards, stamps, stampVariants, stampColors, talentBranches, talents,
-      auras, buffs, elixirs, consumables, collected, collectedGroups,
+      auras, buffs, buffBonuses, buffMaxStack, elixirs, consumables, collected, collectedGroups,
       genders: T.Gender || [], states: T.State || [], events: (T.Event || []).filter(inVersion), elements: byId(T.Element), races: byId(T.Race),
       ids: { ATTACK, DEFENSE, HP },
       layers, statPriority, bonusTypePriority,
@@ -768,14 +797,15 @@
           for (const { aura, b } of merged.values()) push(b, 'Аура: ' + aura.name);
         }
         if (ch.enableBuffs) {
-          for (const [idStr, stacks] of Object.entries(ch.buffs || {})) {
+          for (let [idStr, stacks] of Object.entries(ch.buffs || {})) {
             const buff = buffs.get(+idStr); if (!buff || !stacks) continue;
+            if (buff.fury) stacks = Math.min(stacks, buffMaxStack(buff, ch));
             let list;
             if (buff.classId != null) {
               if (buff.talentId != null && (!ch.enableTalents || !(ch.talents || []).includes(buff.talentId))) continue;
-              const cand = [...buff.bonuses.map(b => ({ b, p: 0 })), ...(ch.enableTalents ? chosenTalents.flatMap(t => t.bonuses).filter(b => b.buffId === buff.id).map(b => ({ b, p: 1 })) : [])];
+              const cand = [...buffBonuses(buff, ch.level).map(b => ({ b, p: 0 })),...(ch.enableTalents ? chosenTalents.flatMap(t => t.bonuses).filter(b => b.buffId === buff.id).map(b => ({ b, p: 1 })) : [])];
               list = pickByPriority(cand);
-            } else list = buff.bonuses;
+            } else list = buffBonuses(buff, ch.level);
             list.forEach(b => push({ typeId: b.typeId, vars: b.vars.map(v => v * stacks) }, 'Бафф: ' + buff.name));
           }
         }

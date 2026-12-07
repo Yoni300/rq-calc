@@ -1463,16 +1463,17 @@ function renderEffects(el) {
     if (!list.length) continue;
     buffWrap.append(h('h4', null, title));
     for (const b of list) {
-      const stacks = ch.buffs[b.id] || 0;
+      const max = ctx.buffMaxStack(b, ch); // «Яростный бой»: more with Карта Желудя in the gear
+      const stacks = Math.min(ch.buffs[b.id] || 0, max);
       const setStacks = n => changed(c => {
         if (n > 0 && b.group != null) for (const o of ctx.buffs.values()) if (o.group === b.group && o.id !== b.id) delete c.buffs[o.id];
-        if (n > 0) c.buffs[b.id] = clamp(n, 1, b.maxStack); else delete c.buffs[b.id];
+        if (n > 0) c.buffs[b.id] = clamp(n, 1, max); else delete c.buffs[b.id];
       });
-      const stk = b.maxStack > 1 ? h('div', { class: 'stk' }, h('input', { class: 'inp', type: 'number', min: 0, max: b.maxStack, value: stacks, title: T.stacks, onchange: e => setStacks(+e.target.value || 0) })) : h('div');
+      const stk = max > 1 ? h('div', { class: 'stk' }, h('input', { class: 'inp', type: 'number', min: 0, max, value: stacks, title: T.stacks, onchange: e => setStacks(+e.target.value || 0) })) : h('div');
       buffWrap.append(h('div', { class: 'opt' },
-        h('input', { type: 'checkbox', checked: stacks > 0, onchange: e => setStacks(e.target.checked ? (b.maxStack > 1 ? b.maxStack : 1) : 0) }),
+        h('input', { type: 'checkbox', checked: stacks > 0, onchange: e => setStacks(e.target.checked ? max : 0) }),
         img(b.imageId),
-        h('div', null, h('div', { class: 't' }, b.name), h('div', { class: 's' }, bonusesText(b.bonuses, Math.max(1, stacks)))),
+        h('div', null, h('div', { class: 't' }, b.name), h('div', { class: 's' }, bonusesText(ctx.buffBonuses(b, ch.level), Math.max(1, stacks)))),
         stk));
     }
   }
