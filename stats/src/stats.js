@@ -44,8 +44,8 @@ function computeStats(events, start, now, activeMs) {
         const k = nameKey(e.target);
         let f = open.get(k);
         if (f && e.time - f.end > FIGHT_GAP_MS) { closeFight(f); f = null; }
-        if (!f) open.set(k, f = { name: e.target, start: e.time, end: e.time, dmg: 0, hits: 0, killed: false });
-        f.dmg += e.amount; f.hits++; f.end = e.time;
+        if (!f) open.set(k, f = { name: e.target, start: e.time, end: e.time, dmg: 0, hits: 0, max: 0, killed: false });
+        f.dmg += e.amount; f.hits++; f.max = Math.max(f.max, e.amount); f.end = e.time;
         break;
       }
       case 'miss': misses++; break;
@@ -82,8 +82,8 @@ function computeStats(events, start, now, activeMs) {
   const byMob = new Map();
   for (const f of fights) {
     const k = nameKey(f.name);
-    const t = byMob.get(k) || { name: f.name, fights: 0, kills: 0, dmg: 0, last: 0, lastDmg: 0 };
-    t.fights++; t.dmg += f.dmg; if (f.killed) t.kills++;
+    const t = byMob.get(k) || { name: f.name, fights: 0, kills: 0, dmg: 0, last: 0, lastDmg: 0, hits: 0, maxHit: 0 };
+    t.fights++; t.dmg += f.dmg; t.hits += f.hits; t.maxHit = Math.max(t.maxHit, f.max); if (f.killed) t.kills++;
     if (f.end >= t.last) { t.last = f.end; t.lastDmg = f.dmg; }
     byMob.set(k, t);
   }
@@ -143,4 +143,52 @@ function computeStats(events, start, now, activeMs) {
   };
 }
 
-module.exports = { computeStats };
+// The damage chart of one mob's fight (the overlay's «Графік урону»): the mob's fights, split as computeStats does
+// (a kill or 60 s without a hit ends one), and the hits and misses of the chosen one.
+// sel: { name, start } — start null / missing: the newest fight (the chart follows the fight going on).
+// → null when that mob has no fight. Times in hits / misses are ms from the fight's start.
+const DETAIL_FIGHTS = 100;
+const DETAIL_HITS = 20_000;
+function fightDetail(events, sel, now) {
+  if (!sel || !sel.name) return null;
+  const key = nameKey(sel.name);
+  const fights = [];
+  let f = null;
+  for (const e of events) {
+    if (e.type === 'dmg') {
+      if (nameKey(e.target) !== key) continue;
+      if (f && e.time - f.end > FIGHT_GAP_MS) { fights.push(f); f = null; }
+      if (!f) f = { name: e.target, start: e.time, end: e.time, dmg: 0, hits: [], misses: [], killed: false };
+      f.dmg += e.amount; f.hits.push([e.time, e.amount]); f.end = e.time;
+    } else if (e.type === 'miss') {
+      if (f && nameKey(e.target) === key && e.time - f.end <= FIGHT_GAP_MS) f.misses.push(e.time);
+    } else if (e.type === 'kill') {
+      if (f && nameKey(e.mob) === key) { f.killed = true; f.end = Math.max(f.end, e.time); fights.push(f); f = null; }
+    }
+  }
+  if (f) fights.push(f);
+  if (!fights.length) return null;
+  const n = fights.length;
+  let idx = n - 1;
+  if (sel.start != null) {
+    idx = fights.findIndex((x) => x.start === sel.start);
+    // the start moved a little (the exact file lines came after the screen ones): the fight it falls in, else the nearest
+    if (idx < 0) idx = fights.findIndex((x) => sel.start >= x.start - 5000 && sel.start <= x.end);
+    if (idx < 0) {
+      idx = 0;
+      for (let i = 1; i < n; i++) if (Math.abs(fights[i].start - sel.start) < Math.abs(fights[idx].start - sel.start)) idx = i;
+    }
+  }
+  const lo = Math.max(0, Math.min(idx - DETAIL_FIGHTS / 2, n - DETAIL_FIGHTS));
+  const hi = Math.min(n, lo + DETAIL_FIGHTS);
+  const c = fights[idx];
+  return {
+    name: c.name, follow: sel.start == null, index: idx - lo, first: lo, total: n,
+    fights: fights.slice(lo, hi).map((x) => ({ start: x.start, end: x.end, dmg: x.dmg, hits: x.hits.length, killed: x.killed })),
+    start: c.start, end: c.end, dmg: c.dmg, killed: c.killed, active: !c.killed && now - c.end <= FIGHT_GAP_MS,
+    hits: c.hits.slice(-DETAIL_HITS).map(([t, a]) => [t - c.start, a]),
+    misses: c.misses.slice(-DETAIL_HITS).map((t) => t - c.start),
+  };
+}
+
+module.exports = { computeStats, fightDetail };

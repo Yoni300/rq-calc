@@ -11,9 +11,9 @@ const readline = require('readline');
 const { ScreenTracker } = require('./src/screen-tracker');
 const { LogWatcher, findChatlogsDir } = require('./src/log-watcher');
 const { mergeSources, exactUntil } = require('./src/merge');
-const { computeStats } = require('./src/stats');
+const { computeStats, fightDetail } = require('./src/stats');
 const { parseChatLog } = require('./src/parser');
-const { mobIcon, mobHp, itemIcon, fixScreenEvent, snapMob } = require('./icons');
+const { mobIcon, mobHp, itemIcon, fixScreenEvent, snapMob, isKnownMob } = require('./icons');
 const { parseTargetFrame, parseHp, hpRect, agrees } = require('./src/target-frame');
 const { lev } = require('../card-match');
 // a fight's mob: its picture and full HP, so the overlay shows the share of the HP you took off
@@ -32,10 +32,56 @@ function seenHp(n) {
   }
   return best ? best.hp : null;
 }
-// HP: from the game's target frame, else typed in the overlay, else the wiki's
-const withMob = f => {
+// HP: from the game's target frame, else typed in the overlay, else the wiki's. The wiki is old for some mobs (Воко:
+// 118,7 mln there, over 200 mln in the game): a fight the mob lived through with more of your damage than that HP,
+// even without your biggest hit (that one may be an overkill), shows it: hpStale, no HP, the wiki's in hpWiki
+const staleMobs = fights => new Set(fights.filter(f => !f.killed && !seenHp(f.name) && !userHp(f.name) && mobHp(f.name) && f.dmg - f.max > mobHp(f.name)).map(f => hpKey(f.name)));
+const withMob = (stale) => f => {
   const game = seenHp(f.name), own = userHp(f.name);
-  return { ...f, icon: mobIcon(f.name), hp: game || own || mobHp(f.name), hpOwn: !game && !!own, hpGame: !!game };
+  const isStale = !game && !own && stale.has(hpKey(f.name));
+  const o = { ...f, icon: mobIcon(f.name), hp: game || own || (isStale ? null : mobHp(f.name)), hpOwn: !game && !!own, hpGame: !!game };
+  if (isStale) { o.hpStale = true; o.hpWiki = mobHp(f.name); }
+  return o;
+};
+// Screen names the OCR read a little off («ЛЛанекен» for «Манекен») that no mob list knows (training dummies, mobs
+// newer than the wiki): each goes to a close name the session has more trust in — a known mob, a name from the chat
+// files (exact), or one read on the screen more often. { name as read: the right one }
+const mobName = e => ((e.type === 'dmg' ? e.target : e.type === 'kill' ? e.mob : null) || null);
+function screenNameFixes(events) {
+  const seen = new Map();
+  for (const e of events) {
+    const n = mobName(e);
+    if (!n) continue;
+    let s = seen.get(n);
+    if (!s) seen.set(n, (s = { name: n, flat: hpKey(n).replace(/ /g, ''), count: 0, trusted: isKnownMob(n) }));
+    s.count++;
+    if (e.src !== 'screen') s.trusted = true;
+  }
+  const all = [...seen.values()], fixes = new Map();
+  for (const a of all) {
+    if (a.trusted || !a.flat) continue;
+    let best = null;
+    for (const b of all) {
+      if (b === a || !(b.trusted || b.count > a.count) || !b.flat) continue;
+      if (Math.abs(a.flat.length - b.flat.length) > Math.max(2, Math.floor(a.flat.length * 35 / 100))) continue;
+      const score = 1 - lev(a.flat, b.flat) / Math.max(a.flat.length, b.flat.length);
+      if (score >= 0.75 && (!best || score > best.score)) best = { b, score };
+    }
+    if (best) fixes.set(a.name, best.b.name);
+  }
+  // a chain (a -> b -> c, b itself less trusted): every name goes to the end of it
+  const first = new Map(fixes);
+  for (const [k, v0] of fixes) {
+    let v = v0;
+    for (let i = 0; i < 4; i++) { const n = first.get(v); if (n == null || n === k) break; v = n; }
+    fixes.set(k, v);
+  }
+  return fixes;
+}
+const fixName = fixes => e => {
+  const to = fixes.size && mobName(e) ? fixes.get(mobName(e)) : null;
+  if (!to) return e;
+  return e.type === 'dmg' ? { ...e, target: to } : { ...e, mob: to };
 };
 
 const OVERLAY_W = 410;
@@ -67,15 +113,27 @@ function saveConfig() {
 
 // ---------- session: survives closing the overlay and the app; time while it was off is not counted ----------
 // pauses: [{ from, to }] (to = null while paused): their time is not counted and nothing that happened then counts
-let sessionStart = Date.now(), closedMs = 0, screenEvents = [], pauses = [], paused = false;
+// closed: [{ from, to }] when the app was off (closedMs is their sum): the files still hold what happened then, it is left out
+let sessionStart = Date.now(), closedMs = 0, screenEvents = [], pauses = [], paused = false, closed = [];
 const pausedMs = now => pauses.reduce((sum, p) => sum + Math.max(0, Math.min(p.to ?? now, now) - p.from), 0);
 const inPause = t => pauses.some(p => t >= p.from && t < (p.to ?? Infinity));
+const inClosed = t => { let lo = 0, hi = closed.length; while (lo < hi) { const m = (lo + hi) >> 1; if (closed[m].from <= t) lo = m + 1; else hi = m; } return lo > 0 && t < closed[lo - 1].to; };
 function loadSession() {
   try {
     const s = JSON.parse(fs.readFileSync(sessionPath(), 'utf8'));
     if (typeof s.start !== 'number' || !Array.isArray(s.screenEvents)) return;
     sessionStart = s.start;
-    closedMs = (s.closedMs || 0) + Math.max(0, Date.now() - (s.lastSeen || Date.now()));
+    const now = Date.now(), lastSeen = s.lastSeen || now, closedBefore = Math.max(0, s.closedMs || 0);
+    closedMs = closedBefore + Math.max(0, now - lastSeen);
+    closed = Array.isArray(s.closed) ? s.closed.filter(p => p && typeof p.from === 'number' && typeof p.to === 'number' && p.to > p.from).map(p => ({ from: p.from, to: p.to })) : [];
+    // a session.json written before the intervals were kept: only the sum is known, so the open time is taken to be
+    // the last part before lastSeen (closed = from the start up to there)
+    if (!closed.length && closedBefore > 0) {
+      const to = lastSeen - Math.max(0, lastSeen - sessionStart - closedBefore);
+      if (to > sessionStart) closed.push({ from: sessionStart, to });
+    }
+    if (now - lastSeen > 0) closed.push({ from: lastSeen, to: now });
+    closed.sort((a, b) => a.from - b.from);
     screenEvents = s.screenEvents.filter(e => e && typeof e.time === 'number' && e.time >= sessionStart);
     pauses = Array.isArray(s.pauses) ? s.pauses.filter(p => p && typeof p.from === 'number') : [];
     paused = !!s.paused;
@@ -85,14 +143,14 @@ function loadSession() {
   } catch { /* no saved session: a new one */ }
 }
 function saveSession() {
-  const data = JSON.stringify({ version: 1, start: sessionStart, closedMs, lastSeen: Date.now(), screenEvents, pauses, paused });
+  const data = JSON.stringify({ version: 1, start: sessionStart, closedMs, lastSeen: Date.now(), screenEvents, pauses, paused, ...(closed.length ? { closed } : {}) });
   try {
     fs.mkdirSync(dataDir(), { recursive: true });
     fs.writeFileSync(sessionPath() + '.tmp', data);
     fs.renameSync(sessionPath() + '.tmp', sessionPath());
   } catch (err) { console.error('[stats] session save failed', err); }
 }
-function newSession() { sessionStart = Date.now(); closedMs = 0; screenEvents = []; pauses = []; paused = false; saveSession(); }
+function newSession() { sessionStart = Date.now(); closedMs = 0; screenEvents = []; pauses = []; paused = false; closed = []; saveSession(); }
 function setPaused(v) {
   if (v === paused) return;
   const now = Date.now();
@@ -158,7 +216,8 @@ function importFile(file) {
     const s = computeStats(part, start, end, end - start);
     for (const m of s.mobs) m.icon = mobIcon(m.name);
     for (const i of s.items) i.icon = itemIcon(i.name);
-    s.fights = s.fights.map(withMob); s.targets = s.targets.map(withMob);
+    const stale = staleMobs(s.fights);
+    s.fights = s.fights.map(withMob(stale)); s.targets = s.targets.map(withMob(stale));
     const a = new Date(start), b = new Date(end);
     const name = `${t.name} ${p2(a.getDate())}.${p2(a.getMonth() + 1)} ${hm(a)}–${a.toDateString() === b.toDateString() ? '' : p2(b.getDate()) + '.' + p2(b.getMonth() + 1) + ' '}${hm(b)}`;
     entries.push({ ...sessionEntry(s, name), source: 'chat', file: path.basename(file), importKey: `${start}-${end}` });
@@ -195,6 +254,8 @@ let on = false, lang = 'ru', onChange = () => {};
 let overlay = null, calib = null, ocr = null, ocrStopping = false, watcher = null, dragFrom = null, timers = [];
 let tocr = {}, tocrStopping = false, calibKind = 'chat', lastFrames = {}, lastFrame = null, frameAt = 0;
 let lastHit = null; // the latest target hit, from the chat on the screen: { name, at }
+// the overlay's damage chart: whose fight it shows ({ name, start }; start null = the newest one), null = closed
+let detailSel = null, lastEvents = [];
 
 // ---------- screen reading ----------
 function stopOcr() {
@@ -347,12 +408,15 @@ function startWatcher() {
 function current() {
   const now = Date.now();
   screenEvents = screenEvents.filter(e => e.time >= sessionStart);
-  const events = mergeSources({ ...files, screen: screenEvents, start: sessionStart }).filter(e => !inPause(e.time));
+  const merged = mergeSources({ ...files, screen: screenEvents, start: sessionStart }).filter(e => !inPause(e.time) && !inClosed(e.time));
+  const events = merged.map(fixName(screenNameFixes(merged)));
+  lastEvents = events;
   const s = computeStats(events, sessionStart, now, Math.max(0, now - sessionStart - closedMs - pausedMs(now)));
   // pictures (paths inside data/) for the lists
   for (const m of s.mobs) m.icon = mobIcon(m.name);
   for (const i of s.items) i.icon = itemIcon(i.name);
-  s.fights = s.fights.map(withMob); s.targets = s.targets.map(withMob);
+  const stale = staleMobs(s.fights);
+  s.fights = s.fights.map(withMob(stale)); s.targets = s.targets.map(withMob(stale));
   return s;
 }
 function pushSnapshot() {
@@ -367,6 +431,7 @@ function pushSnapshot() {
     targetRegion: Object.keys(targetRegions()).length > 0,
   };
   snap.frame = lastFrame && now - frameAt < 3000 ? lastFrame : null;
+  snap.detail = detailSel ? fightDetail(lastEvents, detailSel, now) : null;
   overlay.webContents.send('snapshot', snap);
 }
 
@@ -444,6 +509,11 @@ ipcMain.on('overlay:action', (_e, name) => {
   else if (name === 'pause') { setPaused(!paused); pushSnapshot(); onChange(); }
   else if (name === 'quit') { stop(); onChange(); } // the overlay's ✕: off, the tool page shows it
 });
+// the damage chart: which fight (null = the chart is closed)
+ipcMain.on('overlay:detail', (_e, sel) => {
+  detailSel = sel && sel.name ? { name: String(sel.name), start: Number.isFinite(sel.start) ? sel.start : null } : null;
+  pushSnapshot();
+});
 // the overlay's «save» with the name typed there
 ipcMain.on('overlay:save', (_e, name) => { saveCurrent(name); onChange(); });
 // the HP typed for a mob in the overlay; 0 / empty = back to the wiki's
@@ -494,6 +564,7 @@ function start(opts = {}) {
 function stop() {
   if (!on) return;
   on = false;
+  detailSel = null;
   saveSession();
   for (const t of timers) clearInterval(t);
   timers = [];

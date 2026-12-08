@@ -106,4 +106,6 @@ function snapMob(name) {
   return m && m.score >= 0.75 ? m.name : knownPrefix(x.mobNames, name) || name;
 }
 
-module.exports = { mobIcon, mobHp, itemIcon, fixScreenEvent, snapMob };
+// a name the mob list knows (the wiki's)
+const isKnownMob = n => index().mobNames.has(bnorm(n));
+module.exports = { mobIcon, mobHp, itemIcon, fixScreenEvent, snapMob, isKnownMob };

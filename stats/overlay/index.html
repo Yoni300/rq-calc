@@ -82,11 +82,10 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
 .savedmsg { padding: 6px 12px; font-size: 12px; color: #a6e88e; background: rgba(134, 212, 109, .07); border-bottom: 1px solid var(--line); }
 
 /* ---------- top numbers ---------- */
-.hud { display: flex; margin-left: -1px; }
-.tile { position: relative; flex: 1 1 0; padding: 9px 12px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; border-left: 1px solid var(--line); overflow: hidden; }
+.tile { position: relative; height: 100%; padding: 9px 12px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow: hidden; }
 .lbl { position: relative; display: flex; align-items: center; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); white-space: nowrap; }
 .val { position: relative; font-weight: 700; font-size: 21px; line-height: 1.15; white-space: nowrap; text-shadow: 0 1px 0 #000; }
-.t-dps .val { color: var(--dmg); } .t-gold .val { color: var(--gold); } .t-exp .val { color: var(--exp); }
+.t-dps .val { color: var(--dmg); }
 .sub:empty { display: none; }
 .sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 /* the DPS sparkline lies under the number, along the bottom of the tile */
@@ -95,26 +94,37 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
 .spark .ln { fill: none; stroke: var(--dmg); stroke-width: 1.3; opacity: .75; vector-effect: non-scaling-stroke; }
 .spark .ar { fill: url(#gSpark); }
 
-.strip { display: flex; margin-left: -1px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(0, 0, 0, .18); }
-.strip > .it { flex: 1 1 0; min-width: 0; border-left: 1px solid var(--line); }
-.mini { padding: 6px 12px 7px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.hud > .it { flex: 1 1 0; min-width: 0; display: flex; }
-.hud > .it > .tile { flex: 1 1 auto; }
-/* ---------- the layout (stats overlay keeps it in localStorage rqs.layout) ---------- */
-.lay { display: flex; flex-direction: column; }
-.it { position: relative; min-width: 0; }
+.mini { height: 100%; padding: 6px 12px 7px; display: flex; flex-direction: column; gap: 1px; min-width: 0; background: rgba(0, 0, 0, .18); }
+.mini span { display: flex; align-items: center; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.mini b { font-size: 15px; font-weight: 700; white-space: nowrap; }
+/* ---------- the layout (localStorage rqs.layout): a grid of 6 columns, each block spans 2..6 of them and can have
+   its own height; the blocks follow each other row by row. Lines between the blocks: every block has a right and a
+   bottom one, the grid is 1px wider than the panel so the right one of the last column is cut off. ---------- */
+.lay { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-right: -1px; }
+.it { position: relative; min-width: 0; grid-column: span 6; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .wb { padding: 8px 10px; }
-.it.k-wide + .it.k-wide > .wb { padding-top: 2px; }
-.strip + .it.k-wide > .wb, .hud + .it.k-wide > .wb { padding-top: 8px; }
 .tabsblk .pane { display: flex; flex-direction: column; gap: 8px; }
 .tabsblk .pane > .stats { padding: 0; }
 .blk .stats { padding: 0; }
 .fights { margin-bottom: 0 !important; }
-.strip span { display: flex; align-items: center; font-size: 11px; color: var(--muted); white-space: nowrap; }
-.strip b { font-size: 15px; font-weight: 700; }
+/* a block with its own height: its list (or chart, or the tab's content) takes what is left */
+.it.fixh { display: flex; flex-direction: column; overflow: hidden; }
+.it.fixh > .wb, .it.fixh > .tabsblk, .it.fixh > .feed { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.it.fixh .wb > [data-b], .it.fixh .pane > [data-b]:only-child { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.it.fixh .list { max-height: none; flex: 1 1 auto; min-height: 0; }
+.it.fixh .chart svg { flex: 1 1 auto; height: auto; min-height: 24px; }
+.it.fixh .tabsblk .pane { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.it.fixh .feed ol { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+/* the size handle (edit mode): width in columns, height in px; double-click = the size as it was */
+.rz { display: none; position: absolute; right: 1px; bottom: 1px; width: 15px; height: 15px; z-index: 6; cursor: nwse-resize; border-radius: 0 0 4px 0; background: linear-gradient(135deg, transparent 45%, var(--accent) 45%, var(--accent) 55%, transparent 55%, transparent 70%, var(--accent) 70%); opacity: .85; touch-action: none; }
+.rz.wonly { cursor: ew-resize; }
+.rz:hover { opacity: 1; filter: brightness(1.2); }
+.ov.editing .rz { display: block; }
+.szl { position: absolute; right: 19px; bottom: 2px; z-index: 6; font: 700 10px var(--f-body); color: var(--on-gold); background: var(--gold-2); border-radius: 3px; padding: 0 5px; line-height: 14px; pointer-events: none; }
+.ov.editing .it.sizing { outline: 1px solid var(--accent); }
 
 /* the current target: how much of its HP your hits took off */
-.tgt { display: flex; align-items: center; gap: 10px; padding: 7px 12px 8px; border-bottom: 1px solid var(--line); background: rgba(0, 0, 0, .14); }
+.tgt { display: flex; align-items: center; gap: 10px; padding: 7px 12px 8px; background: rgba(0, 0, 0, .14); }
 .tgt .pic { width: 28px; height: 28px; }
 .tg-main { flex: 1; min-width: 0; }
 .tg-top { display: flex; align-items: baseline; gap: 8px; }
@@ -138,10 +148,13 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
 .f-grid .fd { text-align: right; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .f-grid .ok { color: var(--heal); font-size: 11px; margin-left: 4px; }
 .f-grid .fn { color: var(--dim); font-size: 11px; font-weight: 600; margin-left: 5px; }
+/* under the mob's name: how many hits, the average and the biggest one */
+.f-grid .fh { display: block; font-size: 11px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.f-grid .fh b { color: var(--muted); font-weight: 600; }
+.f-grid .ct.stale { color: var(--dim); cursor: help; }
 
 /* collapsed: the numbers and the current target only */
 .ov.compact .it.k-wide:not([data-b="target"]) { display: none; }
-.ov.compact .strip { border-bottom: 0; }
 /* the edit mode: drag a block, ✕ removes it */
 .eb { display: none; position: absolute; top: -1px; right: 4px; z-index: 5; align-items: center; gap: 3px; pointer-events: auto; }
 .ov.editing .eb { display: flex; }
@@ -184,6 +197,7 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
 .opts label:hover { color: var(--gold-hi); }
 .opts input, .alpha input { accent-color: var(--gold-2); margin: 0; }
 .alpha input { flex: 1; }
+.alpha output { min-width: 44px; text-align: right; font-size: 12px; color: var(--muted); }
 .done { margin-top: 16px; font: inherit; font-weight: 700; color: var(--on-gold); background: linear-gradient(180deg, var(--p1), var(--gold-2) 55%, var(--p3)); border: 1px solid var(--p-border); border-radius: 6px; padding: 6px 18px; cursor: pointer; text-shadow: 0 1px 0 rgba(255, 240, 200, .4); }
 .done:hover { filter: brightness(1.07); box-shadow: 0 0 14px rgba(230, 184, 92, .35); }
 /* language: a segmented switch like in RQ Tools */
@@ -234,7 +248,8 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
 .empty { padding: 18px 12px; color: var(--dim); font-size: 12.5px; line-height: 1.45; text-align: center; }
 
 /* ---------- combat ---------- */
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 0 12px; }
+/* 3 in a row; a narrow block puts fewer in a row */
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(96px, calc((100% - 12px) / 3)), 1fr)); gap: 6px; padding: 0 0 12px; }
 .st { min-width: 0; padding: 7px 9px 8px; border: 1px solid var(--line); border-radius: 7px; background: rgba(0, 0, 0, .2); }
 .st .k { display: flex; align-items: center; font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .st .v { font-size: 16px; font-weight: 700; white-space: nowrap; margin-top: 1px; }
@@ -249,12 +264,65 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
 .chart-x { display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); margin-top: 4px; }
 
 /* ---------- last events ---------- */
-.feed { border-top: 1px solid var(--line-2); border-bottom: 1px solid transparent; padding: 8px 12px 10px; background: rgba(0, 0, 0, .25); }
+.feed { padding: 8px 12px 10px; background: rgba(0, 0, 0, .25); }
 .feed-h { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--dim); margin: 0 0 5px; }
 .feed ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; min-height: 84px; justify-content: flex-end; font-size: 12.5px; }
 .feed li { overflow-wrap: anywhere; line-height: 1.3; }
 .feed .t { font-size: 11px; color: var(--dim); margin-right: 7px; }
 .e-kill, .e-level { color: var(--exp); } .e-item { color: var(--pick); } .e-gold { color: var(--gold); } .e-recv { color: var(--recv); } .e-heal { color: var(--heal); }
+
+/* ---------- the damage chart of one fight («Графік урону»): opened from «Урон по цілях» or the target bar ---------- */
+.ov.dc-open .lay, .ov.dc-open .edbar, .ov.dc-open .settings { display: none !important; }
+.dc { padding: 8px 10px 10px; }
+.dc-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.dc-top .pic { width: 28px; height: 28px; }
+.dc-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dc-title b { font-family: var(--f-display); font-size: 15.5px; color: var(--gold-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 #000; }
+.dc-title small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc-title small .tg-on { color: var(--recv); } .dc-title small .tg-done { color: var(--heal); }
+.dc-nav { display: flex; align-items: center; gap: 2px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.dc-nav .ib:disabled { opacity: .3; cursor: default; background: transparent; border-color: transparent; color: var(--muted); }
+#dcLive { font-size: 10px; padding: 0 7px; }
+#dcLive.on { color: var(--recv); border-color: rgba(255, 90, 79, .5); background: rgba(255, 90, 79, .08); }
+.dc-body { display: flex; gap: 10px; }
+.dc-side { flex: 0 0 178px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.dc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.dc .chips { padding: 0; gap: 4px; flex-wrap: nowrap; }
+.dc .chips .chip { flex: 1; justify-content: center; padding: 3px 6px; white-space: nowrap; }
+.dc-sec h5 { margin: 4px 0 2px; padding-bottom: 2px; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border-bottom: 1px solid var(--line); }
+.dc-r { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12px; color: var(--muted); line-height: 1.55; white-space: nowrap; }
+.dc-r b { color: var(--fg); font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.dc-r b small { color: var(--muted); font-weight: 600; }
+/* the lines on / off: pills with the line's colour, they are the legend too */
+.dc-opts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.dc-tg { display: inline-flex; align-items: center; gap: 5px; font: 600 11px var(--f-body); padding: 2px 8px 2px 6px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  color: var(--dim); background: rgba(0, 0, 0, .3); border: 1px solid var(--line); }
+.dc-tg i { width: 12px; height: 3px; border-radius: 2px; background: currentColor; opacity: .35; flex: none; }
+.dc-tg i.dash { background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px); }
+.dc-tg i.dot { width: 6px; height: 6px; border-radius: 50%; }
+.dc-tg:hover { color: var(--muted); border-color: var(--line-2); }
+.dc-tg[aria-pressed="true"] { color: var(--fg); border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, rgba(0, 0, 0, .35)); }
+.dc-tg[aria-pressed="true"] i { background: var(--c); opacity: 1; }
+.dc-tg[aria-pressed="true"] i.dash { background: repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 5px); }
+.dc-tg:disabled { opacity: .35; cursor: default; }
+.dc-read { height: 18px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.dc-read b { color: var(--dmg); }
+.dc-plot { position: relative; height: 290px; border: 1px solid var(--line); border-radius: 7px; background: rgba(0, 0, 0, .28); overflow: hidden; }
+.dc-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+.dc-plot .ax { fill: var(--dim); font: 10px var(--f-body); }
+.dc-plot .lt { font: 700 10px var(--f-body); }
+.dc-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: var(--muted); font-size: 12.5px; pointer-events: none; }
+/* the window could not be widened (narrow panel): the numbers above the chart, in three columns */
+.dc.narrow .dc-body { flex-direction: column; }
+.dc.narrow .dc-side { flex: none; }
+.dc.narrow .dc-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; }
+.dc.narrow .dc-r { font-size: 11.5px; }
+.dc.narrow .dc-plot { height: 230px; }
+/* the rows that open the chart */
+#fightList .row.clk { cursor: pointer; }
+#fightList .row.clk:hover { background: rgba(230, 184, 92, .08); }
+#tgt.clk .tg-name, #tgt.clk #tgPic { cursor: pointer; }
+#tgt.clk .tg-name:hover { color: var(--gold-hi); text-decoration: underline dotted; }
 
 /* «show me the chat» and other notes under the title */
 .hint { padding: 9px 12px 10px 13px; font-size: 12.5px; color: #f0c674; line-height: 1.45; background: rgba(230, 184, 92, .07); border-bottom: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--accent); }
@@ -310,6 +378,8 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     <div class="set-btns"><button class="ebtn" id="bLayout" data-i18n="edStart"></button><button class="ebtn" id="bCalT" data-i18n="calTarget"></button><button class="ebtn" id="bCalB" data-i18n="calBoss"></button></div>
     <h4 data-i18n="alpha"></h4>
     <label class="alpha" for="alpha"><input type="range" id="alpha" min="40" max="100" step="2"></label>
+    <div id="widthSet" hidden><h4 data-i18n="width"></h4>
+    <label class="alpha" for="width"><input type="range" id="width" min="320" max="760" step="10"><output id="widthV"></output></label></div>
     <button class="done" id="bDone" data-i18n="done"></button>
   </div>
 
@@ -321,12 +391,29 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     <button class="done" id="edDone" data-i18n="edDone"></button>
   </div>
 
+  <div class="dc" id="dc" hidden>
+    <div class="dc-top">
+      <button class="ib" id="dcBack"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button>
+      <span id="dcPic"></span>
+      <div class="dc-title"><b id="dcName"></b><small id="dcWhen"></small></div>
+      <div class="dc-nav"><button class="ib" id="dcPrev">‹</button><span id="dcIdx"></span><button class="ib" id="dcNext">›</button><button class="ib" id="dcLive">●</button></div>
+    </div>
+    <div class="dc-body">
+      <aside class="dc-side">
+        <div class="chips" id="dcModes"><button class="chip" data-mode="time" data-i18n="dcTime"></button><button class="chip" data-mode="hit" data-i18n="dcHit"></button></div>
+        <div class="dc-sum" id="dcSum"></div>
+        <div class="dc-opts" id="dcOpts"></div>
+      </aside>
+      <div class="dc-main">
+        <div class="dc-read" id="dcRead"></div>
+        <div class="dc-plot" id="dcPlot"><svg id="dcSvg"></svg><div class="dc-empty" id="dcEmpty" hidden></div></div>
+      </div>
+    </div>
+  </div>
   <!-- every block lives here until the layout puts it in place (the ids stay unique: each block is shown once) -->
   <div id="blocks" hidden>
     <div class="tile t-dps" data-b="dps"><span class="lbl"><img class="ic" src="icons/sword.png" alt="">DPS</span><span class="val" id="vDps">0</span>
       <svg class="spark" viewBox="0 0 100 20" preserveAspectRatio="none"><path class="ar" id="spA"></path><path class="ln" id="spL"></path></svg></div>
-    <div class="tile t-gold" data-b="gold"><span class="lbl"><img class="ic" src="icons/gold.png" alt=""><span data-i18n="gold"></span></span><span class="val" id="vGold">0</span><span class="sub"></span></div>
-    <div class="tile t-exp" data-b="exp"><span class="lbl"><img class="ic" src="icons/exp.png" alt=""><span data-i18n="exp"></span></span><span class="val" id="vExp">0</span><span class="sub"></span></div>
     <div class="mini" data-b="kills"><span><img class="ic" src="icons/kills.png" alt=""><span data-i18n="kills"></span></span><b id="vKills">0</b></div>
     <div class="mini" data-b="items"><span><img class="ic" src="icons/loot.png" alt=""><span data-i18n="items"></span></span><b id="vItems">0</b></div>
     <div class="mini" data-b="level"><span><img class="ic" src="icons/level.png" alt=""><span data-i18n="level"></span></span><b id="vLvl">—</b></div>
@@ -408,6 +495,7 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
   // a mob / item picture from data/ (RQ Tools); hidden if the file is missing
   const pic = (p, mob) => p ? '<img class="pic' + (mob ? ' mob' : '') + '" src="../../data/' + esc(p) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '';
   const FEED_IMG = { kill: img('kills'), item: img('loot'), gold: img('gold'), level: img('level'), heal: img('heal'), recv: img('shield') };
+  const staleTip = (m) => T.hpStaleTip.replace('{hp}', fmt(m.hpWiki));
 
   let S = null;
   let cat = 'all';
@@ -481,6 +569,13 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
   $('alpha').value = alpha;
   ov.style.setProperty('--a', alpha / 100);
   $('alpha').addEventListener('input', (e) => { ov.style.setProperty('--a', e.target.value / 100); store.set('alpha', e.target.value); });
+  // the panel's width (the window's, CSS px): only where the window can be widened (RQ Tools on Tauri)
+  const W_DEF = 410, W_MIN = 320, W_MAX = 760;
+  let panelW = Math.max(W_MIN, Math.min(W_MAX, Number(store.get('width', String(W_DEF))) || W_DEF));
+  const canWidth = !!(window.rq && window.rq.canWidth);
+  $('widthSet').hidden = !canWidth;
+  $('width').value = panelW; $('widthV').textContent = panelW + ' px';
+  $('width').addEventListener('input', (e) => { panelW = Number(e.target.value); $('widthV').textContent = panelW + ' px'; store.set('width', String(panelW)); sendSize(); });
   const openSettings = (on) => { ov.classList.toggle('set-open', on); $('settings').hidden = !on; $('bSet').classList.toggle('on', on); };
   $('bSet').onclick = () => openSettings(!ov.classList.contains('set-open'));
   $('bDone').onclick = () => openSettings(false);
@@ -500,12 +595,13 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     render();
   }
 
-  // ----- the layout: blocks in a column; small numbers stand side by side (3 in a row); the «tabs» block shows
-  // one tab at a time, each tab one or more blocks. Each block is shown once. Saved in rqs.layout. -----
+  // ----- the layout: a grid of 6 columns; every block spans 2..6 of them (w) and may have its own height (h, px; 0 =
+  // as tall as its content; only blocks with a list or a chart). The «tabs» block shows one tab at a time, each tab one
+  // or more blocks. Each block is shown once. Saved in rqs.layout: { v: 2, items: [{ b, w, h }], tabs: [[b, ...]] }.
+  // Version 1 was { stack: [b], tabs } with small numbers 3 in a row. -----
+  const COLS = 6, MIN_W = 2, MIN_H = 60;
   const BLOCKS = {
     dps: { kind: 'tile', label: () => 'DPS', icon: 'sword' },
-    gold: { kind: 'tile', label: () => T.gold, icon: 'gold' },
-    exp: { kind: 'tile', label: () => T.exp, icon: 'exp' },
     kills: { kind: 'mini', label: () => T.kills, icon: 'kills' },
     items: { kind: 'mini', label: () => T.items, icon: 'loot' },
     level: { kind: 'mini', label: () => T.level, icon: 'level' },
@@ -518,15 +614,40 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     feed: { kind: 'wide', label: () => T.optFeed, tab: () => T.tabFeed, icon: 'kills', bare: true },
     tabs: { kind: 'wide', label: () => T.blkTabs, icon: 'loot', bare: true },
   };
-  // as the overlay looked before: numbers, the target, tabs «Мобы / Лут / Бой», the last events
-  const DEFAULT_LAYOUT = { stack: ['dps', 'gold', 'exp', 'kills', 'items', 'level', 'target', 'tabs', 'feed'], tabs: [['mobs'], ['loot'], ['cstats', 'fights', 'chart']] };
+  // blocks that can be given a height (a list or a chart inside)
+  const TALL = new Set(['mobs', 'loot', 'fights', 'chart', 'feed', 'tabs']);
+  // as the overlay looks by default: DPS, the small numbers, the target, tabs «Мобы / Лут / Бой», the last events
+  const DEFAULT_LAYOUT = {
+    v: 2,
+    items: [{ b: 'dps', w: 6 }, { b: 'kills', w: 2 }, { b: 'items', w: 2 }, { b: 'level', w: 2 }, { b: 'target', w: 6 }, { b: 'tabs', w: 6 }, { b: 'feed', w: 6 }],
+    tabs: [['mobs'], ['loot'], ['cstats', 'fights', 'chart']],
+  };
+  const defaultW = (b) => { const d = DEFAULT_LAYOUT.items.find((x) => x.b === b); return d ? d.w : BLOCKS[b].kind === 'wide' ? COLS : MIN_W; };
+  const clampW = (w) => Math.max(MIN_W, Math.min(COLS, Math.round(Number(w) || COLS)));
+  const clampH = (h) => { const v = Math.round(Number(h) || 0); return v >= MIN_H ? Math.min(v, 1600) : 0; };
   const clone = (o) => JSON.parse(JSON.stringify(o));
+  // version 1: small numbers of one kind stood side by side, 3 in a row, sharing the width
+  function fromV1(L) {
+    const stack = (Array.isArray(L.stack) ? L.stack : []).filter((b) => BLOCKS[b]);
+    const items = [];
+    for (let i = 0; i < stack.length;) {
+      const k = BLOCKS[stack[i]].kind;
+      if (k === 'wide') { items.push({ b: stack[i], w: COLS }); i++; continue; }
+      let j = i;
+      while (j < stack.length && BLOCKS[stack[j]].kind === k && j - i < 3) j++;
+      for (let x = i; x < j; x++) items.push({ b: stack[x], w: COLS / (j - i) });
+      i = j;
+    }
+    return { v: 2, items, tabs: L.tabs };
+  }
   function cleanLayout(L) {
+    if (L && !Array.isArray(L.items) && Array.isArray(L.stack)) L = fromV1(L);
     const seen = new Set();
     const ok = (b) => !!BLOCKS[b] && !seen.has(b) && (seen.add(b), true);
-    const stack = (Array.isArray(L && L.stack) ? L.stack : []).filter(ok);
+    const items = (Array.isArray(L && L.items) ? L.items : []).filter((x) => x && ok(x.b))
+      .map((x) => ({ b: x.b, w: clampW(x.w), h: TALL.has(x.b) ? clampH(x.h) : 0 }));
     const tabs = (Array.isArray(L && L.tabs) ? L.tabs : []).map((t) => (Array.isArray(t) ? t : []).filter((b) => b !== 'tabs' && BLOCKS[b] && BLOCKS[b].kind === 'wide' && ok(b))).filter((t) => t.length);
-    return { stack, tabs };
+    return { v: 2, items, tabs };
   }
   function loadLayout() {
     let L = null;
@@ -537,9 +658,9 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     try { old = JSON.parse(store.get('hidden', '[]')); } catch { old = []; }
     const off = new Set(old.flatMap((k) => (k === 'combat' ? ['cstats', 'fights', 'chart'] : [k])));
     L = clone(DEFAULT_LAYOUT);
-    L.stack = L.stack.filter((b) => !off.has(b));
+    L.items = L.items.filter((x) => !off.has(x.b));
     L.tabs = L.tabs.map((t) => t.filter((b) => !off.has(b))).filter((t) => t.length);
-    if (!L.tabs.length) L.stack = L.stack.filter((b) => b !== 'tabs');
+    if (!L.tabs.length) L.items = L.items.filter((x) => x.b !== 'tabs');
     return cleanLayout(L);
   }
   let layout = loadLayout();
@@ -548,7 +669,7 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
   const EL = {};
   document.querySelectorAll('#blocks [data-b]').forEach((el) => { EL[el.dataset.b] = el; });
   const saveLayout = () => store.set('layout', JSON.stringify(layout));
-  const freeBlocks = () => { const used = new Set([...layout.stack, ...layout.tabs.flat()]); return Object.keys(BLOCKS).filter((b) => !used.has(b)); };
+  const freeBlocks = () => { const used = new Set([...layout.items.map((x) => x.b), ...layout.tabs.flat()]); return Object.keys(BLOCKS).filter((b) => !used.has(b)); };
 
   function buildLayout() {
     // every block back into the holder, then out in the layout's order
@@ -556,16 +677,7 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     for (const el of Object.values(EL)) holder.append(el);
     const lay = $('lay');
     lay.innerHTML = '';
-    let row = null;
-    for (const b of layout.stack) {
-      const k = BLOCKS[b].kind;
-      if (k === 'tile' || k === 'mini') {
-        if (!row || row.dataset.kind !== k || row.children.length >= 3) {
-          row = document.createElement('div'); row.className = k === 'tile' ? 'hud' : 'strip'; row.dataset.kind = k; lay.append(row);
-        }
-        row.append(wrap(b));
-      } else { row = null; lay.append(wrap(b)); }
-    }
+    for (const x of layout.items) lay.append(wrap(x));
     ov.classList.toggle('editing', editing);
     $('edbar').hidden = !editing;
     const free = freeBlocks();
@@ -573,17 +685,60 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     $('edAdd').disabled = !free.length;
     render();
   }
-  function wrap(b) {
-    const B = BLOCKS[b];
+  // the size of a block on the page: columns, and the height when it has one
+  function applySize(it, x) {
+    it.style.gridColumn = 'span ' + x.w;
+    it.classList.toggle('fixh', !!x.h);
+    it.style.height = x.h ? x.h + 'px' : '';
+  }
+  function wrap(x) {
+    const b = x.b, B = BLOCKS[b];
     const it = document.createElement('div');
     it.className = 'it k-' + B.kind; it.dataset.b = b; it.draggable = editing;
+    applySize(it, x);
     const content = b === 'tabs' ? buildTabs() : EL[b];
     if (B.kind === 'wide' && !B.bare) { const w = document.createElement('div'); w.className = 'wb'; w.append(content); it.append(w); } else it.append(content);
     const eb = document.createElement('div'); eb.className = 'eb';
     eb.innerHTML = '<span class="eb-n">' + esc(B.label()) + '</span><button class="eb-x" title="' + esc(T.edRemove) + '">✕</button>';
     eb.querySelector('.eb-x').onclick = () => removeBlock(b);
     it.append(eb);
+    if (editing) {
+      const rz = document.createElement('div'); rz.className = 'rz' + (TALL.has(b) ? '' : ' wonly'); rz.title = T.edHint;
+      rz.addEventListener('pointerdown', (e) => startResize(e, x, it, rz));
+      rz.addEventListener('dblclick', (e) => { e.stopPropagation(); x.w = defaultW(b); x.h = 0; saveLayout(); buildLayout(); });
+      it.append(rz);
+    }
     return it;
+  }
+  // dragging the corner: the width snaps to the columns, the height follows the mouse (blocks with a list or a chart)
+  let sizing = false;
+  function startResize(e, x, it, rz) {
+    if (e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    sizing = true;
+    try { rz.setPointerCapture(e.pointerId); } catch { /* a synthetic event */ }
+    it.classList.add('sizing');
+    const tall = TALL.has(x.b);
+    const lbl = document.createElement('span'); lbl.className = 'szl'; it.append(lbl);
+    const show = () => { lbl.textContent = x.w + '/' + COLS + (x.h ? ' · ' + x.h + 'px' : ''); };
+    show();
+    const move = (ev) => {
+      const col = $('lay').getBoundingClientRect().width / COLS;
+      const r = it.getBoundingClientRect();
+      const w = clampW((ev.clientX - r.left) / col);
+      let changed = false;
+      if (w !== x.w) { x.w = w; changed = true; }
+      if (tall) { const h = Math.max(MIN_H, Math.round(ev.clientY - r.top)); if (h !== x.h) { x.h = h; changed = true; } }
+      if (changed) { applySize(it, x); show(); }
+    };
+    const up = () => {
+      rz.removeEventListener('pointermove', move);
+      sizing = false;
+      saveLayout(); buildLayout();
+    };
+    rz.addEventListener('pointermove', move);
+    rz.addEventListener('pointerup', up, { once: true });
+    rz.addEventListener('pointercancel', up, { once: true });
   }
   function buildTabs() {
     const box = document.createElement('div'); box.className = 'tabsblk';
@@ -637,7 +792,7 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     return ed;
   }
   function removeBlock(b) {
-    layout.stack = layout.stack.filter((x) => x !== b);
+    layout.items = layout.items.filter((x) => x.b !== b);
     if (b === 'tabs') layout.tabs = []; // what was in the tabs is free again
     saveLayout(); buildLayout();
   }
@@ -651,18 +806,20 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
   $('bCalB').onclick = () => { openSettings(false); window.rq.action('calibrate-target-boss'); };
   $('edDone').onclick = () => setEditing(false);
   $('edReset').onclick = () => { layout = clone(DEFAULT_LAYOUT); tabIdx = 0; store.set('tabIdx', '0'); saveLayout(); buildLayout(); };
-  $('edAdd').onchange = (e) => { const b = e.target.value; if (!b) return; layout.stack.push(b); saveLayout(); buildLayout(); };
+  $('edAdd').onchange = (e) => { const b = e.target.value; if (!b) return; layout.items.push({ b, w: defaultW(b), h: 0 }); saveLayout(); buildLayout(); };
 
   // dragging: a block goes before / after the one under the mouse (left / right in a row of numbers)
   let dragB = null;
   const clearMarks = () => document.querySelectorAll('.it.o-up, .it.o-down, .it.o-left, .it.o-right, .it.drag').forEach((el) => el.classList.remove('o-up', 'o-down', 'o-left', 'o-right', 'drag'));
   const where = (it, e) => {
     const r = it.getBoundingClientRect();
-    return it.classList.contains('k-wide') ? (e.clientY > r.top + r.height / 2 ? 'o-down' : 'o-up') : (e.clientX > r.left + r.width / 2 ? 'o-right' : 'o-left');
+    // a block across the whole width: before / after = above / below; a narrower one: left / right
+    const x = layout.items.find((i) => i.b === it.dataset.b);
+    return x && x.w >= COLS ? (e.clientY > r.top + r.height / 2 ? 'o-down' : 'o-up') : (e.clientX > r.left + r.width / 2 ? 'o-right' : 'o-left');
   };
   $('lay').addEventListener('dragstart', (e) => {
     const it = e.target.closest && e.target.closest('.it');
-    if (!editing || !it) { e.preventDefault(); return; }
+    if (!editing || !it || sizing) { e.preventDefault(); return; }
     dragB = it.dataset.b; it.classList.add('drag');
     e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragB);
   });
@@ -679,9 +836,10 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     if (!dragB || !it || it.dataset.b === dragB) return;
     e.preventDefault();
     const after = /down|right/.test(where(it, e));
-    const st = layout.stack.filter((x) => x !== dragB);
-    st.splice(st.indexOf(it.dataset.b) + (after ? 1 : 0), 0, dragB);
-    layout.stack = st; dragB = null;
+    const moved = layout.items.find((x) => x.b === dragB);
+    const st = layout.items.filter((x) => x.b !== dragB);
+    st.splice(st.findIndex((x) => x.b === it.dataset.b) + (after ? 1 : 0), 0, moved);
+    layout.items = st; dragB = null;
     saveLayout(); buildLayout();
   });
 
@@ -739,6 +897,8 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     tgCur = cur;
     // in the edit mode the bar stays, so it can be moved
     el.hidden = !cur && !editing;
+    el.classList.toggle('clk', !!cur && canDetail);
+    $('tgName').title = cur && canDetail ? T.dcOpen : '';
     if (!cur) {
       if (editing) { $('tgName').textContent = T.optTarget; $('tgSt').textContent = ''; $('tgPct').textContent = ''; $('tgDmg').textContent = ''; $('tgBar').style.width = '0'; $('tgPic').innerHTML = ''; $('tgPic').dataset.p = ''; }
       return;
@@ -750,11 +910,11 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     $('tgBar').style.width = Math.min(100, p || 0).toFixed(1) + '%';
     $('tgPct').textContent = pctTxt(p);
     const d = $('tgDmg');
-    d.textContent = (cur.hp ? big(cur.dmg) + ' / ' + big(cur.hp) : big(cur.dmg) + ' · ' + T.hpUnknown) + ' ✎';
+    d.textContent = (cur.hp ? big(cur.dmg) + ' / ' + big(cur.hp) : big(cur.dmg) + ' · ' + (cur.hpStale ? T.hpStale : T.hpUnknown)) + ' ✎';
     d.classList.toggle('own', !!cur.hpOwn);
     d.classList.toggle('game', !!cur.hpGame);
     const fr = s.frame && s.frame.name && s.frame.name.toLowerCase().replace(/ё/g, 'е') === cur.name.toLowerCase().replace(/ё/g, 'е') ? s.frame : null;
-    d.title = (cur.hpGame ? T.hpGame + ': ' + fmt(cur.hp) + '. ' : cur.hpOwn ? T.hpOwn + ': ' + fmt(cur.hp) + '. ' : '') +
+    d.title = (cur.hpStale ? staleTip(cur) + ' ' : '') + (cur.hpGame ? T.hpGame + ': ' + fmt(cur.hp) + '. ' : cur.hpOwn ? T.hpOwn + ': ' + fmt(cur.hp) + '. ' : '') +
       (fr ? T.frameNow + ': ' + fmt(fr.cur) + ' / ' + fmt(fr.max) + '. ' : '') + T.hpEdit;
   }
 
@@ -786,8 +946,6 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
     $('bSave').title = T.saveSess; $('saveOk').textContent = T.saveOk; $('saveName').placeholder = T.saveName;
     $('vDps').textContent = fmt(s.dps);
     renderSpark(s.chart);
-    $('vGold').textContent = fmt(s.gold);
-    $('vExp').textContent = big(s.exp);
     $('vKills').textContent = fmt(s.totalKills);
     $('vItems').textContent = fmt(s.totalItems);
     $('vLvl').textContent = s.level ? s.level + (s.levelsGained ? ' (+' + s.levelsGained + ')' : '') : '—';
@@ -827,10 +985,14 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
       const tl = s.targets || [];
       keepScroll($('fightList'), tl.length ? tl.map((m) => {
         const p = m.hp ? m.dmg / (m.fights * m.hp) * 100 : null;
-        const tip = (m.hp ? fmt(m.dmg) + ' / ' + fmt(m.hp) + ' HP' : T.hpUnknown) + (m.fights > 1 ? ' · ' + T.lastFight + ' ' + pctTxt(m.hp ? m.lastDmg / m.hp * 100 : null) : '');
-        return '<li class="row f-grid" title="' + esc(tip) + '"><span class="nm' + (m.icon ? ' has-pic' : '') + '">' + pic(m.icon, true) + '<span>' + esc(m.name) +
-          (m.fights > 1 ? '<span class="fn">×' + fmt(m.fights) + '</span>' : m.kills ? '<span class="ok" title="' + esc(T.killed) + '">✓</span>' : '') + '</span></span>' +
-          '<span class="ct">' + pctTxt(p) + '</span><span class="fd">' + big(m.dmg) + '</span>' +
+        // the hits on this mob: how many, the average, the biggest
+        const hits = m.hits ? fmt(m.hits) + ' ' + T.hits + ' · ' + T.avgHit + ' ' + fmt(m.dmg / m.hits) + ' · ' + T.maxHitS + ' ' + fmt(m.maxHit) : '';
+        const tip = (m.hp ? fmt(m.dmg) + ' / ' + fmt(m.hp) + ' HP' : m.hpStale ? fmt(m.dmg) + ' · ' + staleTip(m) : fmt(m.dmg) + ' · ' + T.hpUnknown) +
+          (m.fights > 1 ? ' · ' + T.lastFight + ' ' + pctTxt(m.hp ? m.lastDmg / m.hp * 100 : null) : '') + (hits ? '\n' + hits : '');
+        return '<li class="row f-grid' + (canDetail ? ' clk' : '') + '" data-name="' + esc(m.name) + '" title="' + esc(tip + (canDetail ? '\n' + T.dcOpen : '')) + '"><span class="nm' + (m.icon ? ' has-pic' : '') + '">' + pic(m.icon, true) + '<span>' + esc(m.name) +
+          (m.fights > 1 ? '<span class="fn">×' + fmt(m.fights) + '</span>' : m.kills ? '<span class="ok" title="' + esc(T.killed) + '">✓</span>' : '') +
+          (m.hits ? '<span class="fh"><b>' + fmt(m.hits) + '</b> ' + esc(T.hits) + ' · ' + esc(T.avgHit) + ' <b>' + big(m.dmg / m.hits) + '</b> · ' + esc(T.maxHitS) + ' <b>' + big(m.maxHit) + '</b></span>' : '') + '</span></span>' +
+          '<span class="ct' + (m.hpStale ? ' stale' : '') + '">' + (m.hpStale ? '?' : pctTxt(p)) + '</span><span class="fd">' + big(m.dmg) + '</span>' +
           '<span class="share"><i style="width:' + Math.min(100, p || 0).toFixed(1) + '%"></i></span></li>';
       }).join('') : '<li class="empty">' + esc(T.noFights) + '</li>');
       const tries = s.hits + s.misses;
@@ -839,14 +1001,281 @@ html, body { margin: 0; background: transparent; color: var(--fg); font-family: 
       $('chMax').textContent = fmt(mx);
       $('chart').innerHTML = s.chart.map((v, i) => { const bh = (v / mx) * 76; return '<rect x="' + (i * 5 + .7) + '" y="' + (80 - bh).toFixed(2) + '" width="3.6" height="' + bh.toFixed(2) + '"></rect>'; }).join('');
     }
+    if (dcSel) renderDetail();
     $('feed').innerHTML = s.feed.map((f) => '<li class="e-' + f.type + '"><span class="t">' + hms(f.time) + '</span>' + (FEED_IMG[f.type] || '') + esc(f.text) + '</li>').join('');
+  }
+
+  // ----- the damage chart of one fight («Графік урону»): a click on a row of «Урон по цілях» or on the target's name.
+  // The engine sends the hits of that fight with every snapshot (snapshot.detail) while the chart is open.
+  // «Урон/Час»: the damage of each second; «Урон/Удар»: every hit in turn. Lines: DPS of the fight, the average hit,
+  // the maximum and the minimum. The window is widened while the chart is open (where it can be). -----
+  const canDetail = !!(window.rq && window.rq.detail);
+  const DC_W = 720;
+  const nk = (n) => String(n || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+  let dcSel = null; // { name, start } (start null: the newest fight, the chart follows it)
+  let dcMode = store.get('dcMode', 'time') === 'hit' ? 'hit' : 'time';
+  const DC_OPTS = ['dps', 'trend', 'dph', 'max', 'min', 'miss', 'hover'];
+  const dcOpts = { dps: true, trend: true, dph: true, max: true, min: false, miss: true, hover: true };
+  try { Object.assign(dcOpts, JSON.parse(store.get('dcOpts', '{}'))); } catch { /* the defaults */ }
+  let dcHover = null; // the bar under the mouse
+  let dcGeo = null; // where the last drawing put the bars (for the mouse)
+  const DC_COL = { dps: '#ff9a3c', trend: '#c3a0ff', dph: '#4fd4ea', max: '#f4ecdc', min: '#9a8d76', hover: '#fff3c4', miss: '#ff5a4f' };
+  const TREND_S = 10; // the trend: the average DPS of the last 10 s
+
+  function openDetail(name, start) {
+    if (!canDetail || !name) return;
+    if (editing) setEditing(false);
+    openSettings(false);
+    dcSel = { name, start: start == null ? null : start };
+    dcHover = null;
+    ov.classList.add('dc-open'); $('dc').hidden = false;
+    window.rq.detail(dcSel);
+    renderDetail(); sendSize();
+  }
+  function closeDetail() {
+    if (!dcSel) return;
+    dcSel = null;
+    ov.classList.remove('dc-open'); $('dc').hidden = true;
+    window.rq.detail(null);
+    sendSize();
+  }
+  const pickFight = (start) => { if (!dcSel) return; dcSel = { name: dcSel.name, start }; dcHover = null; window.rq.detail(dcSel); renderDetail(); };
+  $('fightList').addEventListener('click', (e) => { const li = e.target.closest('li[data-name]'); if (li && canDetail) openDetail(li.dataset.name, null); });
+  const fromTarget = () => { if (tgCur && canDetail && !editing) openDetail(tgCur.name, tgCur.active ? null : tgCur.start); };
+  $('tgName').addEventListener('click', fromTarget);
+  $('tgPic').addEventListener('click', fromTarget);
+  $('dcBack').onclick = closeDetail;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dcSel) closeDetail(); });
+  $('dcModes').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (!b) return; dcMode = b.dataset.mode; store.set('dcMode', dcMode); dcHover = null; renderDetail(); };
+  $('dcOpts').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-opt]');
+    if (!b || b.disabled) return;
+    const k = b.dataset.opt;
+    dcOpts[k] = !dcOpts[k]; store.set('dcOpts', JSON.stringify(dcOpts));
+    if (k === 'hover' && !dcOpts.hover) dcHover = null;
+    renderDetail();
+  });
+  const curDetail = () => (dcSel && S && S.detail && nk(S.detail.name) === nk(dcSel.name) ? S.detail : null);
+  $('dcPrev').onclick = () => { const d = curDetail(); if (d && d.index > 0) pickFight(d.fights[d.index - 1].start); };
+  $('dcNext').onclick = () => {
+    const d = curDetail();
+    if (!d) return;
+    if (d.index + 1 < d.fights.length) pickFight(d.first + d.index + 2 === d.total ? null : d.fights[d.index + 1].start);
+  };
+  $('dcLive').onclick = () => pickFight(null);
+
+  // the bars under the mouse
+  $('dcSvg').addEventListener('mousemove', (e) => {
+    if (!dcGeo || !dcOpts.hover) return;
+    const r = $('dcSvg').getBoundingClientRect(), x = e.clientX - r.left;
+    const i = x < dcGeo.L || x > dcGeo.R ? null : Math.max(0, Math.min(dcGeo.n - 1, Math.floor((x - dcGeo.L) / dcGeo.bw)));
+    if (i !== dcHover) { dcHover = i; renderDetail(); }
+  });
+  $('dcSvg').addEventListener('mouseleave', () => { if (dcHover != null) { dcHover = null; renderDetail(); } });
+  // a new size (the window widened, the panel narrow): drawn again in the next frame, not inside the observer
+  let dcRaf = 0;
+  new ResizeObserver(() => { cancelAnimationFrame(dcRaf); dcRaf = requestAnimationFrame(() => { if (dcSel) renderDetail(); }); }).observe($('dcPlot'));
+
+  // 1:23, 12:05, 1:02:03; under a minute «45 с»
+  const dur = (sec) => {
+    sec = Math.round(sec);
+    if (sec < 60) return sec + ' ' + T.dcSec;
+    const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, x = pad(sec % 60);
+    return h ? h + ':' + pad(m) + ':' + x : m + ':' + x;
+  };
+  const tAxis = (sec) => (sec < 60 ? String(sec) : dur(sec));
+  const short = (n) => (n >= 1e6 ? nf1.format(n / 1e6) + T.million : n >= 1e4 ? nf.format(Math.round(n / 1e3)) + T.thousand : fmt(n));
+  const niceStep = (x) => { if (!(x > 0)) return 1; const p = 10 ** Math.floor(Math.log10(x)), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
+
+  // the numbers of one fight: damage per second, the hits, DPS / average / max / min
+  function dcNumbers(d) {
+    const nSec = Math.max(1, Math.floor((d.end - d.start) / 1000) + 1);
+    const sec = new Float64Array(nSec);
+    let hmax = 0, hmin = Infinity, hmaxAt = 0;
+    d.hits.forEach(([t, a], i) => {
+      sec[Math.min(nSec - 1, Math.max(0, Math.floor(t / 1000)))] += a;
+      if (a > hmax) { hmax = a; hmaxAt = i; }
+      if (a < hmin) hmin = a;
+    });
+    let smax = 0, smin = Infinity, smaxAt = 0;
+    for (let i = 0; i < nSec; i++) { if (sec[i] > smax) { smax = sec[i]; smaxAt = i; } if (sec[i] < smin) smin = sec[i]; }
+    const f = d.fights[d.index] || {};
+    const hits = f.hits || d.hits.length;
+    return { nSec, sec, hits, hmax, hmaxAt, hmin: d.hits.length ? hmin : 0, smax, smaxAt, smin: nSec ? smin : 0, dps: d.dmg / nSec, dph: hits ? d.dmg / hits : 0 };
+  }
+
+  function renderDetail() {
+    if (!dcSel) return;
+    const d = curDetail();
+    const dc = $('dc');
+    dc.classList.toggle('narrow', ov.clientWidth < 600);
+    $('dcBack').title = T.dcBack; $('dcLive').title = T.dcLive; $('dcPrev').title = T.dcPrevT; $('dcNext').title = T.dcNextT;
+    document.querySelectorAll('#dcModes [data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === dcMode)));
+    $('dcLive').classList.toggle('on', dcSel.start == null);
+    const tg = S && (S.targets || []).find((t) => nk(t.name) === nk(dcSel.name));
+    const icon = tg && tg.icon;
+    if ($('dcPic').dataset.p !== (icon || '')) { $('dcPic').dataset.p = icon || ''; $('dcPic').innerHTML = pic(icon, true); }
+    $('dcName').textContent = d ? d.name : dcSel.name;
+    // the lines on / off (DPS, the trend and the misses belong to the time axis only)
+    $('dcOpts').innerHTML = DC_OPTS.map((k) => {
+      const off = dcMode === 'hit' && (k === 'dps' || k === 'trend' || k === 'miss');
+      return '<button class="dc-tg" data-opt="' + k + '" aria-pressed="' + !!dcOpts[k] + '"' + (off ? ' disabled' : '') + ' style="--c:' + DC_COL[k] + '">' +
+        '<i class="' + (k === 'min' ? 'dash' : k === 'miss' || k === 'hover' ? 'dot' : '') + '"></i>' + esc(T['dcOpt_' + k]) + '</button>';
+    }).join('');
+    if (!d) {
+      $('dcWhen').textContent = ''; $('dcIdx').textContent = ''; $('dcSum').innerHTML = ''; $('dcRead').textContent = '';
+      $('dcPrev').disabled = $('dcNext').disabled = true;
+      $('dcSvg').innerHTML = ''; dcGeo = null;
+      const em = $('dcEmpty'); em.hidden = false; em.textContent = S && S.detail === null ? T.dcNone : '…';
+      return;
+    }
+    $('dcEmpty').hidden = true;
+    const num = dcNumbers(d);
+    const pos = d.first + d.index + 1;
+    $('dcIdx').textContent = T.dcFight.replace('{i}', pos).replace('{n}', d.total);
+    $('dcPrev').disabled = d.index <= 0;
+    $('dcNext').disabled = d.index + 1 >= d.fights.length;
+    $('dcWhen').innerHTML = esc(hms(d.start) + ' – ' + hms(d.end) + ' · ') +
+      '<span class="' + (d.killed ? 'tg-done' : d.active ? 'tg-on' : '') + '">' + esc(d.killed ? T.killed : d.active ? T.fighting : T.dcEnded) + '</span>';
+
+    // the numbers on the left
+    const hp = tg && tg.hp;
+    const row = (k, v) => '<div class="dc-r"><span>' + esc(k) + '</span><b>' + v + '</b></div>';
+    const misses = d.misses.length, tries = num.hits + misses;
+    $('dcSum').innerHTML =
+      '<div class="dc-sec"><h5>' + esc(T.dcTotal) + '</h5>' +
+        row(T.dcDmg, '<span class="c-dmg">' + fmt(d.dmg) + '</span>' + (hp ? ' <small>' + pctTxt(d.dmg / hp * 100) + '</small>' : '')) +
+        row(T.dcDur, dur(num.nSec)) + row(T.dcHits, fmt(num.hits)) +
+        row(T.dcMiss, fmt(misses) + (tries ? ' <small>' + Math.round(num.hits / tries * 100) + '%</small>' : '')) + '</div>' +
+      '<div class="dc-sec"><h5>' + esc(T.dcTime) + '</h5>' + row(T.dcDps, fmt(num.dps)) + row(T.dcMaxDps, fmt(num.smax)) + row(T.dcMinDps, fmt(num.smin)) + '</div>' +
+      '<div class="dc-sec"><h5>' + esc(T.dcHit) + '</h5>' + row(T.dcDph, fmt(num.dph)) + row(T.dcMaxHit, fmt(num.hmax)) + row(T.dcMinHit, fmt(num.hmin)) + '</div>';
+
+    drawDetail(d, num);
+  }
+
+  function drawDetail(d, num) {
+    const plot = $('dcPlot'), W = plot.clientWidth, H = plot.clientHeight;
+    if (W < 60 || H < 60) return;
+    const L = 46, R = W - 8, TOP = 14, B = H - 20;
+    const pw = R - L, ph = B - TOP;
+    // the bars: one per second / per hit; more than the pixels: k of them in one bar, as tall as the biggest of them
+    // (so the max line still touches the top one), the average in the readout
+    const byTime = dcMode === 'time';
+    const src = byTime ? num.sec : d.hits.map((h) => h[1]);
+    const n0 = src.length, k = Math.max(1, Math.ceil(n0 / Math.max(1, Math.floor(pw)))), n = Math.ceil(n0 / k);
+    const bars = new Float64Array(n), avgs = new Float64Array(n);
+    for (let j = 0; j < n; j++) {
+      let sum = 0, mx = 0, c = 0;
+      for (let i = j * k; i < Math.min(n0, (j + 1) * k); i++) { sum += src[i]; if (src[i] > mx) mx = src[i]; c++; }
+      avgs[j] = c ? sum / c : 0;
+      bars[j] = mx;
+    }
+    const lines = [];
+    if (byTime && dcOpts.dps) lines.push(['dps', T.dcOpt_dps, num.dps]);
+    if (dcOpts.dph) lines.push(['dph', T.dcOpt_dph, num.dph]);
+    if (dcOpts.max) lines.push(['max', T.dcMaxS, byTime ? num.smax : num.hmax]);
+    if (dcOpts.min) lines.push(['min', T.dcMinS, byTime ? num.smin : num.hmin]);
+    let top = 0;
+    for (let j = 0; j < n; j++) if (bars[j] > top) top = bars[j];
+    for (const l of lines) if (l[2] > top) top = l[2];
+    const step = niceStep((top || 1) * 1.08 / 4), yMax = Math.max(step, Math.ceil((top || 1) * 1.08 / step) * step);
+    const y = (v) => B - (v / yMax) * ph;
+    const bw = pw / n;
+    dcGeo = { L, R, bw, n };
+    let o = '<defs><linearGradient id="dcBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#9a6a0a"/></linearGradient></defs>';
+    // the grid and the numbers on the left
+    for (let v = 0; v <= yMax + step / 2; v += step) {
+      const yy = y(v).toFixed(1);
+      o += '<line x1="' + L + '" x2="' + R + '" y1="' + yy + '" y2="' + yy + '" stroke="rgba(214,168,79,' + (v ? '.12' : '.35') + ')"/>';
+      o += '<text class="ax" x="' + (L - 5) + '" y="' + (+yy + 3.5) + '" text-anchor="end">' + esc(short(v)) + '</text>';
+    }
+    // the axis below: seconds or hit numbers
+    const span = byTime ? num.nSec : n0;
+    const want = span / Math.max(2, Math.floor(pw / 70));
+    const xs = byTime ? ([1, 2, 5, 10, 15, 30, 60, 120, 180, 300, 600, 900, 1800, 3600, 7200].find((v) => v >= want) || niceStep(want)) : Math.max(1, niceStep(want));
+    for (let v = 0; v <= span; v += xs) {
+      const xx = L + (v / span) * pw;
+      if (xx > R + 0.5) break;
+      o += '<line x1="' + xx.toFixed(1) + '" x2="' + xx.toFixed(1) + '" y1="' + B + '" y2="' + (B + 3) + '" stroke="rgba(214,168,79,.35)"/>';
+      o += '<text class="ax" x="' + xx.toFixed(1) + '" y="' + (B + 14) + '" text-anchor="' + (v === 0 ? 'start' : 'middle') + '">' + esc(byTime ? tAxis(v) : fmt(Math.max(1, v))) + '</text>';
+    }
+    // the bars: one path (thousands of them stay light)
+    const gap = bw >= 4 ? Math.min(2, bw * 0.18) : 0;
+    let p = '';
+    for (let j = 0; j < n; j++) {
+      if (!(bars[j] > 0)) continue;
+      const x0 = L + j * bw + gap / 2, w = Math.max(0.6, bw - gap), yy = y(bars[j]);
+      p += 'M' + x0.toFixed(2) + ' ' + B + 'V' + yy.toFixed(2) + 'h' + w.toFixed(2) + 'V' + B + 'z';
+    }
+    o += '<path d="' + p + '" fill="url(#dcBar)" opacity="' + (dcHover != null ? '.75' : '.95') + '"/>';
+    // the bar under the mouse
+    if (dcHover != null && dcHover < n) {
+      const j = dcHover, x0 = L + j * bw;
+      o += '<rect x="' + x0.toFixed(2) + '" y="' + TOP + '" width="' + Math.max(1, bw).toFixed(2) + '" height="' + ph + '" fill="rgba(255,243,196,.07)"/>';
+      if (bars[j] > 0) o += '<rect x="' + (x0 + gap / 2).toFixed(2) + '" y="' + y(bars[j]).toFixed(2) + '" width="' + Math.max(1, bw - gap).toFixed(2) + '" height="' + (B - y(bars[j])).toFixed(2) + '" fill="' + DC_COL.hover + '"/>';
+      o += '<circle cx="' + (x0 + bw / 2).toFixed(2) + '" cy="' + y(bars[j]).toFixed(2) + '" r="4.5" fill="none" stroke="' + DC_COL.hover + '" stroke-width="1.5"/>';
+    }
+    // the trend: the average DPS of the last TREND_S seconds, a smooth line over the bars
+    if (byTime && dcOpts.trend && num.nSec > 2) {
+      let sum = 0, tp = '';
+      for (let i = 0; i < num.nSec; i++) {
+        sum += num.sec[i];
+        if (i >= TREND_S) sum -= num.sec[i - TREND_S];
+        const v = sum / Math.min(i + 1, TREND_S);
+        tp += (i ? 'L' : 'M') + (L + ((i + 0.5) / num.nSec) * pw).toFixed(1) + ' ' + y(v).toFixed(1);
+      }
+      o += '<path d="' + tp + '" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="4" stroke-linejoin="round"/>';
+      o += '<path d="' + tp + '" fill="none" stroke="' + DC_COL.trend + '" stroke-width="2" stroke-linejoin="round"/>';
+    }
+    // the biggest one: the ◆ of RQ Stats above it
+    {
+      const at = Math.floor((byTime ? num.smaxAt : num.hmaxAt) / k), cx = L + (at + 0.5) * bw, cy = y(bars[at] || 0) - 8;
+      if (bars[at] > 0) o += '<path d="M' + cx.toFixed(1) + ' ' + (cy - 5).toFixed(1) + 'l4 5l-4 5l-4 -5z" fill="' + DC_COL.max + '" stroke="#000" stroke-width=".8"/>';
+    }
+    // the lines: DPS, the average hit, max, min; each ends in a badge with its value on the right edge
+    // (badges of close lines are moved apart, a thin tick joins a moved badge to its line)
+    const labs = lines.map(([key, label, v]) => ({ key, label, v, ly: y(v) })).sort((a, b) => b.ly - a.ly);
+    labs.forEach((l, i) => { l.by = Math.min(l.ly, B - 7); if (i && l.by > labs[i - 1].by - 15) l.by = labs[i - 1].by - 15; l.by = Math.max(TOP + 7, l.by); });
+    for (const l of labs) {
+      const yy = l.ly.toFixed(1);
+      o += '<line x1="' + L + '" x2="' + R + '" y1="' + yy + '" y2="' + yy + '" stroke="' + DC_COL[l.key] + '" stroke-width="' + (l.key === 'dps' ? 2 : 1.4) + '" stroke-opacity=".9"' + (l.key === 'min' ? ' stroke-dasharray="4 3"' : '') + '/>';
+    }
+    for (const l of labs) {
+      const txt = l.label + ' ' + short(l.v), bwid = 10 + txt.length * 5.6, bx = R - bwid - 2;
+      if (Math.abs(l.by - l.ly) > 1) o += '<line x1="' + (bx - 6) + '" x2="' + bx + '" y1="' + l.ly.toFixed(1) + '" y2="' + l.by.toFixed(1) + '" stroke="' + DC_COL[l.key] + '"/>';
+      o += '<rect x="' + bx.toFixed(1) + '" y="' + (l.by - 7).toFixed(1) + '" width="' + bwid.toFixed(1) + '" height="14" rx="7" fill="rgba(10,8,5,.88)" stroke="' + DC_COL[l.key] + '"/>';
+      o += '<text class="lt" x="' + (bx + bwid / 2).toFixed(1) + '" y="' + (l.by + 3.5).toFixed(1) + '" text-anchor="middle" fill="' + DC_COL[l.key] + '">' + esc(txt) + '</text>';
+    }
+    // misses: red dots on the axis line
+    if (byTime && dcOpts.miss && d.misses.length) {
+      for (const t of d.misses) {
+        const cx = L + (Math.min(num.nSec - 0.5, t / 1000) / num.nSec) * pw;
+        o += '<circle cx="' + cx.toFixed(1) + '" cy="' + B + '" r="2.6" fill="' + DC_COL.miss + '" stroke="#000" stroke-width=".8"/>';
+      }
+    }
+    $('dcSvg').innerHTML = o;
+
+    // the readout above the chart: the bar under the mouse, else the fight
+    let rd;
+    if (dcHover != null && dcHover < n) {
+      const j = dcHover, a = j * k, b = Math.min(n0, (j + 1) * k) - 1;
+      if (byTime) rd = k > 1 ? 't ' + tAxis(a) + '–' + tAxis(b + 1) + ' · ' + T.dcMaxS + ' <b>' + fmt(bars[j]) + '</b> · ' + T.dcAvgPerSec + ' ' + fmt(avgs[j])
+        : 't ' + tAxis(a) + ' · ' + T.dcDmg + ' <b>' + fmt(bars[j]) + '</b>';
+      else {
+        const t = d.hits[a] ? d.hits[a][0] / 1000 : 0;
+        rd = k > 1 ? T.dcHitsN + ' ' + fmt(a + 1) + '–' + fmt(b + 1) + ' · ' + T.dcMaxS + ' <b>' + fmt(bars[j]) + '</b> · ' + T.avgHit + ' ' + fmt(avgs[j])
+          : T.dcHitN + fmt(a + 1) + ' · <b>' + fmt(bars[j]) + '</b> · t ' + tAxis(Math.floor(t));
+      }
+    } else rd = (byTime ? T.dcDps : T.dcDph) + ' <b>' + fmt(byTime ? num.dps : num.dph) + '</b> · t ' + esc(dur(num.nSec)) + (d.hits.length < num.hits ? ' · ' + esc(T.dcTail.replace('{n}', fmt(d.hits.length))) : '');
+    $('dcRead').innerHTML = rd;
   }
 
   window.rq.onSnapshot((s) => { S = s; render(); });
   setCompact(store.get('compact', '0') === '1');
   setLang(lang);
   // the window follows the panel's height
-  new ResizeObserver(() => window.rq.size && window.rq.size(Math.ceil(ov.getBoundingClientRect().height) + 12)).observe(ov);
+  function sendSize() { if (window.rq.size) window.rq.size(Math.ceil(ov.getBoundingClientRect().height) + 12, canWidth ? (dcSel ? Math.max(panelW, DC_W) : panelW) : undefined); }
+  new ResizeObserver(sendSize).observe(ov);
 })();
 </script>
 </body>
