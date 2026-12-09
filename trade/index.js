@@ -33,7 +33,8 @@ let known = null; // Map name → { name, category, signs }
 function knownItems() {
   if (known) return known;
   known = new Map();
-  const add = (name, category, signs = null) => { if (name && !known.has(name)) known.set(name, { name, category, signs }); };
+  // trimmed: the data has «Снежное одеяние » next to «Снежное одеяние» (two ids for one name: neither would resolve)
+  const add = (name, category, signs = null) => { name = String(name || '').trim().replace(/\s+/g, ' '); if (name && !known.has(name)) known.set(name, { name, category, signs }); };
   const req = p => { try { return require(path.join(__dirname, '..', 'data', p)); } catch { return null; } };
   const signs = req('card-signs.js') || {};
   for (const [name, n] of Object.entries(signs)) add(name, 'card', n);
@@ -251,17 +252,22 @@ function setSigns(s) {
   if ('sellSign' in s) settings.sellSign = num(s.sellSign);
   writeJson('settings.json', settings); pushCatalog();
 }
+// the words of a name for the price search: lower case, ё → е, Latin look-alike LETTERS → Cyrillic (a typed «x5»
+// finds «х5»), digits kept («Фант №5» ≠ «Фант №6»), separators = spaces / dashes / slashes / commas, any other sign dropped
+const SEARCH_LOOK = { a: 'а', b: 'в', c: 'с', e: 'е', h: 'н', k: 'к', m: 'м', o: 'о', p: 'р', t: 'т', x: 'х', y: 'у' };
+const searchWords = s => String(s || '').toLowerCase().replace(/ё/g, 'е').split(/[ \t\r\n\u00a0\-\u2013\u2014\/,]+/)
+  .map(w => w.replace(/[a-z]/g, ch => SEARCH_LOOK[ch] || ch).replace(/[^a-zа-я0-9]/g, '')).filter(Boolean);
 function searchKnown(q) {
-  const { norm } = require('../card-match');
-  const t = norm(q);
-  if (t.length < 2) return [];
-  // best first: the whole name, then its start, then a word's start, then anywhere («Лен» → «Лён», not «Зеленый…»)
+  const tokens = searchWords(q), full = tokens.join('');
+  if (full.length < 2) return [];
+  // every typed word must be in the name, in any order («руда железная» → «Железная руда»); best first: the whole
+  // name, then its start, then every typed word starting a word of the name, then anywhere («Лен» → «Лён», not «Зеленый…»)
   const rank = name => {
-    const n = norm(name);
-    if (!n.includes(t)) return -1;
-    if (n === t) return 0;
-    if (n.startsWith(t)) return 1;
-    return String(name).toLowerCase().replace(/ё/g, 'е').split(/[^a-zа-я0-9]+/).some(w => norm(w).startsWith(t)) ? 2 : 3;
+    const words = searchWords(name), key = words.join('');
+    if (!tokens.every(t => key.includes(t))) return -1;
+    if (key === full) return 0;
+    if (key.startsWith(full)) return 1;
+    return tokens.every(t => words.some(w => w.startsWith(t))) ? 2 : 3;
   };
   const out = [];
   for (const k of knownItems().values()) { const r = rank(k.name); if (r >= 0) out.push({ r, ...k, price: prices.items[k.name] || null }); }

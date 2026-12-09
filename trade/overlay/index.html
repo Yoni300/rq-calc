@@ -151,6 +151,16 @@ const L = {
     row: 'Row {n}', signsWord: 'signs' },
 };
 let S = null, T = L.ru, open = null; // open: 'L2' / 'R0' — the row whose editor is shown
+// a row just tied to an item that still needs a price: its editor stays open and turns into the price fields as soon
+// as the reader knows the item (until then a «…» line, no focused field: a focused field would hold the redraw back)
+let pending = null; // { id, at }
+// after «this item is…» / «add as new»: keep the editor open when the chosen item has no price for this side yet
+function afterLink(id, needsPrice) {
+  open = needsPrice ? id : null; pending = needsPrice ? { id, at: Date.now() } : null;
+  document.activeElement.blur(); draw();
+  // the worker never answered (a lag, a closed trade): give the search back after 3 s
+  if (needsPrice) setTimeout(() => { if (pending && pending.id === id && Date.now() - pending.at >= 3000) { pending = null; draw(); } }, 3100);
+}
 const $ = id => document.getElementById(id);
 const fmt = n => n == null ? '—' : Number(n).toLocaleString('ru-RU');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -242,17 +252,19 @@ function side(key, title, note, sv) {
     const name = r.name || fill(T.row, { n: r.index + 1 });
     const q = r.category === 'regular' && r.quantity > 1 ? el('span', { class: 'q' }, ' ×' + fmt(r.quantity)) : null;
     const sub = bad ? T.issue[r.issue] || r.issue : r.formula + (r.fuzzy ? ' · ≈' : '');
-    const row = el('div', { class: 'row' + (bad ? (r.issue === 'notInCatalog' || /^no(Buy|Sell)$/.test(r.issue) ? ' warn' : ' bad') : '') + (open === id ? ' open' : ''), onclick: () => { open = open === id ? null : id; draw(); } },
+    const row = el('div', { class: 'row' + (bad ? (r.issue === 'notInCatalog' || /^no(Buy|Sell)$/.test(r.issue) ? ' warn' : ' bad') : '') + (open === id ? ' open' : ''), onclick: () => { open = open === id ? null : id; pending = null; draw(); } },
       el('div', { class: 'nm', title: r.read || '' }, tag, name, q), el('div', { class: 'val' }, bad ? '—' : fmt(r.value)), el('div', { class: 'sub' }, sub));
     box.append(row);
-    if (open === id) box.append(editor(r, key === 'L'));
+    if (pending && pending.id === id && r.itemId) pending = null;
+    if (open === id) box.append(editor(r, key === 'L', id));
   }
   box.append(el('div', { class: 'gold' }, el('span', null, T.gold), el('span', null, sv.gold == null ? '—' : fmt(sv.gold))));
   return box;
 }
-function editor(r, receiving) {
+function editor(r, receiving, id) {
   const box = el('div', { class: 'ed', onmousedown: () => window.trade.focus() });
   if (r.read) box.append(el('div', { class: 'read' }, fill(r.fuzzy ? T.fuzzy : T.read, { t: r.read })));
+  if (!r.itemId && pending && pending.id === id) { box.append(el('div', { class: 'read' }, '…')); return box; }
   if (r.itemId) {
     // a known item: its kind and prices
     const cat = el('select', null, ['regular', 'card', 'unique'].map(c => { const o = el('option', { value: c }, T.catLong[c]); if (c === r.category) o.selected = true; return o; }));
@@ -282,9 +294,12 @@ function editor(r, receiving) {
     const search = async () => {
       const list = await window.trade.known(q.value);
       hits.innerHTML = '';
-      for (const k of list) hits.append(el('button', { onclick: () => { window.trade.link(r.read, k.name); open = null; document.activeElement.blur(); draw(); } }, k.name, el('small', null, T.cat[k.category] + (k.signs ? ` · ${k.signs} ${T.signsWord}` : ''))));
+      // does the chosen item still need a price here? cards: their signs and the sign price; the rest: buy / sell
+      const signKey = receiving ? 'buySign' : 'sellSign';
+      const needs = k => k.category === 'card' ? !((k.price && k.price.signs) || k.signs) || !S.signs[signKey] : (k.price ? k.price[receiving ? 'buy' : 'sell'] : null) == null;
+      for (const k of list) hits.append(el('button', { onclick: () => { window.trade.link(r.read, k.name); afterLink(id, needs(k)); } }, k.name, el('small', null, T.cat[k.category] + (k.signs ? ` · ${k.signs} ${T.signsWord}` : ''))));
       if (!list.length) hits.append(el('div', { class: 'read' }, T.none));
-      if (!r.itemId && q.value.trim()) hits.append(el('button', { onclick: () => { window.trade.price({ name: q.value.trim(), category: 'regular' }); if (q.value.trim() !== r.read) window.trade.link(r.read, q.value.trim()); open = null; document.activeElement.blur(); draw(); } }, fill(T.addNew, { t: q.value.trim() })));
+      if (!r.itemId && q.value.trim()) hits.append(el('button', { onclick: () => { window.trade.price({ name: q.value.trim(), category: 'regular' }); if (q.value.trim() !== r.read) window.trade.link(r.read, q.value.trim()); afterLink(id, true); } }, fill(T.addNew, { t: q.value.trim() })));
     };
     let tm = null; q.oninput = () => { clearTimeout(tm); tm = setTimeout(search, 150); };
     box.append(el('label', null, T.link, q), hits);
