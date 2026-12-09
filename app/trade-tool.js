@@ -182,8 +182,8 @@ function tradePricesCard(t, s) {
   let tm = null;
   q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(async () => {
     const res = q.value.trim().length < 2 ? [] : await window.rqcApp.tradeKnown(q.value);
-    hits.innerHTML = '';
-    for (const k of res.slice(0, 12)) hits.append(h('button', { onclick: () => { window.rqcApp.trade({ price: { name: k.name, category: k.category, buy: k.price?.buy, sell: k.price?.sell } }); q.value = ''; hits.innerHTML = ''; document.activeElement.blur(); } },
+    hits.innerHTML = ''; hits.scrollTop = 0;
+    for (const k of res) hits.append(h('button', { onclick: () => { window.rqcApp.trade({ price: { name: k.name, category: k.category, buy: k.price?.buy, sell: k.price?.sell } }); q.value = ''; hits.innerHTML = ''; document.activeElement.blur(); } },
       k.name, h('small', null, t.cat[k.category] + (k.signs ? ` · ${k.signs} ${t.signsN}` : ''))));
     if (q.value.trim().length >= 2 && !res.length) hits.append(h('div', { class: 'tr-hint' }, t.notFound));
   }, 150); });
