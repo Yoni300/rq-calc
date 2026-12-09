@@ -26,7 +26,23 @@ let settings = null;
 const loadSettings = () => { settings = { buySign: null, sellSign: null, hotkey: 'Alt+Shift+T', autoCopy: true, panel: null, ...readJson('settings.json', {}) }; };
 // the price list: { items: { name: { category, buy, sell, signs } }, aliases: { NORMALIZED READ TEXT: name } }
 let prices = null;
-const loadPrices = () => { prices = readJson('prices.json', null) || { items: {}, aliases: {} }; prices.items ||= {}; prices.aliases ||= {}; };
+// the player types these by hand: a damaged prices.json must not turn into an empty list that the next save writes over.
+// Every save first copies the file as it was (only when it reads) to prices.json.bak; a file that does not read is
+// kept as prices.json.broken and the list comes from the .bak.
+const parses = n => { try { JSON.parse(fs.readFileSync(file(n), 'utf8')); return true; } catch { return false; } };
+const loadPrices = () => {
+  let p = readJson('prices.json', null);
+  if (p == null && fs.existsSync(file('prices.json')) && !parses('prices.json') && parses('prices.json.bak')) {
+    try { fs.copyFileSync(file('prices.json'), file('prices.json.broken')); } catch { /* keep going with the copy */ }
+    p = readJson('prices.json.bak', null);
+    log('prices.json does not read: kept as prices.json.broken, the list comes from prices.json.bak');
+  }
+  prices = p || { items: {}, aliases: {} }; prices.items ||= {}; prices.aliases ||= {};
+};
+function savePrices() {
+  if (parses('prices.json')) try { fs.copyFileSync(file('prices.json'), file('prices.json.bak')); } catch (err) { console.error('[trade] backup prices', err); }
+  writeJson('prices.json', prices);
+}
 
 // ---------- every item name the game has: cards with their signs, the rest without a price ----------
 let known = null; // Map name → { name, category, signs }
@@ -73,7 +89,7 @@ let last = null; // the newest worker state (observation + value)
 let findTimer = null, captureSource = null, workerPort = null;
 const emit = () => { onChange(state()); };
 function state() {
-  return { ...st, autoCopy: settings ? settings.autoCopy !== false : true, buySign: settings?.buySign ?? null, sellSign: settings?.sellSign ?? null, hotkey: settings?.hotkey, prices: prices ? prices.items : {}, aliasCount: prices ? Object.keys(prices.aliases).length : 0, trade: last && last.observation ? { state: last.state } : null };
+  return { ...st, autoCopy: settings ? settings.autoCopy !== false : true, buySign: settings?.buySign ?? null, sellSign: settings?.sellSign ?? null, hotkey: settings?.hotkey, prices: prices ? prices.items : {}, aliasCount: prices ? Object.keys(prices.aliases).length : 0, aliases: prices ? prices.aliases : {}, trade: last && last.observation ? { state: last.state } : null };
 }
 
 function startWorker() {
@@ -238,13 +254,20 @@ function setPrice(p) {
     if (signs != null && signs !== (k && k.signs)) e.signs = signs;
     prices.items[name] = e;
   }
-  writeJson('prices.json', prices); pushCatalog();
+  savePrices(); pushCatalog();
 }
 // a misread name, tied to the right item: the same reading resolves to it from now on
 function link(read, name) {
   if (!read || !name) return;
   prices.aliases[NORM(read)] = name;
-  writeJson('prices.json', prices); pushCatalog();
+  savePrices(); pushCatalog();
+}
+// takes a tie back (the «Обмен» page lists them): the reading is matched by its own text again
+function unlink(read) {
+  const key = NORM(read);
+  if (!key || !(key in prices.aliases)) return;
+  delete prices.aliases[key];
+  savePrices(); pushCatalog();
 }
 function setSigns(s) {
   const num = v => { const n = Math.floor(Number(v)); return Number.isSafeInteger(n) && n >= 1 ? n : null; };
@@ -305,6 +328,7 @@ function api(cmd) {
   if ('autoCopy' in cmd) { settings.autoCopy = !!cmd.autoCopy; writeJson('settings.json', settings); if (!settings.autoCopy) copied = null; sendPanel(); }
   if (cmd.price) setPrice(cmd.price);
   if (cmd.link) link(cmd.link.read, cmd.link.name);
+  if (cmd.unlink) unlink(cmd.unlink.read);
   if (cmd.action === 'show' && panel) { panel.showInactive(); panelPinned = true; sendPanel(); }
   return state();
 }
