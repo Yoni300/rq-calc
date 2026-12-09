@@ -255,10 +255,19 @@ function searchKnown(q) {
   const { norm } = require('../card-match');
   const t = norm(q);
   if (t.length < 2) return [];
+  // best first: the whole name, then its start, then a word's start, then anywhere («Лен» → «Лён», not «Зеленый…»)
+  const rank = name => {
+    const n = norm(name);
+    if (!n.includes(t)) return -1;
+    if (n === t) return 0;
+    if (n.startsWith(t)) return 1;
+    return String(name).toLowerCase().replace(/ё/g, 'е').split(/[^a-zа-я0-9]+/).some(w => norm(w).startsWith(t)) ? 2 : 3;
+  };
   const out = [];
-  for (const k of knownItems().values()) { if (norm(k.name).includes(t)) { out.push({ ...k, price: prices.items[k.name] || null }); if (out.length >= 40) break; } }
-  for (const [name, p] of Object.entries(prices.items)) if (!knownItems().has(name) && norm(name).includes(t)) out.push({ name, category: p.category, signs: p.signs ?? null, price: p });
-  return out;
+  for (const k of knownItems().values()) { const r = rank(k.name); if (r >= 0) out.push({ r, ...k, price: prices.items[k.name] || null }); }
+  for (const [name, p] of Object.entries(prices.items)) { const r = knownItems().has(name) ? -1 : rank(name); if (r >= 0) out.push({ r, name, category: p.category, signs: p.signs ?? null, price: p }); }
+  out.sort((a, b) => a.r - b.r || a.name.length - b.name.length);
+  return out.slice(0, 40).map(({ r, ...k }) => k);
 }
 
 // ---------- on / off ----------
