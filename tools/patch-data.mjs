@@ -115,6 +115,92 @@ for (const [typeId, value] of [[8, 5], [29, 3]]) {
   if (v && v.Value !== value) { v.Value = value; patched.push(`Парящие кинжалы Дарина: тип ${typeId} = ${value}`); }
 }
 
+// 5h. Снайпер after his rework (OBT 04.12.2026, live 10.12.2026; Steam news «Обновление ОБТ: Встречаем Снайпера!» + the
+//     game's own logic.strg of 10.12.2026). New branches and layout, «Роланд X» is gone (the Roland is a skill now),
+//     «Десперадо» is the new ultimate of the second branch. Talent ids stay, so saved builds keep what still exists.
+const SNIPER_BRANCHES = {
+  12: ['Меткая стрельба', [
+    ['Неумолимость', 'Убойная сила'], ['Горсть колючек', 'Смертельные ловушки'], ['Механизм прицеливания', 'Мастерское прицеливание'],
+    ['Разрывные снаряды'], ['Дальнобойная стрельба', 'Снайперская выучка'], ['Стрелок', 'Пунктуальность'], ['Снайперский выстрел']]],
+  13: ['Пистолетчик', [
+    ['Знание анатомии', 'Рикошет'], ['Стрельба без промаха', 'Походный боекомплект'], ['Детектор', 'Смекалка'],
+    ['Цельнометаллические пули'], ['Отстрел', 'Разъедающие боеприпасы'], ['Солдат удачи', 'Охотник за головами'], ['Десперадо']]],
+  14: ['Канонир', [
+    ['Громила', 'Зловещий раж'], ['Взрывное исцеление', 'Медицинская подготовка'], ['Долговечная техника', 'Мишень снайпера'],
+    ['Тяжелые боеприпасы'], ['Канонир', 'Острые осколки'], ['Оглушительный взрыв', 'Прожигатель брони'], ['Огнемёт']]],
+};
+const DESPERADO_ID = 337; // fixed: saved builds keep it
+const sniperTalents = D.Talent.filter(t => D.TalentBranch.find(b => b.Id === t.Branch_Id)?.Class_Id === CLASS.SNIPER);
+const roland = sniperTalents.find(t => t.Name === 'Роланд X');
+if (roland) {
+  D.Talent = D.Talent.filter(t => t !== roland);
+  for (const k of ['TalentBonus', 'TalentBuffDescription', 'TalentVariable']) D[k] = D[k].filter(r => r.Talent_Id !== roland.Id);
+  patched.push('Снайпер: без «Роланд X»');
+}
+const takenId = D.Talent.find(t => t.Id === DESPERADO_ID);
+if (takenId && takenId.Name !== 'Десперадо') throw new Error('talent id ' + DESPERADO_ID + ' is taken');
+if (!takenId) {
+  D.Talent.push({ Id: DESPERADO_ID, Branch_Id: 13, Name: 'Десперадо', Active: 1, HIndex: 6, VIndex: 0, Image_Id: 2082, GrayImage_Id: 2082,
+    Description: 'Снайпер производит молниеносную серию выстрелов по случайным противникам в радиусе 10 м. Изначально серия длится 5 сек. '
+      + 'Первое попадание и попадания по цели, отличной от предыдущей, продлевают серию на 0,5 сек. (до 10 сек. оставшегося времени). '
+      + 'Каждую секунду добавляется накопление, повышающее урон серии на 4% (до 25 накоплений). Во время серии можно двигаться и использовать «Скачок».' });
+  sniperTalents.push(D.Talent[D.Talent.length - 1]);
+}
+for (const [branchId, [name, tiers]] of Object.entries(SNIPER_BRANCHES)) {
+  const br = D.TalentBranch.find(b => b.Id === +branchId);
+  br.Name = name;
+  tiers.forEach((names, h) => names.forEach((n, v) => {
+    const t = sniperTalents.find(x => x.Name === n);
+    if (!t) throw new Error('sniper talent not found: ' + n);
+    t.Branch_Id = +branchId; t.HIndex = h; t.VIndex = v;
+  }));
+}
+const sniperLeft = sniperTalents.filter(t => D.Talent.includes(t) && !Object.values(SNIPER_BRANCHES).some(([, tiers]) => tiers.flat().includes(t.Name)));
+if (sniperLeft.length) throw new Error('sniper talents without a place: ' + sniperLeft.map(t => t.Name).join(', '));
+patched.push('Снайпер: нове дерево талантів');
+// numbers the calculator counts (the game's values of 10.12.2026)
+const talentId = name => D.Talent.find(t => t.Name === name && [8, 12, 13, 14].includes(t.Branch_Id))?.Id;
+const setTalentBonus = (name, typeId, value) => {
+  const b = D.TalentBonus.find(x => x.Talent_Id === talentId(name) && x.Type_Id === typeId);
+  if (!b) throw new Error(`talent bonus not found: ${name} ${typeId}`);
+  b.Value = value;
+};
+setTalentBonus('Второе дыхание', 348, 200); // energy regeneration under «Неутомимость»: +200% (was 50)
+setTalentBonus('Второе дыхание', 18, 6); //    and +6 Выносливость (was 4)
+setTalentBonus('Дальнобойная стрельба', 263, 20); // range +20% (was 12)
+setTalentBonus('Стрельба без промаха', 20, 16); // «Орлиный глаз» 8 + 8 accuracy (was 8 + 4)
+setTalentBonus('Стрельба без промаха', 13, 20); // and 10 + 10% crit damage (was 10 + 5)
+setTalentBonus('Охотник за головами', 52, 10); // +10% PvP damage (was 5) …
+D.TalentBonus = D.TalentBonus.filter(x => !(x.Talent_Id === talentId('Охотник за головами') && [55, 56, 269].includes(x.Type_Id))); // … and no race bonuses
+// «Ружейное мастерство»: +8% skill damage with a rifle on «Неумолимость», «Дальнобойная стрельба», «Пунктуальность», «Убойная сила»; not on «Громила»
+D.TalentBuffDescription = D.TalentBuffDescription.filter(r => !(r.Description_Id === 213 && r.Talent_Id === talentId('Громила')));
+for (const r of D.TalentBuffDescription) if (r.Description_Id === 213 && [talentId('Неумолимость'), talentId('Пунктуальность'), talentId('Дальнобойная стрельба'), talentId('Убойная сила')].includes(r.Talent_Id)) r.Value = 8;
+{ const v = D.TalentVariable.find(x => x.Talent_Id === talentId('Цельнометаллические пули') && x.Index === 0); if (v) v.Value = 0.25; }
+// passive bonuses of the ultimates: «Снайперский выстрел» +2 m range and +2 accuracy (its 8% of the target's defense
+// ignored with a rifle is not counted); «Десперадо» +15% running speed and +2% attack speed (+4% more with pistols: not counted)
+const addTalentBonus = (name, typeId, value) => {
+  const id = talentId(name);
+  if (!D.TalentBonus.some(x => x.Talent_Id === id && x.Type_Id === typeId)) D.TalentBonus.push({ Id: nextTalentBonusId(), Talent_Id: id, Type_Id: typeId, Value: value });
+};
+addTalentBonus('Снайперский выстрел', 22, 2);
+addTalentBonus('Снайперский выстрел', 20, 2);
+addTalentBonus('Десперадо', 29, 15);
+addTalentBonus('Десперадо', 11, 2);
+// buffs of the talents
+const buffOf = (name, classId) => D.Buff.find(b => b.Name === name && b.Class_Id === classId);
+const setBuff = (buff, value, maxStack) => {
+  const bb = D.BuffBonus.find(x => x.Buff_Id === buff.Id);
+  bb.Value = value;
+  if (maxStack) buff.MaxStackCount = maxStack;
+};
+setBuff(buffOf('Азартный стрелок', 4), 4, 5); // +4% attack, up to 5 times, for every archer (was 2% × 8)
+setBuff(buffOf('Отстрел', CLASS.SNIPER), 25); // +25% damage to controlled or slowed targets (was 12)
+// «Стрелок»: +5% damage beyond 5 m and +5% more for every further full 3 m: one stack per step (5, 8, 11, 14, 17+ m)
+setBuff(buffOf('Стрелок', CLASS.SNIPER), 5, 5);
+// «Снайперская выучка»: one stack every 3 s standing still, +2% attack each, up to 25 (was the bonuses of «Прицеливание»)
+addBuff({ name: 'Снайперская выучка', classId: CLASS.SNIPER, maxStack: 25, talentId: talentId('Снайперская выучка'),
+  imageId: D.Talent.find(t => t.Id === talentId('Снайперская выучка')).Image_Id, bonuses: [[6, 2]] });
+
 // 6. Collection trophies have no pictures in the database: give each a fitting icon of a pet, mount,
 //    book, potion or item that is already in data/img (picked by the trophy's theme).
 const TROPHY_ICONS = {

@@ -97,7 +97,7 @@ RQC_GAME_I18N.en = {
   },
   TalentBranch: {
     1: "Mastery", 2: "Valor", 3: "Protection", 4: "Holiness", 5: "Blood", 6: "Might", 7: "Steel", 8: "Shooting", 9: "Traps", 10: "Survival",
-    11: "Hunting", 12: "Disarming", 13: "Engineering", 14: "Elimination", 15: "Magic basics", 16: "Elements", 17: "Healing", 18: "Illusion",
+    11: "Hunting", 12: "Accurate Shooting", 13: "Gunslinger", 14: "Cannoneer", 15: "Magic basics", 16: "Elements", 17: "Healing", 18: "Illusion",
     19: "Devastation", 20: "Corruption", 21: "Madness", 22: "Thieves' tricks", 23: "Brawl", 24: "Robbery", 25: "Carnage", 26: "Murder",
     27: "Poison", 28: "Treachery",
   },
@@ -115,7 +115,7 @@ RQC_GAME_I18N.en = {
     43: "Armor Burner", 44: "Anatomy Knowledge (lower Movement speed)", 45: "Fortification", 46: "Mirror Orb", 47: "Leg Shot",
     48: "Pack Leader", 49: "Banner of Darkness", 50: "Banner of Light (Warrior of Light talent)", 51: "Unbridled Rage (Ice Strike passive)",
     52: "Clumsiness", 53: "Icing", 54: "Slowness", 55: "Vigor", 56: "Ailment", 57: "Beast Rage", 58: "Planar Barrier",
-    59: "Crystal of Four Elements", 60: "Bonfire", 61: "Furious Fight",
+    59: "Crystal of Four Elements", 60: "Bonfire", 61: "Furious Fight", 62: "Sniper Training",
   },
   Consumable: {
     1: "Herbal Gum", 2: "Herbal Tea", 3: "Soda", 4: "Royal Blessing", 5: "Angry Zhuzha Cocktail", 6: "Flycatcher Tincture", 7: "Four-leaf Clover",
