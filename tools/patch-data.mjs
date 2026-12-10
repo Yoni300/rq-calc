@@ -40,10 +40,10 @@ const packLeader = D.Buff.find(b => b.Name === 'Вожак стаи');
 if (packLeader && packLeader.Class_Id !== CLASS.HUNTER) { packLeader.Class_Id = CLASS.HUNTER; patched.push('Вожак стаи → Охотник'); }
 
 // 2. Охотник — «Звериная ярость»: +30 crit rating and +30% attack speed for 8 s (30 lvl);
-//    talent «Дикий-дикий вест» makes the bonuses 20% stronger (36).
+//    talent «Дикий-дикий вест»: +20 crit rating and +20% attack speed more (50; before 10.12.2026 it was ×1.2 = 36).
 addBuff({ name: 'Звериная ярость', classId: CLASS.HUNTER, level: 30, imageId: 1033,
   bonuses: [[T.CRIT_RATING, 30], [T.ATK_SPEED_PCT, 30]],
-  talentBoosts: [[TALENT.WILD_WEST, T.CRIT_RATING, 36], [TALENT.WILD_WEST, T.ATK_SPEED_PCT, 36]] });
+  talentBoosts: [[TALENT.WILD_WEST, T.CRIT_RATING, 50], [TALENT.WILD_WEST, T.ATK_SPEED_PCT, 50]] });
 
 // 3. Крестоносец — «Планарный барьер»: allies inside the barrier get +40% defense
 addBuff({ name: 'Планарный барьер', classId: CLASS.CRUSADER, imageId: 931, bonuses: [[T.DEF_PCT, 40]] });
@@ -200,6 +200,22 @@ setBuff(buffOf('Стрелок', CLASS.SNIPER), 5, 5);
 // «Снайперская выучка»: one stack every 3 s standing still, +2% attack each, up to 25 (was the bonuses of «Прицеливание»)
 addBuff({ name: 'Снайперская выучка', classId: CLASS.SNIPER, maxStack: 25, talentId: talentId('Снайперская выучка'),
   imageId: D.Talent.find(t => t.Id === talentId('Снайперская выучка')).Image_Id, bonuses: [[6, 2]] });
+
+// 5i. Охотник after the same update (the game's logic.strg of 10.12.2026; his tree did not move):
+//  «Стрельба без промаха»: «Орлиный глаз» 8 + 8 accuracy and 10 + 10% crit damage (was 8 + 4 and 10 + 5)
+const hunterTalent = name => D.Talent.find(t => t.Name === name && D.TalentBranch.find(b => b.Id === t.Branch_Id)?.Class_Id === CLASS.HUNTER)?.Id;
+for (const [typeId, value] of [[20, 16], [13, 20]]) {
+  const b = D.TalentBonus.find(x => x.Talent_Id === hunterTalent('Стрельба без промаха') && x.Type_Id === typeId);
+  if (!b) throw new Error('hunter talent bonus not found: Стрельба без промаха ' + typeId);
+  b.Value = value;
+}
+//  «Дикий-дикий вест»: «Звериная ярость» +20 crit rating and +20% attack speed more = 50 (was ×1.2 = 36)
+for (const b of D.TalentBonus) if (b.Talent_Id === TALENT.WILD_WEST && b.BuffCondition_Id === buffOf('Звериная ярость', CLASS.HUNTER)?.Id) b.Value = 50;
+//  «Отстрел»: +25% damage to controlled or slowed targets (was 12)
+setBuff(buffOf('Отстрел', CLASS.HUNTER), 25);
+//  «Громила» has no «Ружейное мастерство» any more
+D.TalentBuffDescription = D.TalentBuffDescription.filter(r => !(r.Description_Id === 213 && r.Talent_Id === hunterTalent('Громила')));
+patched.push('Охотник: цифри після оновлення 10.12');
 
 // 6. Collection trophies have no pictures in the database: give each a fitting icon of a pet, mount,
 //    book, potion or item that is already in data/img (picked by the trophy's theme).
