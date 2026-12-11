@@ -487,6 +487,7 @@ const TOP_ICONS = {
   market: '<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-4.5h4V20"/>',
   skull: '<path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.6 1.3 4.6 3 5.8V19a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-2.7c1.7-1.2 3-3.2 3-5.8A7.5 7.5 0 0 0 12 3z"/><circle cx="9.2" cy="11" r="1.6"/><circle cx="14.8" cy="11" r="1.6"/><path d="M10.5 20v-2.5M13.5 20v-2.5M11.2 14.8l.8-1.3.8 1.3"/>',
   group: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19.5c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5"/><circle cx="16.5" cy="9" r="2.4"/><path d="M15.5 14.6c2.6-.3 4.6 1.3 5 4.4"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
   calc: '<rect x="5" y="2.5" width="14" height="19" rx="2"/><rect x="7.5" y="5" width="9" height="4" rx=".8"/><path d="M8.5 12.5h.01M12 12.5h.01M15.5 12.5h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01M8.5 18.5h.01M12 18.5h.01M15.5 18.5h.01" stroke-width="2.4"/>',
   // settings (cog)
@@ -596,6 +597,8 @@ function switchTool(id) {
   if (id === curTool()) return;
   const tool = TOOLS.find(x => x.id === id);
   if (!toolOfTab(tab)) store.set('calcTab', tab);
+  // the site's address of a Base page (#base/…) belongs to the Base: another tool clears it
+  if (window.RQC_WEB && id !== 'base' && /^#base\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   if (tool.tab) tab = tool.tab;
   else { tab = store.get('calcTab', 'gear'); if (toolOfTab(tab)) tab = 'gear'; }
   store.set('tab', tab);
@@ -1232,7 +1235,7 @@ function renderEditorDetail() {
     const curV = e.stampVariantId ? ctx.stampVariants.get(e.stampVariantId) : null;
     const variantFor = s => (curV && s.variants.find(v => v.colorId === curV.colorId)) || s.variants[s.variants.length - 1];
     // the class's own stamps first; then other classes' stamps (any item takes them: engine stampAllowed); stamps the wiki
-    // no longer lists go last, under their own heading (values from Anon's older database)
+    // no longer lists go last, under their own heading
     const own = s => ctx.stampForClass(s, ch.classId);
     const options = [...stamps.filter(s => !s.isLegacy && own(s)), ...stamps.filter(s => !s.isLegacy && !own(s)), ...stamps.filter(s => s.isLegacy)].map(s => {
       const v = variantFor(s);

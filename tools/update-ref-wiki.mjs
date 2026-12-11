@@ -322,7 +322,7 @@ for (const [id, [group, wiki, build]] of Object.entries(SECTIONS)) {
   for (const t of tables) if (!t.rows.length) warn(`${id}: an empty table`);
 }
 const file = path.join(root, 'data', 'base-ref.js');
-fs.writeFileSync(file, `// «Справочник» of the Base (tools/update-ref-wiki.mjs; the explanations: tools/ref-notes.mjs). Tables and numbers from royalquest.info.
+fs.writeFileSync(file, `// «Справочник» of the Base (tools/update-ref-wiki.mjs; the explanations: tools/ref-notes.mjs). Tables and numbers.
 (function (d) { if (typeof module === 'object' && module.exports) module.exports = d; else window.RQ_BASE_REF = d; })(${JSON.stringify(out)});
 `);
 console.log('written', file, Math.round(fs.statSync(file).size / 1024) + ' KB');

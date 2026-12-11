@@ -96,13 +96,14 @@ function homeSearch() {
     const q = inp.value.trim();
     res.innerHTML = '';
     if (q.length < 2) { res.hidden = true; return; }
-    const list = BCATS.flatMap(c => entriesOf(c)).filter(e => matches(q, e.name));
+    const list = baseRank(q, BCATS.flatMap(c => entriesOf(c)));
     res.hidden = false;
     if (!list.length) { res.append(h('div', { class: 'bs-empty' }, t.nothing)); return; }
     for (const e of list.slice(0, 8)) res.append(baseRow(e, true, () => { BS.q = q; openBase(e.kind, e.key, { push: false }); }));
     if (list.length > 8) res.append(h('button', { class: 'hm-all', onclick: all }, fmtT(t.showAll, { n: list.length })));
   };
-  inp.addEventListener('input', draw);
+  let qt = 0;
+  inp.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(draw, 120); });
   inp.addEventListener('focus', draw);
   inp.addEventListener('keydown', e => {
     if (e.key === 'Enter' && inp.value.trim()) all();
@@ -265,11 +266,12 @@ const HOME_BODY = {
 
   base() {
     const t = BTX(), cats = ['monster', 'loc', 'npc', 'quest', 'recipe', 'res', 'item', 'good', 'card'];
-    const recent = [BS.sel, ...[...BS.back].reverse()].filter(Boolean).filter((x, i, a) => a.findIndex(y => y.kind === x.kind && y.key === x.key) === i).slice(0, 3);
+    // the names of the pages opened last (the store keeps them between starts; a page that is gone is left out)
+    const recent = store.get('baseRecent', BS.sel ? [BS.sel] : []).map(x => { try { const f = findEntry(x.kind, x.key); return f && { ...x, name: f.e.name }; } catch { return null; } }).filter(Boolean).slice(0, 4);
     return [
       h('div', { class: 'hm-chips' }, cats.map(c => h('button', { class: 'bs-cat', onclick: hmStop(() => { BS.cat = c; BS.q = ''; BS.pane = 'list'; store.set('baseCat', c); switchTool('base'); }) }, t.cats[c]))),
       recent.length ? h('div', { class: 'hm-recent' }, h('small', null, HTX().lastOpened + ': '),
-        recent.map((x, i) => [i ? ' · ' : '', h('button', { class: 'hm-link', onclick: hmStop(() => openBase(x.kind, x.key, { push: false })) }, x.key)])) : null,
+        recent.map((x, i) => [i ? ' · ' : '', h('button', { class: 'hm-link', onclick: hmStop(() => openBase(x.kind, x.key, { push: false })) }, x.name)])) : null,
     ];
   },
 

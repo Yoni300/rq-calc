@@ -1,5 +1,5 @@
 'use strict';
-/* Boss timer: respawn countdowns for world bosses and elites (data/bosses.js, made from royalquest.info).
+/* Boss timer: respawn countdowns for world bosses and elites (data/bosses.js).
    Personal timers stay on this device; a group (8-character code) shares them through Supabase
    (server/006-boss-timer.sql). Uses globals from app.js / builds.js at call time (h, T, store, sb, …). */
 

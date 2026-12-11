@@ -120,5 +120,5 @@ async function steamCovers(names) {
   }
   return out;
 }
-fs.writeFileSync(OUT, `// Game events (tools/update-events-wiki.mjs; how they work: tools/event-notes.mjs). Facts from royalquest.info.\n(function (d) { if (typeof module === 'object' && module.exports) module.exports = d; else window.RQ_BASE_EVENTS = d; })(${JSON.stringify(events)});\n`);
+fs.writeFileSync(OUT, `// Game events (tools/update-events-wiki.mjs; how they work: tools/event-notes.mjs). Facts.\n(function (d) { if (typeof module === 'object' && module.exports) module.exports = d; else window.RQ_BASE_EVENTS = d; })(${JSON.stringify(events)});\n`);
 console.log(events.length, 'events →', OUT.pathname);

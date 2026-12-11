@@ -21,18 +21,18 @@ const BASE_T = {
     search: 'Пошук по всій базі…', empty: 'Нічого не знайдено', pick: 'Оберіть щось у списку ліворуч', back: 'Назад', more: 'Показано {n} з {all} — уточніть пошук',
     lvl: 'рів.', level: 'Рівень', hp: 'Життя', race: 'Раса', element: 'Стихія', defense: 'Захист', exp: 'Досвід', mode: 'Атака',
     aggro: 'Агресивний', yes: 'так', no: 'ні', event: 'Івент', group: 'Група', quest: 'Завдання', summoned: 'Призивається', type: 'Тип',
-    boss: 'бос', elite: 'еліта', where: 'Де живе', resp: 'респаун', toTimer: 'У таймер', chests: { title: 'Скрині', any: 'Скрині (усі види локації)', boss: 'Боси й елітки', iron: 'Залізні скрині', gold: 'Золоті скрині', crystal: 'Кришталеві скрині', spot: 'Місце появи скрині', one: 'Тут з’являється', many: 'Тут може з’явитися будь-яка з них', area: 'Мітка показує невелику ділянку: скриня може стояти трохи осторонь.', click: 'Клік — що лежить у скрині', pick: 'Клік — вибрати скриню', open: 'Відкрити сторінку скрині', on: 'Скрині на карті: {n}', src: 'Місця скринь — з гайду' }, onMap: 'На карті', spawnOf: 'Респ на карті: {n}', spawnAll: 'Усі мітки', spawnSrc: 'Точки респу — з гайду',
+    boss: 'бос', elite: 'еліта', where: 'Де живе', resp: 'респаун', toTimer: 'У таймер', chests: { title: 'Скрині', any: 'Скрині (усі види локації)', boss: 'Боси й елітки', iron: 'Залізні скрині', gold: 'Золоті скрині', crystal: 'Кришталеві скрині', spot: 'Місце появи скрині', one: 'Тут з’являється', many: 'Тут може з’явитися будь-яка з них', area: 'Мітка показує невелику ділянку: скриня може стояти трохи осторонь.', click: 'Клік — що лежить у скрині', pick: 'Клік — вибрати скриню', open: 'Відкрити сторінку скрині', on: 'Скрині на карті: {n}' }, onMap: 'На карті', spawnOf: 'Респ на карті: {n}', spawnAll: 'Усі мітки',
     spawnEd: { edit: '✎ Ставити точки респу', done: '✓ Готово', here: 'На цій локації', others: 'Інші боси й елітки', undo: '↶ Відмінити', pts: 'точок: {n}',
       hint: 'Клік по карті — нова точка вибраного монстра · клік по його точці — прибрати · клік по чужій точці — вибрати того монстра', saved: 'Збережено в data/base-spawns.js', fail: 'Не вдалося зберегти' },
     drops: { equip: 'Спорядження', cards: 'Карти', drop: 'Видобуток', cons: 'Розхідники', questDrop: 'Для завдань', recipes: 'Рецепти', summon: 'Призов' },
     src: { drop: 'Хто дропає', node: 'Збір', shop: 'Продають', quest: 'Нагорода за завдання', craft: 'Створюється за рецептом', box: 'Міститься в', given: 'Видає', event: 'Івент', edition: 'Видання гри', season: 'Сезонна пригода', other: 'Ще', station: 'Створюється на верстаті', from: 'Створюється з', start: 'Початкове спорядження класу', card: 'Шанс з карти (бонус карти)' },
     notes: { leaders: 'Падає з вожаків (будь-яких)' },
     use: { recipe: 'Потрібно для рецептів', quest: 'Потрібно для завдань', coll: 'Потрібно для колекцій', station: 'Компонент на верстаті', made: 'З цього роблять' },
-    ev: { cat: 'Івенти', yearly: 'Проводиться регулярно', past: 'Більше не проводиться', status: 'Статус', usual: 'Зазвичай', last: 'Останній раз', since: 'Уведено', now: 'Іде зараз', left: 'ще {t}', soon: 'Почнеться {d}', how: 'Як це працює', history: 'Коли проводився', toCal: 'Календар', groups: { monsters: 'Монстри', npcs: 'НПС', locs: 'Локації', quests: 'Завдання', chains: 'Ланцюжки завдань', mounts: 'Вихованці та їздові', gear: 'Спорядження', cards: 'Карти', transmog: 'Преобразці', boxes: 'Коробки та скрині', cons: 'Витратні та їжа', trophies: 'Трофеї' } },
-    whereGet: 'Де взяти', usedFor: 'Де потрібно', nobody: 'У вікі немає, звідки це береться',
+    ev: { cat: 'Івенти', yearly: 'Проводиться регулярно', past: 'Більше не проводиться', status: 'Статус', usual: 'Зазвичай', last: 'Останній раз', since: 'Уведено', now: 'Іде зараз', left: 'ще {t}', soon: 'Почнеться {d}', how: 'Як це працює', history: 'Коли проводився', toCal: 'Календар', groups: { monsters: 'Монстри', npcs: 'НПС', locs: 'Локації', quests: 'Завдання', chains: 'Ланцюжки завдань', mounts: 'Вихованці та їздові', gear: 'Спорядження', cards: 'Карти', transmog: 'Преобразці', boxes: 'Коробки та скрині', cons: 'Витратні та їжа', trophies: 'Трофеї', goods: 'Інші предмети' } },
+    whereGet: 'Де взяти', usedFor: 'Де потрібно', nobody: 'Невідомо, звідки це береться',
     equip: 'Вдягнути в калькуляторі', equipped: 'Вдягнуто: {slot}', cantEquip: 'Не підходить поточному класу ({cls}) або рівню',
     slots: 'Куди ставиться', variants: 'Кольори печатки', monsters: 'Монстри', npc: 'Торговцю',
-    everywhere: 'Це не окрема локація: так вікі позначає монстрів, які можуть з\x27явитися на будь-якій локації — івентових і мандрівних.', map: 'Карта', npcsHere: 'НПС', exits: 'Переходи', resHere: 'Ресурси', locType: 'Тип локації', levels: 'Рівні',
+    everywhere: 'Це не окрема локація: так позначено монстрів, які можуть з\x27явитися на будь-якій локації — івентових і мандрівних.', map: 'Карта', npcsHere: 'НПС', questsHere: 'Завдання', questsHereTip: 'Їх дають НПС цієї локації або виконують тут', exits: 'Переходи', resHere: 'Ресурси', locType: 'Тип локації', levels: 'Рівні',
     gives: 'Дає завдання', takes: 'Приймає завдання', shop: 'Продає', price: 'Ціна', standsIn: 'Де стоїть',
     from: 'Видає', to: 'Здати', chain: 'Ланцюжок', prev: 'Перед цим', next: 'Далі', cls: 'Клас',
     task: 'Що зробити', kill: 'Убити', need: 'Принести', useIt: 'Використати', bring: 'Віднести', reward: 'Нагорода', choice: 'На вибір', gold: 'Золото',
@@ -46,7 +46,6 @@ const BASE_T = {
     nodeKind: { gather: 'Точка збору', ore: 'Рудне родовище', fish: 'Рибне місце' }, bait: 'Наживка', yields: 'Що дає', locsOf: 'Де є',
     marks: { npc: 'НПС', shop: 'Торговець', exit: 'Перехід', fish: 'Рибалка', craft: 'Майстерня', post: 'Пошта', infanta: 'Інфанта' },
     questsN: 'завдань: {n}', sellsN: 'товарів: {n}', andMore: '…і ще {n}',
-    src2: 'Факти з royalquest.info (вікі гри) і бази калькулятора — без описів і діалогів', wiki: 'Сторінка у вікі',
   },
   ru: {
     title: 'База', sub: 'Монстры, локации с картами, НПС, задания, рецепты, ресурсы, предметы — и где что взять',
@@ -55,18 +54,18 @@ const BASE_T = {
     search: 'Поиск по всей базе…', empty: 'Ничего не найдено', pick: 'Выберите что-нибудь в списке слева', back: 'Назад', more: 'Показано {n} из {all} — уточните поиск',
     lvl: 'ур.', level: 'Уровень', hp: 'Жизни', race: 'Раса', element: 'Стихия', defense: 'Защита', exp: 'Опыт', mode: 'Атака',
     aggro: 'Агрессивный', yes: 'да', no: 'нет', event: 'Ивент', group: 'Группа', quest: 'Задание', summoned: 'Призывается', type: 'Тип',
-    boss: 'босс', elite: 'элита', where: 'Где живёт', resp: 'респаун', toTimer: 'В таймер', chests: { title: 'Сундуки', any: 'Сундуки (все виды локации)', boss: 'Боссы и элитки', iron: 'Железные сундуки', gold: 'Золотые сундуки', crystal: 'Кристальные сундуки', spot: 'Место появления сундука', one: 'Здесь появляется', many: 'Здесь может появиться любой из них', area: 'Метка показывает небольшую область: сундук может стоять чуть в стороне.', click: 'Клик — что лежит в сундуке', pick: 'Клик — выбрать сундук', open: 'Открыть страницу сундука', on: 'Сундуки на карте: {n}', src: 'Места сундуков — из гайда' }, onMap: 'На карте', spawnOf: 'Респ на карте: {n}', spawnAll: 'Все метки', spawnSrc: 'Точки респа — из гайда',
+    boss: 'босс', elite: 'элита', where: 'Где живёт', resp: 'респаун', toTimer: 'В таймер', chests: { title: 'Сундуки', any: 'Сундуки (все виды локации)', boss: 'Боссы и элитки', iron: 'Железные сундуки', gold: 'Золотые сундуки', crystal: 'Кристальные сундуки', spot: 'Место появления сундука', one: 'Здесь появляется', many: 'Здесь может появиться любой из них', area: 'Метка показывает небольшую область: сундук может стоять чуть в стороне.', click: 'Клик — что лежит в сундуке', pick: 'Клик — выбрать сундук', open: 'Открыть страницу сундука', on: 'Сундуки на карте: {n}' }, onMap: 'На карте', spawnOf: 'Респ на карте: {n}', spawnAll: 'Все метки',
     spawnEd: { edit: '✎ Ставить точки респа', done: '✓ Готово', here: 'На этой локации', others: 'Другие боссы и элитки', undo: '↶ Отменить', pts: 'точек: {n}',
       hint: 'Клик по карте — новая точка выбранного монстра · клик по его точке — убрать · клик по чужой точке — выбрать того монстра', saved: 'Сохранено в data/base-spawns.js', fail: 'Не удалось сохранить' },
     drops: { equip: 'Снаряжение', cards: 'Карты', drop: 'Добыча', cons: 'Расходники', questDrop: 'Для заданий', recipes: 'Рецепты', summon: 'Призыв' },
     src: { drop: 'Кто дропает', node: 'Сбор', shop: 'Продают', quest: 'Награда за задание', craft: 'Создаётся по рецепту', box: 'Содержится в', given: 'Выдаёт', event: 'Ивент', edition: 'Издание игры', season: 'Сезонное приключение', other: 'Ещё', station: 'Создаётся на станке', from: 'Создаётся из', start: 'Начальная экипировка класса', card: 'Шанс с карты (бонус карты)' },
     notes: { leaders: 'Падает с вожаков (любых)' },
     use: { recipe: 'Нужно для рецептов', quest: 'Нужно для заданий', coll: 'Нужно для коллекций', station: 'Компонент на станке', made: 'Из этого делают' },
-    ev: { cat: 'Ивенты', yearly: 'Проводится регулярно', past: 'Больше не проводится', status: 'Статус', usual: 'Обычно', last: 'Последний раз', since: 'Введён', now: 'Идёт сейчас', left: 'ещё {t}', soon: 'Начнётся {d}', how: 'Как это работает', history: 'Когда проводился', toCal: 'Календарь', groups: { monsters: 'Монстры', npcs: 'НПС', locs: 'Локации', quests: 'Задания', chains: 'Цепочки заданий', mounts: 'Питомцы и ездовые', gear: 'Снаряжение', cards: 'Карты', transmog: 'Преобразцы', boxes: 'Коробки и сундуки', cons: 'Расходники и еда', trophies: 'Трофеи' } },
-    whereGet: 'Где взять', usedFor: 'Где нужно', nobody: 'В вики нет, откуда это берётся',
+    ev: { cat: 'Ивенты', yearly: 'Проводится регулярно', past: 'Больше не проводится', status: 'Статус', usual: 'Обычно', last: 'Последний раз', since: 'Введён', now: 'Идёт сейчас', left: 'ещё {t}', soon: 'Начнётся {d}', how: 'Как это работает', history: 'Когда проводился', toCal: 'Календарь', groups: { monsters: 'Монстры', npcs: 'НПС', locs: 'Локации', quests: 'Задания', chains: 'Цепочки заданий', mounts: 'Питомцы и ездовые', gear: 'Снаряжение', cards: 'Карты', transmog: 'Преобразцы', boxes: 'Коробки и сундуки', cons: 'Расходники и еда', trophies: 'Трофеи', goods: 'Другие предметы' } },
+    whereGet: 'Где взять', usedFor: 'Где нужно', nobody: 'Неизвестно, откуда это берётся',
     equip: 'Надеть в калькуляторе', equipped: 'Надето: {slot}', cantEquip: 'Не подходит текущему классу ({cls}) или уровню',
     slots: 'Куда ставится', variants: 'Цвета печати', monsters: 'Монстры', npc: 'Торговцу',
-    everywhere: 'Это не отдельная локация: так вики помечает монстров, которые могут появиться на любой локации, — ивентовых и бродячих.', map: 'Карта', npcsHere: 'НПС', exits: 'Переходы', resHere: 'Ресурсы', locType: 'Тип локации', levels: 'Уровни',
+    everywhere: 'Это не отдельная локация: так помечены монстры, которые могут появиться на любой локации, — ивентовых и бродячих.', map: 'Карта', npcsHere: 'НПС', questsHere: 'Задания', questsHereTip: 'Их дают НПС этой локации или выполняют здесь', exits: 'Переходы', resHere: 'Ресурсы', locType: 'Тип локации', levels: 'Уровни',
     gives: 'Даёт задания', takes: 'Принимает задания', shop: 'Продаёт', price: 'Цена', standsIn: 'Где стоит',
     from: 'Выдаёт', to: 'Сдать', chain: 'Цепочка', prev: 'Перед этим', next: 'Дальше', cls: 'Класс',
     task: 'Что сделать', kill: 'Убить', need: 'Принести', useIt: 'Использовать', bring: 'Отнести', reward: 'Награда', choice: 'На выбор', gold: 'Золото',
@@ -80,7 +79,6 @@ const BASE_T = {
     nodeKind: { gather: 'Точка сбора', ore: 'Рудное месторождение', fish: 'Рыбное место' }, bait: 'Наживка', yields: 'Что даёт', locsOf: 'Где есть',
     marks: { npc: 'НПС', shop: 'Торговец', exit: 'Переход', fish: 'Рыбалка', craft: 'Мастерская', post: 'Почта', infanta: 'Инфанта' },
     questsN: 'заданий: {n}', sellsN: 'товаров: {n}', andMore: '…и ещё {n}',
-    src2: 'Факты с royalquest.info (вики игры) и из базы калькулятора — без описаний и диалогов', wiki: 'Страница в вики',
   },
   en: {
     title: 'Database', sub: 'Monsters, locations with maps, NPCs, quests, recipes, resources, items — and where to get what',
@@ -89,18 +87,18 @@ const BASE_T = {
     search: 'Search the whole database…', empty: 'Nothing found', pick: 'Pick something in the list on the left', back: 'Back', more: 'Showing {n} of {all} — narrow the search',
     lvl: 'lvl', level: 'Level', hp: 'Health', race: 'Race', element: 'Element', defense: 'Defence', exp: 'Experience', mode: 'Attack',
     aggro: 'Aggressive', yes: 'yes', no: 'no', event: 'Event', group: 'Group', quest: 'Quest', summoned: 'Summoned by', type: 'Type',
-    boss: 'boss', elite: 'elite', where: 'Lives in', resp: 'respawn', toTimer: 'To the timer', chests: { title: 'Chests', any: 'Chests (all kinds of the location)', boss: 'Bosses and elites', iron: 'Iron chests', gold: 'Golden chests', crystal: 'Crystal chests', spot: 'A place where a chest appears', one: 'Appears here', many: 'Any of them can appear here', area: 'The marker shows a small area: the chest can stand a little to the side.', click: 'Click — what is in the chest', pick: 'Click — choose a chest', open: 'Open the chest’s page', on: 'Chests on the map: {n}', src: 'Chest places from the guide' }, onMap: 'On the map', spawnOf: 'Spawns on the map: {n}', spawnAll: 'All markers', spawnSrc: 'Spawn points from the guide',
+    boss: 'boss', elite: 'elite', where: 'Lives in', resp: 'respawn', toTimer: 'To the timer', chests: { title: 'Chests', any: 'Chests (all kinds of the location)', boss: 'Bosses and elites', iron: 'Iron chests', gold: 'Golden chests', crystal: 'Crystal chests', spot: 'A place where a chest appears', one: 'Appears here', many: 'Any of them can appear here', area: 'The marker shows a small area: the chest can stand a little to the side.', click: 'Click — what is in the chest', pick: 'Click — choose a chest', open: 'Open the chest’s page', on: 'Chests on the map: {n}' }, onMap: 'On the map', spawnOf: 'Spawns on the map: {n}', spawnAll: 'All markers',
     spawnEd: { edit: '✎ Place spawn points', done: '✓ Done', here: 'On this location', others: 'Other bosses and elites', undo: '↶ Undo', pts: 'points: {n}',
       hint: 'Click the map — a new point of the chosen monster · click its point — remove it · click another monster’s point — choose that monster', saved: 'Saved to data/base-spawns.js', fail: 'Could not save' },
     drops: { equip: 'Gear', cards: 'Cards', drop: 'Loot', cons: 'Consumables', questDrop: 'Quest items', recipes: 'Recipes', summon: 'Summons' },
     src: { drop: 'Dropped by', node: 'Gathering', shop: 'Sold by', quest: 'Quest reward', craft: 'Crafted by recipe', box: 'Found in', given: 'Given by', event: 'Event', edition: 'Game edition', season: 'Seasonal adventure', other: 'Also', station: 'Made on a station', from: 'Made from', start: 'Starting gear of', card: 'Chance from a card (card bonus)' },
     notes: { leaders: 'Drops from pack leaders (any)' },
     use: { recipe: 'Used in recipes', quest: 'Needed for quests', coll: 'Needed for collections', station: 'Station component', made: 'Made into' },
-    ev: { cat: 'Events', yearly: 'Runs regularly', past: 'No longer runs', status: 'Status', usual: 'Usually', last: 'Last time', since: 'Added', now: 'Running now', left: '{t} left', soon: 'Starts {d}', how: 'How it works', history: 'When it ran', toCal: 'Calendar', groups: { monsters: 'Monsters', npcs: 'NPCs', locs: 'Locations', quests: 'Quests', chains: 'Quest chains', mounts: 'Pets and mounts', gear: 'Gear', cards: 'Cards', transmog: 'Transmogs', boxes: 'Boxes and chests', cons: 'Consumables and food', trophies: 'Trophies' } },
-    whereGet: 'Where to get', usedFor: 'Used for', nobody: 'The wiki does not say where it comes from',
+    ev: { cat: 'Events', yearly: 'Runs regularly', past: 'No longer runs', status: 'Status', usual: 'Usually', last: 'Last time', since: 'Added', now: 'Running now', left: '{t} left', soon: 'Starts {d}', how: 'How it works', history: 'When it ran', toCal: 'Calendar', groups: { monsters: 'Monsters', npcs: 'NPCs', locs: 'Locations', quests: 'Quests', chains: 'Quest chains', mounts: 'Pets and mounts', gear: 'Gear', cards: 'Cards', transmog: 'Transmogs', boxes: 'Boxes and chests', cons: 'Consumables and food', trophies: 'Trophies', goods: 'Other items' } },
+    whereGet: 'Where to get', usedFor: 'Used for', nobody: 'Where it comes from is unknown',
     equip: 'Put on in the calculator', equipped: 'Put on: {slot}', cantEquip: 'Not for the current class ({cls}) or level',
     slots: 'Goes into', variants: 'Stamp colours', monsters: 'Monsters', npc: 'To a vendor',
-    everywhere: 'Not a real location: the wiki marks this way the monsters that can turn up on any location — event and wandering ones.', map: 'Map', npcsHere: 'NPCs', exits: 'Exits', resHere: 'Resources', locType: 'Location type', levels: 'Levels',
+    everywhere: 'Not a real location: this is how the monsters are marked that can turn up on any location — event and wandering ones.', map: 'Map', npcsHere: 'NPCs', questsHere: 'Quests', questsHereTip: 'Given by this location\'s NPCs or done here', exits: 'Exits', resHere: 'Resources', locType: 'Location type', levels: 'Levels',
     gives: 'Gives quests', takes: 'Takes quests', shop: 'Sells', price: 'Price', standsIn: 'Stands in',
     from: 'Given by', to: 'Turn in to', chain: 'Chain', prev: 'Before', next: 'Next', cls: 'Class',
     task: 'To do', kill: 'Kill', need: 'Bring', useIt: 'Use', bring: 'Deliver to', reward: 'Reward', choice: 'Choice of', gold: 'Gold',
@@ -114,7 +112,6 @@ const BASE_T = {
     nodeKind: { gather: 'Gathering point', ore: 'Ore vein', fish: 'Fishing spot' }, bait: 'Bait', yields: 'Yields', locsOf: 'Found in',
     marks: { npc: 'NPC', shop: 'Vendor', exit: 'Exit', fish: 'Fishing', craft: 'Workshop', post: 'Post', infanta: 'Infanta' },
     questsN: 'quests: {n}', sellsN: 'goods: {n}', andMore: '…and {n} more',
-    src2: 'Facts from royalquest.info (the game wiki) and the calculator\'s database — no descriptions or dialogues', wiki: 'Wiki page',
   },
 };
 const BTX = () => BASE_T[lang] || BASE_T.ru;
@@ -356,15 +353,15 @@ const DB_T = {
   uk: { db: 'База даних', tools: 'Інструменти', filters: 'Фільтри', reset: 'Скинути', lvFrom: 'від', lvTo: 'до', onlyAggro: 'Лише агресивні', find: 'Знайти в цьому списку…',
     none: 'Нічого не знайдено — зніміть частину фільтрів', of: '{n} з {all}', name: 'Назва', found: 'Пошук: «{q}»', section: 'Розділ', moreN: 'ще {n}…', less: 'згорнути',
     type: 'Тип', norm: 'звичайний', bosses: 'Боси', elites: 'Еліти', norms: 'Звичайні', where: 'Де', from: 'Видає', price: 'Ціна', status: 'Статус', last: 'Востаннє',
-    cat: 'Категорія', kind: 'Вид', quests: 'Завдань', goods: 'Товарів', monsters: 'Монстрів', ingr: 'Ресурсів', locs: 'Локацій', signs: 'Знаки', variants: 'Кольорів', toList: 'До списку', moreMaps: 'Ще карт: {n} — у списку вище' },
+    cat: 'Категорія', kind: 'Вид', quests: 'Завдань', goods: 'Товарів', monsters: 'Монстрів', ingr: 'Ресурсів', locs: 'Локацій', signs: 'Знаки', variants: 'Кольорів', toList: 'До списку', moreMaps: 'Ще карт: {n} — у списку вище', mode: 'Бій', elHits: 'Шкода по ньому за стихією атаки', elTip: 'Скільки шкоди завдає атака кожної стихії, у відсотках від звичайної (таблиця гри)', link: 'Посилання', linkTip: 'Скопіювати посилання на цю сторінку', linkCopied: 'Посилання скопійовано' },
   ru: { db: 'База данных', tools: 'Инструменты', filters: 'Фильтры', reset: 'Сбросить', lvFrom: 'от', lvTo: 'до', onlyAggro: 'Только агрессивные', find: 'Найти в этом списке…',
     none: 'Ничего не найдено — снимите часть фильтров', of: '{n} из {all}', name: 'Название', found: 'Поиск: «{q}»', section: 'Раздел', moreN: 'ещё {n}…', less: 'свернуть',
     type: 'Тип', norm: 'обычный', bosses: 'Боссы', elites: 'Элиты', norms: 'Обычные', where: 'Где', from: 'Выдаёт', price: 'Цена', status: 'Статус', last: 'Последний раз',
-    cat: 'Категория', kind: 'Вид', quests: 'Заданий', goods: 'Товаров', monsters: 'Монстров', ingr: 'Ресурсов', locs: 'Локаций', signs: 'Знаки', variants: 'Цветов', toList: 'К списку', moreMaps: 'Ещё карт: {n} — в списке выше' },
+    cat: 'Категория', kind: 'Вид', quests: 'Заданий', goods: 'Товаров', monsters: 'Монстров', ingr: 'Ресурсов', locs: 'Локаций', signs: 'Знаки', variants: 'Цветов', toList: 'К списку', moreMaps: 'Ещё карт: {n} — в списке выше', mode: 'Бой', elHits: 'Урон по нему по стихии атаки', elTip: 'Сколько урона наносит атака каждой стихии, в процентах от обычного (таблица игры)', link: 'Ссылка', linkTip: 'Скопировать ссылку на эту страницу', linkCopied: 'Ссылка скопирована' },
   en: { db: 'Database', tools: 'Tools', filters: 'Filters', reset: 'Reset', lvFrom: 'from', lvTo: 'to', onlyAggro: 'Aggressive only', find: 'Find in this list…',
     none: 'Nothing found — remove some filters', of: '{n} of {all}', name: 'Name', found: 'Search: “{q}”', section: 'Section', moreN: '{n} more…', less: 'show less',
     type: 'Type', norm: 'normal', bosses: 'Bosses', elites: 'Elites', norms: 'Normal', where: 'Where', from: 'Given by', price: 'Price', status: 'Status', last: 'Last time',
-    cat: 'Category', kind: 'Kind', quests: 'Quests', goods: 'Goods', monsters: 'Monsters', ingr: 'Resources', locs: 'Locations', signs: 'Signs', variants: 'Colours', toList: 'To the list', moreMaps: '{n} more maps — in the list above' },
+    cat: 'Category', kind: 'Kind', quests: 'Quests', goods: 'Goods', monsters: 'Monsters', ingr: 'Resources', locs: 'Locations', signs: 'Signs', variants: 'Colours', toList: 'To the list', moreMaps: '{n} more maps — in the list above', mode: 'Combat', elHits: 'Damage to it by attack element', elTip: 'How much damage an attack of each element deals, in percent of normal (the game\'s table)', link: 'Link', linkTip: 'Copy a link to this page', linkCopied: 'Link copied' },
 };
 const DBT = () => DB_T[lang] || DB_T.ru;
 const DB_GLYPH = { monster: '☠', loc: '⌖', npc: '☺', quest: '!', event: '✦', recipe: '⚗', res: '⛏', item: '⚔', good: '◈', card: '▣', stamp: '✪', ref: '≡', maped: '✎' };
@@ -376,6 +373,21 @@ const monT = m => (/босс/i.test(m.type || '') ? 'boss' : /элит/i.test(m.
 const monLabel = k => (k === 'boss' ? BTX().boss : k === 'elite' ? BTX().elite : DBT().norm);
 const EL_COLOR = { 'Нейтрал': '#c9c2b2', 'Воздух': '#9fe0ff', 'Земля': '#c99a5b', 'Огонь': '#ff7b4f', 'Вода': '#4fa6ff', 'Хаос': '#b07bff', 'Яд': '#86d46d', 'Все': '#e6b85c' };
 const elDot = v => (v ? h('span', { class: 'db-el' }, h('i', { style: `background:${EL_COLOR[String(v).split(' ')[0]] || '#888'}` }), v) : '—');
+// how hard an attack of each element hits a monster of the given element («Земля 3»): the game's own table
+// (Monster_element_level → Monster_damage_modifier); a neutral monster has one row only, for every level
+const EL_NAMES = { uk: { Огонь: 'Вогонь', Вода: 'Вода', Земля: 'Земля', Воздух: 'Повітря', Хаос: 'Хаос', Яд: 'Отрута', Нейтральный: 'Нейтральна' },
+  en: { Огонь: 'Fire', Вода: 'Water', Земля: 'Earth', Воздух: 'Air', Хаос: 'Chaos', Яд: 'Poison', Нейтральный: 'Neutral' } };
+const elName = n => (EL_NAMES[lang] || {})[n] || n;
+function elHits(el) {
+  const T = window.RQDATA || {}, m = String(el || '').match(/^(\S+)(?:\s+(\d))?/);
+  const E = m && (T.Element || []).find(e => e.Name.startsWith(m[1]));
+  if (!E) return null;
+  const lv = (T.Monster_element_level || []).filter(r => r.Element_Id === E.Id);
+  const row = lv.find(r => r.Level === +(m[2] || 1)) || lv[lv.length - 1];
+  if (!row) return null;
+  const out = (T.Monster_damage_modifier || []).filter(r => r.DefElement_Id === row.Id).map(r => ({ e: T.Element.find(x => x.Id === r.AttElement_Id), p: r.DamagePercent })).filter(r => r.e);
+  return out.length ? out.sort((a, b) => b.p - a.p || a.e.Id - b.e.Id) : null;
+}
 const dbNum = v => (v == null || v === '' ? '—' : fmtNum(v));
 const dbMany = list => (list.length ? h('span', { class: 'db-many' }, list[0], list.length > 1 ? h('em', null, ' +' + (list.length - 1)) : null) : '—');
 
@@ -417,7 +429,9 @@ function dbCols(kind) {
       { k: 'shop', label: d.goods, num: true, hide: true, get: r => (r.x.shop || []).length, cell: r => dbNum((r.x.shop || []).length || null) }];
     case 'quest': return [lv,
       { k: 'from', label: d.from, hide: true, get: r => r.x.from || '', cell: r => r.x.from || '—' },
-      { k: 'type', label: d.type, get: r => r.x.type || '', cell: r => r.x.type || '—' }];
+      { k: 'type', label: d.type, get: r => r.x.type || '', cell: r => r.x.type || '—' },
+      { k: 'exp', label: t.exp, num: true, hide: true, get: r => r.x.exp || 0, cell: r => dbNum(r.x.exp || null) },
+      { k: 'gold', label: t.gold, num: true, hide: true, get: r => r.x.gold || 0, cell: r => (r.x.gold ? priceEl(r.x.gold) : '—') }];
     case 'event': return [
       { k: 'st', label: d.status, get: r => (r.x.running ? 0 : 1), cell: r => h('span', { class: 'db-tag ' + (r.x.running ? 'on' : 'norm') }, r.x.running ? t.ev.yearly : t.ev.past) },
       { k: 'last', label: d.last, hide: true, get: r => (r.x.dates[0] || {}).to || '', cell: r => (r.x.dates[0] ? evRange(r.x.dates[0]) : '—') }];
@@ -461,16 +475,28 @@ function dbFilters(kind) {
   const t = BTX(), d = DBT();
   switch (kind) {
     case 'monster': return { chips: [{ k: 'type', label: d.type, of: r => monT(r.x), name: monLabel, order: ['boss', 'elite', 'norm'] },
-      { k: 'race', label: t.race, of: r => r.x.race }, { k: 'el', label: t.element, of: r => (r.x.element || '').split(' ')[0] }], level: r => r.x.level, aggro: true };
+      { k: 'race', label: t.race, of: r => r.x.race }, { k: 'el', label: t.element, of: r => (r.x.element || '').split(' ')[0] },
+      { k: 'def', label: t.defense, of: r => r.x.defense, order: ['Нет', 'Низкая', 'Средняя', 'Высокая'] }, { k: 'mode', label: d.mode, of: r => r.x.mode },
+      { k: 'event', label: t.event, of: r => r.x.event }], level: r => r.x.level, aggro: true };
     case 'loc': return { chips: [{ k: 'type', label: t.locType, of: r => r.x.type || [] }], level: r => r.x.min };
-    case 'quest': return { chips: [{ k: 'type', label: d.type, of: r => r.x.type }], level: r => r.x.level };
-    case 'item': return { chips: [{ k: 'type', label: d.type, of: r => ctx.eqTypes.get(r.x.typeId)?.name }], level: r => r.x.level };
+    case 'quest': return { chips: [{ k: 'type', label: d.type, of: r => r.x.type }, { k: 'cls', label: BTX().cls, of: r => r.x.cls || [] }, { k: 'event', label: BTX().event, of: r => r.x.event }], level: r => r.x.level };
+    case 'item': return { chips: [{ k: 'type', label: d.type, of: r => ctx.eqTypes.get(r.x.typeId)?.name }, { k: 'cls', label: t.cls, of: r => itemBaseClasses(r.x), order: baseClassNames() }], level: r => r.x.level };
     case 'good': return { chips: [{ k: 'cat', label: d.cat, of: r => (r.kind === 'loot' ? r.x.type : r.x.cat) }] };
     case 'res': return { chips: [{ k: 'kind', label: d.kind, of: r => t.nodeKind[r.x.kind] }] };
     case 'card': return { chips: [{ k: 'type', label: d.type, of: r => cardTypeLabel(r.x) }] };
     case 'event': return { chips: [{ k: 'st', label: d.status, of: r => (r.x.running ? t.ev.yearly : t.ev.past) }] };
   }
   return { chips: [] };
+}
+// who can wear a thing, by the four first classes (a thing for a Thief's later class counts as the Thief's)
+const baseClassNames = () => [...ctx.classes.values()].filter(c => c.baseId == null && ctx.itemClassConditions && [...ctx.classes.values()].some(x => x.baseId === c.id)).map(c => c.name);
+const IBC = new Map();
+function itemBaseClasses(item) {
+  if (IBC.has(item.id)) return IBC.get(item.id);
+  const l = ctx.itemClassConditions(item);
+  const v = l.length ? [...new Set(l.map(id => { const c = ctx.classes.get(id); return (c.baseId != null ? ctx.classes.get(c.baseId) : c).name; }))] : baseClassNames();
+  IBC.set(item.id, v);
+  return v;
 }
 function dbFiltered(kind) {
   const F = dbF(kind), spec = dbFilters(kind), q = F.q.trim();
@@ -480,7 +506,7 @@ function dbFiltered(kind) {
 }
 const dbActive = kind => { const F = dbF(kind); return Object.values(F.sets).reduce((n, s) => n + s.length, 0) + (F.lmin !== '' ? 1 : 0) + (F.lmax !== '' ? 1 : 0) + (F.aggro ? 1 : 0); };
 
-function openBase(kind, key, { push = true, spot = null } = {}) {
+function openBase(kind, key, { push = true, spot = null, url = 'push' } = {}) {
   if (typeof popView === 'function') popView(kind, key); // «Популярне» (popular.js)
   // from a list a new way starts: «Назад» leads back to that list, not to pages seen before it
   if (BS.pane !== 'view') BS.back = [];
@@ -488,17 +514,68 @@ function openBase(kind, key, { push = true, spot = null } = {}) {
   BS.sel = { kind, key };
   BS.spot = spot;
   store.set('baseSel', BS.sel);
-  basePane('view');
+  // what was opened last, for the home page (kept between starts)
+  store.set('baseRecent', [BS.sel, ...store.get('baseRecent', []).filter(r => !(r.kind === kind && String(r.key) === String(key)))].slice(0, 8));
+  basePane('view', false);
+  baseUrl(url);
   if (tab !== 'base') { switchTool('base'); return; }
   drawBaseDetail();
   drawNav();
 }
+// the site's address follows the Base: rqcalc.com/#base/<kind>/<key> opens that page, the browser's «Back» goes back
+const baseHash = (kind, key) => `#base/${kind}/${encodeURIComponent(key)}`;
+const baseLink = (kind, key) => SITE_URL + baseHash(kind, key);
+function baseUrl(mode) {
+  if (!window.RQC_WEB || !mode) return;
+  const want = BS.pane === 'view' && BS.sel ? baseHash(BS.sel.kind, BS.sel.key) : '';
+  if (location.hash === want) return;
+  // rqb: 1 — an entry the Base made itself, so its «Back» button may step back in the browser's history
+  const st = mode === 'push' ? { rqb: 1 } : { rqb: (history.state && history.state.rqb) || 0 };
+  history[mode === 'push' ? 'pushState' : 'replaceState'](st, '', location.pathname + location.search + want);
+}
+function baseRoute() {
+  const m = location.hash.match(/^#base\/(\w+)\/(.+)$/);
+  if (!m) return null;
+  let key; try { key = decodeURIComponent(m[2]); } catch { return null; }
+  if (/^\d+$/.test(key) && findEntry(m[1], +key)) return { kind: m[1], key: +key };
+  return findEntry(m[1], key) ? { kind: m[1], key } : null;
+}
+// a link from outside (typed, pasted, a search result): open its page and keep the address
+function openBaseLink() {
+  if (!/^#base\//.test(location.hash)) return;
+  let r = null; try { r = baseRoute(); } catch { /* the index is not ready: nothing to open */ }
+  // the browser's own steps (popstate) have shown this page already
+  if (r && tab === 'base' && BS.pane === 'view' && BS.sel && BS.sel.kind === r.kind && String(BS.sel.key) === String(r.key)) return;
+  if (!r) { history.replaceState(null, '', location.pathname + location.search); if (tab !== 'base') switchTool('base'); return; }
+  BS.pane = 'list';
+  openBase(r.kind, r.key, { url: false });
+}
+document.addEventListener('DOMContentLoaded', openBaseLink);
+window.addEventListener('hashchange', openBaseLink);
+// the browser's «Back» / «Forward»: the page of that entry, or the list
+window.addEventListener('popstate', () => {
+  if (!window.RQC_WEB) return;
+  const r = baseRoute();
+  if (r) {
+    const top = BS.back[BS.back.length - 1];
+    if (top && top.kind === r.kind && String(top.key) === String(r.key)) BS.back.pop();
+    else if (BS.sel && BS.pane === 'view') BS.back.push(BS.sel);
+    openBase(r.kind, r.key, { push: false, url: false });
+  } else if (tab === 'base' && BS.pane === 'view') { BS.back = []; basePane('list', false); drawNav(); }
+});
+// «Назад» on a page: on the site it is the browser's own step back, so both ways agree
+function baseBack() {
+  if (window.RQC_WEB && history.state && history.state.rqb === 1) { history.back(); return; }
+  const p = BS.back.pop();
+  if (p) openBase(p.kind, p.key, { push: false, url: 'replace' }); else basePane('list', 'replace');
+}
 // the list or the opened page; the list keeps its place while a page is open
 const basePhone = () => matchMedia('(max-width: 760px)').matches;
 const dbScroller = () => (basePhone() ? null : document.getElementById('dbMain'));
-function basePane(p) {
+function basePane(p, url = 'push') {
   const was = BS.pane, sc = dbScroller();
   BS.pane = p;
+  if (p === 'list' && was === 'view') baseUrl(url);
   const w = document.querySelector('.db');
   const y = () => (sc ? sc.scrollTop : scrollY), to = v => (sc ? (sc.scrollTop = v) : scrollTo(0, v));
   // the list's place is read before it is hidden (a phone's page gets shorter then)
@@ -515,7 +592,9 @@ function renderBase(el) {
   if (BS.cat === 'pop' && !popOn()) BS.cat = 'monster';
   if (!BS.sel || !findEntry(BS.sel.kind, BS.sel.key)) BS.pane = 'list';
   const search = h('input', { class: 'inp db-search', placeholder: t.search, value: BS.q, spellcheck: false });
-  search.addEventListener('input', () => { BS.q = search.value; BS.page.found = 1; if (BS.pane === 'view') basePane('list'); drawBaseList(); drawNav(); });
+  // the list is drawn once typing pauses: a whole-Base search over thousands of names on every key lags on a phone
+  let qt = 0;
+  search.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { BS.q = search.value; BS.page.found = 1; if (BS.pane === 'view') basePane('list'); drawBaseList(); drawNav(); }, 120); });
   el.append(h('div', { class: 'db' + (BS.pane === 'view' ? ' view' : '') },
     h('nav', { class: 'db-nav' }, search, h('div', { id: 'dbTree' })),
     h('div', { class: 'db-main', id: 'dbMain' }, h('div', { class: 'db-listview', id: 'dbList' }), h('div', { class: 'db-page', id: 'baseDetail' }))));
@@ -583,6 +662,20 @@ function baseRow(e, showCat, onclick) {
 const dbIcon = e => (e.icon ? h('img', { class: 'db-ic' + (e.round ? ' round' : '') + (e.cover ? ' cover' : '') + (e.kind === 'monster' && e._t ? ' ' + e._t : ''), src: e.icon, loading: 'lazy', decoding: 'sync', draggable: 'false', onerror: hideImg })
   : h('span', { class: 'db-ic ph' }, iconEl(ph(e.kind))));
 
+// the whole Base's search, best first: the name itself, then names that start with it, then a word that starts with it, then the rest;
+// within one step the things people look up most (monsters, items, goods) and the shorter names come first
+const RANK_KIND = { monster: 3, item: 3, good: 2, loot: 2, card: 2, loc: 2, npc: 1, recipe: 1, res: 1, quest: 0, event: 1, stamp: 1, ref: 0 };
+function baseRank(q, list, ent = x => x) {
+  const nq = normSearch(q).replace(/\s+/g, ' ').trim();
+  const word = new RegExp('(^|[\\s\\-«"(/])' + nq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const tier = n => (n === nq ? 4 : n.startsWith(nq) ? 3 : word.test(n) ? 2 : 1);
+  return list.map((x, i) => {
+    const e = ent(x);
+    if (!matches(q, e.name)) return null;
+    const names = [e.name, gameName(e.name)].map(n => normSearch(n).replace(/^рецепт:\s*/, ''));
+    return { x, i, s: Math.max(...names.map(tier)) * 10 + (RANK_KIND[e.kind] || 0), l: e.name.length };
+  }).filter(Boolean).sort((a, b) => b.s - a.s || a.l - b.l || a.i - b.i).map(r => r.x);
+}
 function drawBaseList() {
   const box = document.getElementById('dbList');
   if (!box) return;
@@ -597,7 +690,7 @@ function drawBaseList() {
     return;
   }
   const kind = q ? 'found' : BS.cat, cols = dbCols(kind), spec = q ? { chips: [] } : dbFilters(kind), F = q ? null : dbF(kind);
-  const all = q ? BCATS.flatMap(c => rowsOf(c)).filter(r => matches(q, r.e.name)) : rowsOf(kind);
+  const all = q ? baseRank(q, BCATS.flatMap(c => rowsOf(c)), r => r.e) : rowsOf(kind);
   const rows = q ? all.slice() : dbFiltered(kind);
   const S = BS.sort[kind] || { k: '', dir: 1 };
   if (S.k) {
@@ -679,7 +772,6 @@ const chips = (list, fn) => h('div', { class: 'bs-chips' }, list.map(fn));
 const mchip = m => bchip(`${m.name}${m.level != null ? ` · ${BTX().lvl} ${m.level}` : ''}`, { kind: 'monster', key: m.name });
 const qchip = q => bchip(`${q.name}${q.level != null ? ` · ${BTX().lvl} ${q.level}` : ''}`, { kind: 'quest', key: q.name });
 const fmtMin = min => { const hh = Math.floor(min / 60), mm = min % 60; return (hh ? `${hh} ${T.hShort} ` : '') + (mm || !hh ? `${mm} ${T.mShort}` : ''); };
-const wikiLink = title => h('a', { class: 'bs-wiki', href: `https://royalquest.info/ru/${encodeURIComponent(title.replace(/ /g, '_'))}`, target: '_blank', rel: 'noopener' }, BTX().wiki + ' ↗');
 
 // ---------- «Дерево крафта»: a recipe with its sub-recipes for N pieces, and the total of what to gather ----------
 // State of the open recipe: how many to make, collapsed sub-recipes (taken ready-made), the chosen recipe where there are several.
@@ -932,11 +1024,6 @@ function spawnTip(mon, loc) {
   const kind = m && m.type === 'Босс' ? t.boss : m && m.type === 'Элита' ? t.elite : '';
   return `<div class="bs-tt">${img}<div><div class="bs-tt-h"><b>${esc(mon)}</b><span>${esc([kind, m && m.level != null ? `${t.lvl} ${m.level}` : ''].filter(Boolean).join(' · '))}</span></div>${resp && resp.resp ? `<div class="m">${esc(t.resp)} ${esc(fmtMin(resp.resp))}</div>` : ''}</div></div>`;
 }
-function spawnCredit(loc) {
-  const all = [].concat(SPAWN().src || []), own = all.filter(s => (s.locs || []).includes(loc));
-  // a list that names the location wins; otherwise the first guide, but only for bosses: hand-placed chests are nobody's guide
-  return (own.length ? own : spawnsAt(loc).some(x => !isChest(x.mon)) ? all.slice(0, 1) : []).map(s => h('a', { class: 'bs-wiki', href: s.url, target: '_blank', rel: 'noopener' }, `${s.chests ? BTX().chests.src : BTX().spawnSrc} «${s.title}» (${s.author}) ↗`));
-}
 // ---------- chests: points under «Сундуки» (any chest of the location) or under one chest's name; which chests a location
 // has comes from the chests' own pages («Лока» in data/base-goods.js) ----------
 const CHEST = { 'Железный сундук': 'iron', 'Золотой сундук': 'gold', 'Кристальный сундук': 'crystal' }, CHEST_ANY = 'Сундуки';
@@ -951,7 +1038,8 @@ function chestsOf(loc) { // → the names of the chests the location has
 }
 const chestKinds = (mon, loc) => (mon === CHEST_ANY ? chestsOf(loc) : [mon]);
 // has the location points of this monster / chest?
-const spotOn = (spot, loc) => !!spot && (spawnPts(spot, loc).length > 0 || (!!CHEST[spot] && ((chestsOf(loc).includes(spot) && spawnPts(CHEST_ANY, loc).length > 0) || mpAt(loc).some(p => mpKinds(p).includes(spot)))));
+const markOn = (spot, loc) => ((baseIndex().locBy.get(loc) || {}).marks || []).some(m => m.n === spot && m.x != null);
+const spotOn = (spot, loc) => !!spot && (spawnPts(spot, loc).length > 0 || markOn(spot, loc) || (!!CHEST[spot] && ((chestsOf(loc).includes(spot) && spawnPts(CHEST_ANY, loc).length > 0) || mpAt(loc).some(p => mpKinds(p).includes(spot)))));
 const CHEST_TINT = { iron: ['#c3ccd6', '#8792a0', '#4d5663', '#e9eef3'], gold: ['#ffd968', '#d79a22', '#8a5a10', '#fff3c4'], crystal: ['#a4f1fb', '#3fbfda', '#1b7796', '#eafdff'], any: ['#d39a5c', '#9a6430', '#5b3717', '#f2c65a'] };
 function chestSvg(kind) { // lid, body, dark edge, metal
   const [a, b, d, m] = CHEST_TINT[kind];
@@ -1006,7 +1094,7 @@ function mapView(l, focus, edit, mp) {
   for (const m of l.marks || []) {
     if (m.x == null || m.y == null) continue;
     const k = markKind(m.t);
-    wrap.append(h('button', { class: `bs-mark ${k}`, style: `left:${(m.x / 800) * 100}%;top:${(m.y / 640) * 100}%`, tip: () => markTip(m), onclick: () => markOpen(m) }, MARK_GLYPH[k]));
+    wrap.append(h('button', { class: `bs-mark ${k}${focus && m.n === focus ? ' on' : ''}`, style: `left:${(m.x / 800) * 100}%;top:${(m.y / 640) * 100}%`, tip: () => markTip(m), onclick: () => markOpen(m) }, MARK_GLYPH[k]));
   }
   for (const { mon, pts } of spawnsAt(l.name)) {
     if (isChest(mon)) {
@@ -1079,7 +1167,7 @@ function locMapBox(x) {
       onclick: () => { if (!MAP_OFF.delete(k)) MAP_OFF.add(k); store.set('mapOff', [...MAP_OFF]); draw(); } }, layerIcon(k), label))));
     const mv = mapView(x, focus, edit, mp);
     parts.push(mv);
-    const credits = [...(spawnsAt(x.name).length ? spawnCredit(x.name) : []), mpCredit(x.name)].filter(Boolean), door = edit || mp ? null : mpDoor(x, draw);
+    const credits = [mpCredit(x.name)].filter(Boolean), door = edit || mp ? null : mpDoor(x, draw);
     if (credits.length) parts.push(h('div', { class: 'bs-mapsrc' }, ...credits));
     if (door) parts.push(door);
     box.replaceChildren(...parts);
@@ -1135,19 +1223,30 @@ function drawEventPage(el, x) {
   const notes = x.notes && (x.notes[lang] || x.notes.ru);
   if (notes && notes.length) el.append(bsec(v.how, h('ul', { class: 'bs-how' }, notes.map(n => h('li', null, n)))));
   const G = v.groups;
-  const sec = (k, fn) => { const list = x[k] || []; if (list.length) el.append(bsec(`${G[k]} · ${list.length}`, chips(list, fn))); };
+  // the page's own lists, and everything else in the Base that names this event (its NPCs, monsters, quests, items)
+  const merge = (...lists) => { const seen = new Set(); return lists.flat().filter(n => n && !seen.has(bnorm(n)) && seen.add(bnorm(n))); };
+  const evQ = X.quests.filter(q => q.event === x.name);
+  const listed = new Set(['mounts', 'gear', 'cards', 'transmog', 'boxes', 'cons', 'trophies'].flatMap(k => x[k] || []).map(bnorm));
+  const L = { ...x,
+    npcs: merge(x.npcs || [], X.npcs.filter(n => n.event === x.name).map(n => n.name)),
+    monsters: merge(x.monsters || [], X.monsters.filter(m => m.event === x.name).map(m => m.name)),
+    quests: merge(x.quests || [], evQ.map(q => q.name)),
+    chains: merge(x.chains || [], evQ.map(q => q.chain)),
+    goods: X.goods.filter(g => (g.f || {})['Ивент'] === x.name && !listed.has(bnorm(g.name))).map(g => g.name) };
+  const sec = (k, fn) => { const list = L[k] || []; if (list.length) el.append(bsec(`${G[k]} · ${list.length}`, chips(list, fn))); };
+  // a chain opens at its first quest
+  const chainStart = n => X.quests.filter(q => q.chain === n).sort((a, b) => (a.num ?? 0) - (b.num ?? 0))[0];
   sec('locs', n => bchip(n, X.locBy.has(n) ? { kind: 'loc', key: n } : null));
   sec('npcs', n => bchip(n, X.npcBy.has(bnorm(n)) ? { kind: 'npc', key: X.npcBy.get(bnorm(n)).name } : null));
   sec('monsters', n => { const m = X.monBy.get(bnorm(n)); return m ? mchip(m) : bchip(n, null); });
   sec('quests', n => { const q = X.questBy.get(bnorm(n)); return q ? qchip(q) : bchip(n, null); });
-  sec('chains', n => bchip(n, null));
-  for (const k of ['mounts', 'gear', 'cards', 'transmog', 'boxes', 'cons', 'trophies']) sec(k, n => bchip(n));
+  sec('chains', n => { const q = chainStart(n); return bchip(n, q ? { kind: 'quest', key: q.name } : null); });
+  for (const k of ['mounts', 'gear', 'cards', 'transmog', 'boxes', 'cons', 'trophies', 'goods']) sec(k, n => bchip(n));
   // the official posts about it on Steam (guides, dates), opened in «Новости»
   const posts = (typeof SN !== 'undefined' && SN.items || []).filter(it => bnorm((it.ru || {}).t).includes(bnorm(x.name)) || bnorm((it.ru || {}).b).includes('«' + bnorm(x.name) + '»'));
   if (posts.length && typeof snText === 'function') el.append(bsec(STX().title, h('div', { class: 'bs-chips' }, posts.slice(0, 8).map(it =>
     h('button', { class: 'bs-chip link', onclick: () => { SN.sel = it.id; switchTool('steam'); } }, '📰 ' + snText(it).t, h('small', null, snDate(it.at)))))));
   if (x.dates && x.dates.length) el.append(bsec(v.history, h('div', { class: 'bs-chips' }, x.dates.map(r => h('span', { class: 'bs-chip' }, evRange(r))))));
-  el.append(h('div', { class: 'bs-foot' }, wikiLink(x.name)));
 }
 
 // ---------- «Справочник»: a mechanic = our short points + the wiki's tables (data/base-ref.js) ----------
@@ -1203,7 +1302,6 @@ function drawRefPage(el, x) {
     if (tb.fold) el.append(h('details', { class: 'rf-fold' }, h('summary', null, title), refTable(tb)));
     else el.append(title ? bsec(title, refTable(tb)) : refTable(tb));
   }
-  el.append(h('div', { class: 'bs-foot' }, wikiLink(x.wiki)));
 }
 
 // ---------- the page ----------
@@ -1217,7 +1315,7 @@ function drawBaseDetail() {
   const { e, x } = f, d = DBT(), cat = { loot: 'good', thing: 'good' }[e.kind] || e.kind;
   // the way back: the page before, or the list; the path opens the section
   el.append(h('div', { class: 'db-crumbs' },
-    h('button', { class: 'btn small ghost db-back', onclick: () => { const p = BS.back.pop(); if (p) openBase(p.kind, p.key, { push: false }); else basePane('list'); } }, '← ' + (BS.back.length ? t.back : d.toList)),
+    h('button', { class: 'btn small ghost db-back', onclick: baseBack }, '← ' + (BS.back.length ? t.back : d.toList)),
     h('span', { class: 'db-path' }, h('a', { onclick: () => dbGo(BS.cat, null) }, t.title), ' › ',
       BCATS.includes(cat) ? h('a', { onclick: () => dbGo(cat, {}) }, t.cats[cat]) : t.cats[e.kind], ' › ', h('b', null, e.name))));
   const mt = e.kind === 'monster' ? monT(x) : null;
@@ -1228,11 +1326,14 @@ function drawBaseDetail() {
       gameName(e.name) !== e.name ? h('div', { class: 'bs-orig gn-raw' }, e.name) : null,
       h('div', { class: 'bs-meta' }, t.cats[e.kind] + (e.meta ? ' · ' + e.meta : '')),
       mt ? h('div', { class: 'db-tags' }, h('span', { class: 'db-tag ' + mt }, monLabel(mt)), x.aggro ? h('span', { class: 'db-tag boss soft' }, t.aggro) : null, x.mode ? h('span', { class: 'db-tag norm' }, x.mode) : null) : null),
-    h('div', { class: 'db-acts' })));
+    h('div', { class: 'db-acts' }, h('button', { class: 'btn small bs-act db-link', title: d.linkTip, onclick: () => copyText(baseLink(e.kind, e.key), d.linkCopied) }, iconEl('link'), d.link))));
 
   if (e.kind === 'monster') {
     el.append(bfacts([[t.level, x.level], [t.hp, x.hp != null ? fmtNum(x.hp) : null], [t.race, x.race], [t.element, x.element], [t.defense, x.defense],
       [t.exp, x.exp != null ? fmtNum(x.exp) : null], [t.event, evLink(x.event)], [t.group, x.group], [t.quest, x.quest], [t.summoned, x.summoned]]));
+    const hits = elHits(x.element);
+    if (hits) el.append(h('div', { class: 'bs-sec bs-elhits', title: d.elTip }, h('h4', null, d.elHits), h('div', { class: 'bs-ehs' }, hits.map(r =>
+      h('span', { class: 'bs-eh' + (r.p > 100 ? ' up' : r.p < 100 ? ' down' : '') }, h('i', { style: `background:${EL_COLOR[r.e.Name] || EL_COLOR[r.e.Name.slice(0, 7)] || '#888'}` }), elName(r.e.Name), h('b', null, r.p + '%'))))));
     if ((x.locs || []).length) {
       el.append(bsec(t.where, h('div', { class: 'bs-chips' }, x.locs.map(l => bchip(l.loc, { kind: 'loc', key: l.loc }, { extra: l.resp ? `${t.resp} ${fmtMin(l.resp)}` : '' }))),
         locMaps(x.locs.map(l => l.loc), x.name, l => { const r = x.locs.find(y => y.loc === l.name); return r && r.resp ? `${t.resp} ${fmtMin(r.resp)}` : ''; })));
@@ -1244,7 +1345,6 @@ function drawBaseDetail() {
       const list = x[k] || [];
       if (list.length) el.append(bsec(t.drops[k], chips(list, n => bchip(n, k === 'summon' ? linkOfName(n) : undefined))));
     }
-    el.append(h('div', { class: 'bs-foot' }, wikiLink('Монстр ' + x.name)));
   } else if (e.kind === 'event') {
     drawEventPage(el, x);
   } else if (e.kind === 'ref') {
@@ -1267,6 +1367,10 @@ function drawBaseDetail() {
     const marks = x.marks || [];
     const npcNames = [...new Set([...marks.filter(m => ['npc', 'shop', 'infanta', 'post'].includes(markKind(m.t))).map(m => m.n), ...x.npcs.map(n => n.name)])];
     if (npcNames.length) el.append(bsec(t.npcsHere, chips(npcNames, n => bchip(n, X.npcBy.has(bnorm(n)) ? { kind: 'npc', key: X.npcBy.get(bnorm(n)).name } : null))));
+    // the quests of the place: given by its NPCs, or done here (killing, finding)
+    const qs = [...new Set([...npcNames.flatMap(n => X.questsFrom.get((X.npcBy.get(bnorm(n)) || {}).name) || []), ...X.quests.filter(q => (q.loc || []).includes(x.name))])]
+      .sort((a, b) => (a.level ?? 0) - (b.level ?? 0) || a.name.localeCompare(b.name, 'ru'));
+    if (qs.length) el.append(h('div', { class: 'bs-sec', title: t.questsHereTip }, h('h4', null, t.questsHere), chips(qs, qchip)));
     if (x.monsters.length) {
       const grid = h('div', { class: 'bs-mlist' });
       for (const { m, resp } of x.monsters) { const en = entryOf('monster', m); if (resp) en.meta += ` · ${t.resp} ${fmtMin(resp)}`; grid.append(baseRow(en, false, () => openBase('monster', m.name))); }
@@ -1276,17 +1380,15 @@ function drawBaseDetail() {
     if (res.length) el.append(bsec(t.resHere, chips(res, n => bchip(n, X.nodeBy.has(bnorm(n)) ? { kind: 'res', key: X.nodeBy.get(bnorm(n)).name } : null))));
     const exits = marks.filter(m => markKind(m.t) === 'exit');
     if (exits.length) el.append(bsec(t.exits, chips(exits, m => bchip(m.n, X.locBy.has(m.n) ? { kind: 'loc', key: m.n } : null, { extra: m.t }))));
-    el.append(h('div', { class: 'bs-foot' }, wikiLink(x.name)));
   } else if (e.kind === 'npc') {
     el.append(bfacts([[t.race, x.race], [t.event, evLink(x.event)]]));
-    if ((x.locs || []).length) el.append(bsec(t.standsIn, chips(x.locs, l => bchip(l, X.locBy.has(l) ? { kind: 'loc', key: l } : null))));
+    if ((x.locs || []).length) el.append(bsec(t.standsIn, chips(x.locs, l => bchip(l, X.locBy.has(l) ? { kind: 'loc', key: l, spot: markOn(x.name, l) ? x.name : null } : null, { extra: markOn(x.name, l) ? '📍' : '' })), locMaps(x.locs, x.name)));
     const gives = X.questsFrom.get(x.name) || [], takes = X.questsTo.get(x.name) || [];
     if (gives.length) el.append(bsec(`${t.gives} (${gives.length})`, chips(gives, qchip)));
     if (takes.length) el.append(bsec(`${t.takes} (${takes.length})`, chips(takes, qchip)));
     if ((x.shop || []).length) {
       el.append(bsec(`${t.shop} (${x.shop.length})`, h('div', { class: 'bs-shop' }, x.shop.map(s => h('div', null, bchip(s.n), h('span', { class: 'bs-price' }, priceEl(s.p)))))));
     }
-    el.append(h('div', { class: 'bs-foot' }, wikiLink(x.name)));
   } else if (e.kind === 'quest') {
     el.append(bfacts([[t.level, x.level], [t.type, x.type], [t.event, evLink(x.event)], [t.chain, x.chain ? `${x.chain}${x.num ? ` · №${x.num}` : ''}` : ''], [t.cls, (x.cls || []).join(', ')],
       [t.exp, x.exp ? fmtNum(x.exp) : null], [t.gold, x.gold ? priceEl(x.gold) : null]]));
@@ -1295,6 +1397,16 @@ function drawBaseDetail() {
     const prev = (x.prev || []).map(p => X.questBy.get(bnorm(p))).filter(Boolean);
     const next = X.questsAfter.get(bnorm(x.name)) || [];
     if (prev.length || next.length) el.append(h('div', { class: 'bs-pair' }, prev.length ? bsec(t.prev, chips(prev, qchip)) : null, next.length ? bsec(t.next, chips(next, qchip)) : null));
+    // the whole chain in its order, this quest marked
+    const chain = x.chain ? X.quests.filter(q => q.chain === x.chain).sort((a, b) => (a.num ?? 0) - (b.num ?? 0)) : [];
+    if (chain.length > 1) {
+      // a long chain shows the quests around this one; the rest open with a button
+      const at = chain.indexOf(x), near = (q, i) => chain.length <= 12 || Math.abs(i - at) <= 3;
+      const ol = h('ol', { class: chain.length > 12 ? 'cut' : '' }, chain.map((q, i) => h('li', { class: (q === x ? 'on' : '') + (near(q, i) ? '' : ' far') }, h('span', { class: 'bs-cn' }, q.num ?? ''),
+        q === x ? h('b', null, q.name) : h('a', { onclick: () => openBase('quest', q.name) }, q.name), q.level != null ? h('small', null, `${t.lvl} ${q.level}`) : null)));
+      const all = chain.length > 12 ? h('button', { class: 'btn small ghost bs-chain-all', onclick: () => { ol.classList.remove('cut'); all.remove(); } }, fmtT(DBT().moreN, { n: chain.length - ol.querySelectorAll('li:not(.far)').length })) : null;
+      el.append(h('div', { class: 'bs-sec bs-chain' }, h('h4', null, `${t.chain}: ${x.chain} · ${chain.length}`), ol, all));
+    }
     const task = [];
     if ((x.kill || []).length) task.push(bsec(t.kill, chips(x.kill, k => bchip(k.n, X.monBy.has(bnorm(k.n)) ? { kind: 'monster', key: X.monBy.get(bnorm(k.n)).name } : null, { count: k.c }))));
     if ((x.need || []).length) task.push(bsec(t.need, chips(x.need, k => bchip(k.n, undefined, { count: k.c }))));
@@ -1306,7 +1418,6 @@ function drawBaseDetail() {
     if ((x.reward || []).length) rew.push(bsec(t.reward, chips(x.reward, k => bchip(k.n, undefined, { count: k.c }))));
     if ((x.choice || []).length) rew.push(bsec(t.choice, chips(x.choice, k => bchip(k.n, undefined, { count: k.c }))));
     if (rew.length) el.append(h('div', { class: 'bs-group' }, h('h3', null, t.reward), rew));
-    el.append(h('div', { class: 'bs-foot' }, wikiLink('Задание — ' + x.name)));
   } else if (e.kind === 'recipe') {
     el.append(bfacts([[t.chance, x.chance != null ? `${x.chance}%` : null]]));
     el.append(craftBlock(x));
@@ -1320,7 +1431,6 @@ function drawBaseDetail() {
     if (s.other) parts.push(bsec(t.src.other, chips(s.other, n => bchip(n))));
     if (x.from) parts.push(bsec(t.from, chips([x.from], n => bchip(n))));
     el.append(h('div', { class: 'bs-group' }, h('h3', null, t.recipeFrom), parts.length ? parts : h('div', { class: 'hint' }, t.nobody)));
-    el.append(h('div', { class: 'bs-foot' }, wikiLink(x.name)));
   } else if (e.kind === 'res') {
     if ((x.bait || []).length) el.append(bsec(t.bait, chips(x.bait, n => bchip(n))));
     el.append(bsec(t.yields, chips(x.drops || [], d => bchip(d.n, undefined, { count: d.c, extra: d.ev || '' }))));
@@ -1379,7 +1489,6 @@ function drawBaseDetail() {
       d => bchip(d.n, X.locBy.has(d.n) ? { kind: 'loc', key: d.n, spot: CHEST[g.name] && spotOn(g.name, d.n) ? g.name : null } : null, { extra: CHEST[g.name] && spotOn(g.name, d.n) ? '📍' : '' })),
       CHEST[g.name] ? locMaps(L['Лока'].map(d => d.n).filter(n => spotOn(g.name, n)), g.name) : null));
     el.append(...whereBlocks(g.name));
-    el.append(h('div', { class: 'bs-foot' }, wikiLink(g.name)));
   } else if (e.kind === 'loot' || e.kind === 'thing') {
     const mi = e.kind === 'loot' ? x : X.lootBy.get(bnorm(x));
     if (mi) {
@@ -1387,7 +1496,6 @@ function drawBaseDetail() {
     }
     el.append(...whereBlocks(e.kind === 'loot' ? x.name : x));
   }
-  el.append(h('div', { class: 'note bs-src' }, t.src2));
   dbDress(el, e.kind);
 }
 // maps of some locations side by side, the ones with the thing's points first (they pulse); a caption opens the location
@@ -1450,7 +1558,7 @@ function dbDress(el, kind) {
   if (!acts.children.length) acts.remove();
   if (!DB_TABS.has(kind)) return;
   const own = c => c.querySelector(':scope > h4, :scope > h3');
-  const secs = [...el.children].filter(c => (c.classList.contains('bs-sec') && !c.querySelector('.bs-bonuses, .bs-how')) || (c.classList.contains('bs-group') && !c.classList.contains('ct')));
+  const secs = [...el.children].filter(c => (c.classList.contains('bs-sec') && !c.querySelector('.bs-bonuses, .bs-how') && !c.classList.contains('bs-elhits')) || (c.classList.contains('bs-group') && !c.classList.contains('ct')));
   if (secs.length < 2) return;
   const label = s => (own(s)?.textContent || '').replace(/\s*\(\d+\)$/, '').replace(/\s*·\s*\d+$/, '');
   // a monster: what it drops first, where it lives last
