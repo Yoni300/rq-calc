@@ -197,6 +197,8 @@ setBuff(buffOf('Азартный стрелок', 4), 4, 5); // +4% attack, up t
 setBuff(buffOf('Отстрел', CLASS.SNIPER), 25); // +25% damage to controlled or slowed targets (was 12)
 // «Стрелок»: +5% damage beyond 5 m and +5% more for every further full 3 m: one stack per step (5, 8, 11, 14, 17+ m)
 setBuff(buffOf('Стрелок', CLASS.SNIPER), 5, 5);
+// «Мощь» (the common effect many talents and skills give): up to 25 stacks since December 2026 (was 10), still +2% attack each
+{ const b = D.Buff.find(x => x.Name === 'Мощь' && x.Class_Id == null); if (b && b.MaxStackCount !== 25) { b.MaxStackCount = 25; patched.push('«Мощь»: до 25 стаків'); } }
 // «Снайперская выучка»: one stack every 3 s standing still, +2% attack each, up to 25 (was the bonuses of «Прицеливание»)
 addBuff({ name: 'Снайперская выучка', classId: CLASS.SNIPER, maxStack: 25, talentId: talentId('Снайперская выучка'),
   imageId: D.Talent.find(t => t.Id === talentId('Снайперская выучка')).Image_Id, bonuses: [[6, 2]] });
