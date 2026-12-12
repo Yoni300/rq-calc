@@ -137,6 +137,7 @@
     const statByName = name => [...stats.values()].find(s => s.name === name);
     const ATTACK = statByName(settings.attackStatName).id;
     const DEFENSE = statByName(settings.defenseStatName).id;
+    const ATTACK_SPEED = 11; // «Скорость атаки»
     const HP = statByName(settings.hpStatName).id;
 
     // --- bonus types ---
@@ -509,7 +510,7 @@
       stats, bonusTypes, classes, slots, eqTypes, equipment, cards, stamps, stampVariants, stampColors, talentBranches, talents,
       auras, buffs, buffBonuses, buffMaxStack, ownAuraBonuses, ownBuffBonuses, elixirs, consumables, collected, collectedGroups,
       genders: T.Gender || [], states: T.State || [], events: (T.Event || []).filter(inVersion), elements: byId(T.Element), races: byId(T.Race),
-      ids: { ATTACK, DEFENSE, HP },
+      ids: { ATTACK, DEFENSE, HP, ATTACK_SPEED },
       layers, statPriority, bonusTypePriority,
       editStatIds, baseStatIds, isSubsetOf, equipmentClassOf, itemClassConditions, itemAllowedForClass, itemAllowedInState,
       cardAllowedOn, stampAllowed, stampForClass, math, formulas,
@@ -936,6 +937,15 @@
         if (isEnabledFormula(s.descFormulaId)) descriptions.set(id, runFormula(s.descFormulaId, { ch, stats: state, weaponInfo, custom: { 0: v } }));
       }
 
+      // attack speed as the game's own tooltip counts it: attacks per second with the worn weapon (null without one), and how
+      // much more often periodic effects and healing tick — it grows ever slower, up to +30% (get_aspeed_diminished of the
+      // game's hint.nut; its combat logic uses the same function)
+      const aspd = (state.get(ATTACK_SPEED) ?? 100) / 100, k = -2.1733484 + 0.0165346 * ch.level;
+      const speed = {
+        perSecond: weaponInfo ? weaponInfo.AttackSpeed * aspd : null,
+        periodic: Math.max(0, Math.round(100 * (0.3 - 0.3 * Math.exp(k * (aspd - 1))))),
+      };
+
       // per-item details for the UI
       const items = {};
       for (const en of entries) {
@@ -947,7 +957,7 @@
         };
       }
 
-      return { stats: state, descriptions, weaponInfo, bonuses: allBonuses, items };
+      return { stats: state, descriptions, weaponInfo, speed, bonuses: allBonuses, items };
     }
 
     return ctx;

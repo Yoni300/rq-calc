@@ -234,6 +234,13 @@ patched.push('Охотник: цифри після оновлення 10.12');
   if (changed) patched.push('Неутомимость: +20% бігу і +10% швидкості атаки, групі половина');
 }
 
+// 5k. Two typos in the attack speed tooltip
+{
+  const s = D.Stat.find(x => x.Id === 11);
+  const t = s.DescriptionTemplate.replace('исциления', 'исцеления').replace('произнесение', 'произнесения');
+  if (t !== s.DescriptionTemplate) { s.DescriptionTemplate = t; patched.push('підказка швидкості атаки: описки'); }
+}
+
 // 6. Collection trophies have no pictures in the database: give each a fitting icon of a pet, mount,
 //    book, potion or item that is already in data/img (picked by the trophy's theme).
 const TROPHY_ICONS = {

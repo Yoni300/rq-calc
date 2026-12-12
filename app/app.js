@@ -1519,6 +1519,7 @@ function statSection(s, cls) {
   return 'misc';
 }
 function descNote(s, r) {
+  if (s.id === ctx.ids.ATTACK_SPEED) return r.speed.perSecond != null ? fmtT(T.atkPerSec, { v: fmtNum(r.speed.perSecond, 2) }) : null;
   const d = r.descriptions.get(s.id);
   if (d == null) return null;
   if (s.id === ctx.ids.DEFENSE) return fmtT(T.absorbs, { v: fmtNum(d, 1) });
@@ -1540,7 +1541,11 @@ function statTip(s, r) {
   let txt = `<b>${esc(s.name)}</b>`;
   if (s.descTemplate) {
     const shown = d != null ? fmtNum(d, 2) : fmtNum(v, 2);
-    txt += '\n' + esc(s.descTemplate.replace(/\[[^\]]*\]/g, '').replace(/\{0\}/g, shown).replace(/\r/g, '').trim());
+    // [{0} * attack|sec / 100] = attacks per second (the line goes away without a weapon), [{0} / 10] = periodic effects
+    const speed = s.id === ctx.ids.ATTACK_SPEED ? r.speed : null;
+    const tpl = speed ? s.descTemplate.split('\n').filter(l => speed.perSecond != null || !l.includes('attack|sec')).join('\n')
+      .replace(/\[[^\]]*attack\|sec[^\]]*\]/, fmtNum(speed.perSecond ?? 0, 2)).replace(/\[[^\]]*\]/, speed.periodic) : s.descTemplate;
+    txt += '\n' + esc(tpl.replace(/\[[^\]]*\]/g, '').replace(/\{0\}/g, shown).replace(/\r/g, '').trim());
   }
   const src = r.bonuses.filter(b => ctx.bonusTypes.get(b.typeId)?.stats.some(x => x.statId === s.id));
   if (src.length) txt += `\n\n<span class="m">${esc(T.sourceTitle)}:</span>\n` + src.slice(0, 18).map(b => `<span class="g">${esc(bonusText(b))}</span> <span class="m">— ${esc(sourceLabel(b.source))}</span>`).join('\n') + (src.length > 18 ? `\n<span class="m">… +${src.length - 18}</span>` : '');
