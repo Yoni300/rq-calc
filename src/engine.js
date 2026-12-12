@@ -395,7 +395,8 @@
       const tal = {
         id: t.Id, branchId: t.Branch_Id, name: t.Name, description: t.Description, passiveDescription: t.PassiveDescription, h: t.HIndex, v: t.VIndex, active: !!t.Active,
         equipmentCondition: t.EquipmentCondition ?? null, imageId: t.Image_Id ?? null, grayImageId: t.GrayImage_Id ?? null,
-        bonuses: g(talentBonusRows, t.Id).map(b => ({ typeId: b.Type_Id, vars: [b.Value], sharedValue: b.SharedValue ?? null, auraId: b.AuraCondition_Id ?? null, buffId: b.BuffCondition_Id ?? null })),
+        bonuses: g(talentBonusRows, t.Id).map(b => ({ typeId: b.Type_Id, vars: [b.Value], sharedValue: b.SharedValue ?? null, auraId: b.AuraCondition_Id ?? null, buffId: b.BuffCondition_Id ?? null,
+          weaponTypeId: b.WeaponType_Id ?? null })), // weaponTypeId: only while a weapon of this type is worn
       };
       talents.set(t.Id, tal); talentBranches.get(t.Branch_Id).talents.push(tal);
     }
@@ -487,6 +488,17 @@
       add(talentBonuses.filter(b => b.auraId === aura.id), 1);
       return [...m.values()].map(x => x.b);
     }
+    // what an aura / a buff gives this character, with the chosen talents that improve it (the calculation and the lists show the same)
+    const talentBonusesOf = ch => ch.enableTalents ? (ch.talents || []).map(id => talents.get(id)).filter(Boolean).flatMap(t => t.bonuses) : [];
+    const ownAuraBonuses = (aura, ch) => auraBonuses(aura, false, talentBonusesOf(ch));
+    function ownBuffBonuses(buff, ch) {
+      const own = buffBonuses(buff, ch.level);
+      if (buff.classId == null) return own;
+      const m = new Map(); // the talent's bonus replaces the buff's own bonus of the same type
+      for (const b of own) if (!m.has(b.typeId)) m.set(b.typeId, { b, p: 0 });
+      for (const b of talentBonusesOf(ch)) if (b.buffId === buff.id && !(m.get(b.typeId)?.p > 0)) m.set(b.typeId, { b, p: 1 });
+      return [...m.values()].map(x => x.b);
+    }
     // auras a party member can share with you: base bonuses and with the owner's talents
     const sharedAuras = [...auras.values()].filter(a => a.inVersion)
       .map(a => ({ aura: a, base: auraBonuses(a, true, []), withTalents: auraBonuses(a, true, auraTalentBonuses.get(a.id)) }))
@@ -495,7 +507,7 @@
     const ctx = {
       settings, lastVersion, formulaWarnings, StatType,
       stats, bonusTypes, classes, slots, eqTypes, equipment, cards, stamps, stampVariants, stampColors, talentBranches, talents,
-      auras, buffs, buffBonuses, buffMaxStack, elixirs, consumables, collected, collectedGroups,
+      auras, buffs, buffBonuses, buffMaxStack, ownAuraBonuses, ownBuffBonuses, elixirs, consumables, collected, collectedGroups,
       genders: T.Gender || [], states: T.State || [], events: (T.Event || []).filter(inVersion), elements: byId(T.Element), races: byId(T.Race),
       ids: { ATTACK, DEFENSE, HP },
       layers, statPriority, bonusTypePriority,
@@ -783,7 +795,7 @@
         if (ch.enableAura) {
           // own aura + auras of party members; the same aura doesn't stack: max per bonus type
           const list = [];
-          if (ch.auraId && auras.has(ch.auraId)) list.push({ aura: auras.get(ch.auraId), bonuses: auraBonuses(auras.get(ch.auraId), false, ch.enableTalents ? chosenTalents.flatMap(t => t.bonuses) : []) });
+          if (ch.auraId && auras.has(ch.auraId)) list.push({ aura: auras.get(ch.auraId), bonuses: ownAuraBonuses(auras.get(ch.auraId), ch) });
           for (const [idStr, withTal] of Object.entries(ch.sharedAuras || {})) {
             const aura = auras.get(+idStr);
             if (aura && aura.inVersion) list.push({ aura, bonuses: auraBonuses(aura, true, withTal ? auraTalentBonuses.get(aura.id) : []) });
@@ -800,16 +812,15 @@
           for (let [idStr, stacks] of Object.entries(ch.buffs || {})) {
             const buff = buffs.get(+idStr); if (!buff || !stacks) continue;
             if (buff.fury) stacks = Math.min(stacks, buffMaxStack(buff, ch));
-            let list;
-            if (buff.classId != null) {
-              if (buff.talentId != null && (!ch.enableTalents || !(ch.talents || []).includes(buff.talentId))) continue;
-              const cand = [...buffBonuses(buff, ch.level).map(b => ({ b, p: 0 })),...(ch.enableTalents ? chosenTalents.flatMap(t => t.bonuses).filter(b => b.buffId === buff.id).map(b => ({ b, p: 1 })) : [])];
-              list = pickByPriority(cand);
-            } else list = buffBonuses(buff, ch.level);
-            list.forEach(b => push({ typeId: b.typeId, vars: b.vars.map(v => v * stacks) }, 'Бафф: ' + buff.name));
+            if (buff.classId != null && buff.talentId != null && (!ch.enableTalents || !(ch.talents || []).includes(buff.talentId))) continue;
+            ownBuffBonuses(buff, ch).forEach(b => push({ typeId: b.typeId, vars: b.vars.map(v => v * stacks) }, 'Бафф: ' + buff.name));
           }
         }
-        if (ch.enableTalents) for (const t of chosenTalents) for (const b of t.bonuses) if (b.auraId == null && b.buffId == null) push(b, 'Талант: ' + t.name);
+        if (ch.enableTalents) for (const t of chosenTalents) for (const b of t.bonuses) {
+          if (b.auraId != null || b.buffId != null) continue;
+          if (b.weaponTypeId != null && !entries.some(en => en.item.typeId === b.weaponTypeId && allowed(en))) continue;
+          push(b, 'Талант: ' + t.name);
+        }
         // cards: same card + same bonus type are merged for attack bonuses (identical cards add up)
         {
           const groups = new Map();
@@ -833,11 +844,6 @@
         }
         if (ch.enableCollecting) for (const id of ch.collected || []) collected.get(id)?.bonuses.forEach(b => push(b, 'Коллекция'));
         return out;
-      }
-      function pickByPriority(cand) {
-        const m = new Map();
-        for (const c of cand) { const cur = m.get(c.b.typeId); if (!cur || c.p > cur.p) m.set(c.b.typeId, c); }
-        return [...m.values()].map(c => c.b);
       }
 
       // --- evaluators ---

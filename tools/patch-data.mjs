@@ -177,15 +177,17 @@ D.TalentBuffDescription = D.TalentBuffDescription.filter(r => !(r.Description_Id
 for (const r of D.TalentBuffDescription) if (r.Description_Id === 213 && [talentId('Неумолимость'), talentId('Пунктуальность'), talentId('Дальнобойная стрельба'), talentId('Убойная сила')].includes(r.Talent_Id)) r.Value = 8;
 { const v = D.TalentVariable.find(x => x.Talent_Id === talentId('Цельнометаллические пули') && x.Index === 0); if (v) v.Value = 0.25; }
 // passive bonuses of the ultimates: «Снайперский выстрел» +2 m range and +2 accuracy (its 8% of the target's defense
-// ignored with a rifle is not counted); «Десперадо» +15% running speed and +2% attack speed (+4% more with pistols: not counted)
-const addTalentBonus = (name, typeId, value) => {
+// ignored with a rifle is not counted); «Десперадо» +15% running speed and +2% attack speed, +4% more with pistols
+const addTalentBonus = (name, typeId, value, weaponTypeId = null) => {
   const id = talentId(name);
-  if (!D.TalentBonus.some(x => x.Talent_Id === id && x.Type_Id === typeId)) D.TalentBonus.push({ Id: nextTalentBonusId(), Talent_Id: id, Type_Id: typeId, Value: value });
+  if (D.TalentBonus.some(x => x.Talent_Id === id && x.Type_Id === typeId && (x.WeaponType_Id ?? null) === weaponTypeId)) return;
+  D.TalentBonus.push({ Id: nextTalentBonusId(), Talent_Id: id, Type_Id: typeId, Value: value, ...(weaponTypeId != null ? { WeaponType_Id: weaponTypeId } : {}) });
 };
 addTalentBonus('Снайперский выстрел', 22, 2);
 addTalentBonus('Снайперский выстрел', 20, 2);
 addTalentBonus('Десперадо', 29, 15);
 addTalentBonus('Десперадо', 11, 2);
+addTalentBonus('Десперадо', 11, 4, D.EquipmentType.find(t => t.Name === 'Пистолеты').Id); // a player's report 2026-12-12
 // buffs of the talents
 const buffOf = (name, classId) => D.Buff.find(b => b.Name === name && b.Class_Id === classId);
 const setBuff = (buff, value, maxStack) => {
@@ -218,6 +220,19 @@ setBuff(buffOf('Отстрел', CLASS.HUNTER), 25);
 //  «Громила» has no «Ружейное мастерство» any more
 D.TalentBuffDescription = D.TalentBuffDescription.filter(r => !(r.Description_Id === 213 && r.Talent_Id === hunterTalent('Громила')));
 patched.push('Охотник: цифри після оновлення 10.12');
+
+// 5j. «Неутомимость» (the archers' aura): +20% running speed and +10% attack speed, half of it for the party
+//     (the game's buffs 157 and 158 of 10.12.2026, a player's report 2026-12-12; was +10% running speed for everyone)
+{
+  const aura = D.Aura.find(a => a.Name === 'Неутомимость');
+  let changed = false;
+  [[29, 20, 10], [11, 10, 5]].forEach(([typeId, value, shared], i) => {
+    let b = D.AuraBonus.find(x => x.Aura_Id === aura.Id && x.Type_Id === typeId);
+    if (!b) D.AuraBonus.push(b = { Aura_Id: aura.Id, Type_Id: typeId, OrderIndex: i });
+    if (b.Value !== value || b.SharedValue !== shared) { b.Value = value; b.SharedValue = shared; changed = true; }
+  });
+  if (changed) patched.push('Неутомимость: +20% бігу і +10% швидкості атаки, групі половина');
+}
 
 // 6. Collection trophies have no pictures in the database: give each a fitting icon of a pet, mount,
 //    book, potion or item that is already in data/img (picked by the trophy's theme).

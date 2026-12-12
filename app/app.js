@@ -1404,7 +1404,7 @@ function renderEffects(el) {
   auraList.append(h('label', { class: 'opt' }, h('input', { type: 'radio', name: 'aura', checked: !ch.auraId, onchange: () => changed(c => { c.auraId = null; }) }), h('div', { class: 'ph' }), h('div', { class: 't' }, T.noAura)));
   for (const a of auras) {
     auraList.append(h('label', { class: 'opt' }, h('input', { type: 'radio', name: 'aura', checked: ch.auraId === a.id, onchange: () => changed(c => { c.auraId = a.id; }) }),
-      img(a.imageId), h('div', null, h('div', { class: 't' }, a.name), h('div', { class: 's' }, bonusesText(a.bonuses.filter(b => b.inVersion))))));
+      img(a.imageId), h('div', null, h('div', { class: 't' }, a.name), h('div', { class: 's' }, bonusesText(ctx.ownAuraBonuses(a, ch))))));
   }
   // auras of other party members (they get the aura's "shared" value)
   auraList.append(h('h4', { class: 'party-h' }, T.partyAuras), h('div', { class: 'hint' }, T.partyAurasHint));
@@ -1476,7 +1476,7 @@ function renderEffects(el) {
       buffWrap.append(h('div', { class: 'opt' },
         h('input', { type: 'checkbox', checked: stacks > 0, onchange: e => setStacks(e.target.checked ? max : 0) }),
         img(b.imageId),
-        h('div', null, h('div', { class: 't' }, b.name), h('div', { class: 's' }, bonusesText(ctx.buffBonuses(b, ch.level), Math.max(1, stacks)))),
+        h('div', null, h('div', { class: 't' }, b.name), h('div', { class: 's' }, bonusesText(ctx.ownBuffBonuses(b, ch), Math.max(1, stacks)))),
         stk));
     }
   }
