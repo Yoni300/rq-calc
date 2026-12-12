@@ -1,6 +1,10 @@
 // "What's new" under the bell in the top bar (app/news.js). Newest first. Add an entry for every change players see.
 // at: ISO time in UTC (shown in each viewer's own time zone); text: ru / uk / en.
 window.RQ_CHANGELOG = [
+  { at: '2026-12-12T14:00Z',
+    ru: '🃏 Сканер карт: если в бонусе карты названа другая карта («если экипирована карта Свирепого люпуса»), сканер больше не берёт её вместо той, на которую наведена мышь.',
+    uk: '🃏 Сканер карт: якщо в бонусі карти названо іншу карту («если экипирована карта Свирепого люпуса»), сканер більше не бере її замість тієї, на яку наведено мишу.',
+    en: '🃏 Card scanner: when a card\'s bonus names another card (“if that card is equipped”), the scanner no longer takes it instead of the card under the mouse.' },
   { at: '2026-12-12T10:00Z',
     ru: '💪 «Мощь» теперь складывается до 25 раз, как в игре (было 10): по-прежнему +2% к атаке за стак, до +50%.',
     uk: '💪 «Мощь» тепер складається до 25 разів, як у грі (було 10): як і раніше +2% до атаки за стак, до +50%.',
