@@ -21,7 +21,7 @@ const CYR = /[А-Яа-яЁё]/;
 const ctx = { window: {}, console };
 ctx.self = ctx.window;
 vm.createContext(ctx);
-const files = ['rqdata', 'bosses', 'market-items', 'base-monsters', 'base-world', 'base-goods', 'base-events', 'base-sources', 'base-stations',
+const files = ['rqdata', 'bosses', 'market-items', 'base-monsters', 'base-world', 'base-goods', 'base-events', 'base-sources', 'base-stations', 'base-skills',
   'base-icons', 'base-ref', 'card-signs'];
 for (const f of files) vm.runInContext(fs.readFileSync(path.join(root, 'data', f + '.js'), 'utf8'), ctx, { filename: f });
 const shown = new Set();

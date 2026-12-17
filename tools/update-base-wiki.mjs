@@ -24,11 +24,11 @@ async function api(params) {
   }
 }
 
-async function download() {
+async function download(cat = 'Монстры') {
   const pages = [];
   let cont = {};
   for (let i = 0; i < 100; i++) {
-    const j = await api({ action: 'query', format: 'json', generator: 'categorymembers', gcmtitle: 'Категория:Монстры', gcmlimit: '50',
+    const j = await api({ action: 'query', format: 'json', generator: 'categorymembers', gcmtitle: 'Категория:' + cat, gcmlimit: '50',
       prop: 'revisions', rvprop: 'content', rvslots: 'main', ...cont });
     for (const p of Object.values(j.query?.pages || {})) {
       const text = p.revisions?.[0]?.slots?.main?.['*'];
@@ -65,13 +65,30 @@ for (const p of pages) {
   }
   const m = {
     name, level: num(f['Уровень']), hp: num(f['Жизни']), race: f['Раса'] || '', element: f['Элемент'] || '',
-    defense: (f['Защита'] || '').replace(/^./, c => c.toUpperCase()), // the wiki writes «низкая» once exp: num(f['Опыт']), mode: f['Режим'] || '', aggro: f['Агр'] === 'Да',
+    defense: (f['Защита'] || '').replace(/^./, c => c.toUpperCase()), // the wiki writes «низкая» once
+    exp: num(f['Опыт']), mode: f['Режим'] || '', aggro: f['Агр'] === 'Да',
     type: f['Тип'] || '', group: f['Группа'] || '', event: f['Ивент'] || list(f, 'Ивент')[0] || '', quest: f['Квест'] || '',
     summoned: f['Призывается'] || '', locs,
     equip: list(f, 'Эквип'), cons: list(f, 'Расход'), drop: list(f, 'Дроп'), cards: list(f, 'Карта'),
     questDrop: list(f, 'КвестДроп'), recipes: list(f, 'Рецепт'), summon: list(f, 'Призыв'),
   };
   for (const k of Object.keys(m)) if (m[k] === '' || m[k] === null || (Array.isArray(m[k]) && !m[k].length) || m[k] === false) delete m[k];
+  monsters.push(m);
+}
+// neutral creatures ({{Нейтральное существо}}: event fair fighters, acrobats, cattle, critters to catch) — the ones the
+// monster pages don't have already; they don't attack, so they count as ordinary monsters of the type «Нейтральное»
+const neutralCache = path.join(root, 'source', 'wiki-neutrals.json');
+const neutralPages = refresh || !fs.existsSync(neutralCache) ? await download('Нейтральные существа') : JSON.parse(fs.readFileSync(neutralCache, 'utf8'));
+if (refresh || !fs.existsSync(neutralCache)) fs.writeFileSync(neutralCache, JSON.stringify(neutralPages));
+const have = new Set(monsters.map((m) => m.name.toLowerCase().replace(/ё/g, 'е')));
+for (const p of neutralPages) {
+  const f = templateFields(p.text, 'Нейтральное существо');
+  if (!f || have.has(p.title.toLowerCase().replace(/ё/g, 'е'))) continue;
+  const locs = [f['Локация'], ...list(f, 'Локация')].filter(Boolean).map((loc) => ({ loc, resp: null }));
+  const m = { name: p.title, level: num(f['Уровень']), hp: num(f['Жизни']), race: f['Раса'] || '', element: f['Элемент'] || '',
+    defense: (f['Защита'] || '').replace(/^./, c => c.toUpperCase()), mode: 'Не атакует', type: 'Нейтральное', event: f['Ивент'] || '',
+    locs: [...new Map(locs.map((l) => [l.loc, l])).values()], drop: [f['Дроп'], ...list(f, 'Дроп')].filter(Boolean) };
+  for (const k of Object.keys(m)) if (m[k] === '' || m[k] === null || (Array.isArray(m[k]) && !m[k].length)) delete m[k];
   monsters.push(m);
 }
 monsters.sort((a, b) => (a.level ?? 999) - (b.level ?? 999) || a.name.localeCompare(b.name, 'ru'));

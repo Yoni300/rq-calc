@@ -12,7 +12,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cache = path.join(root, 'source', 'wiki-goods.json');
 export const GOODS_CATS = ['Еда', 'Напитки', 'Зелья', 'Эликсиры', 'Аптечки', 'Расходники', 'Прочие расходники', 'Контейнеры', 'Сундуки', 'Подарки',
   'Драгоценные камни', 'Квестовые предметы', 'Особенные предметы', 'Питомец', 'Ездовое животное', 'Помощники', 'Боевой зверь', 'Прикормки', 'Удочки',
-  'Фрагменты предметов', 'Улучшение предметов', 'Квестовые ресурсы', 'Трофеи', 'Валюта', 'Бочки', 'Преобразцы', 'Благословения', 'Формы игрока'];
+  'Фрагменты предметов', 'Улучшение предметов', 'Квестовые ресурсы', 'Трофеи', 'Валюта', 'Бочки', 'Преобразцы', 'Благословения', 'Формы игрока',
+  'Цветовая схема', 'Устаревшие ресурсы', 'Аттракционы'];
 const pages = !process.argv.includes('--refresh') && fs.existsSync(cache) ? JSON.parse(fs.readFileSync(cache, 'utf8')) : await categoryPages(...GOODS_CATS);
 if (process.argv.includes('--refresh') || !fs.existsSync(cache)) fs.writeFileSync(cache, JSON.stringify(pages));
 

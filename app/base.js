@@ -16,7 +16,7 @@ const MI_IMG = id => `../data/market-img/${id}.png`;
 const BASE_T = {
   uk: {
     title: 'База', sub: 'Монстри, локації з картами, НПС, завдання, рецепти, ресурси, предмети — і де що взяти',
-    cardSigns: 'Знаки за обмін', toList: 'До списку', cats: { monster: 'Монстри', loc: 'Локації', npc: 'НПС', quest: 'Завдання', event: 'Івенти', recipe: 'Рецепти', res: 'Збір і рибалка', item: 'Спорядження', card: 'Карти', stamp: 'Печатки', good: 'Предмети', loot: 'Видобуток', thing: 'Предмет', ref: 'Довідник' },
+    cardSigns: 'Знаки за обмін', toList: 'До списку', cats: { monster: 'Монстри', loc: 'Локації', npc: 'НПС', quest: 'Завдання', event: 'Івенти', recipe: 'Рецепти', res: 'Збір і рибалка', item: 'Спорядження', card: 'Карти', stamp: 'Печатки', skill: 'Уміння', talent: 'Таланти', good: 'Предмети', loot: 'Видобуток', thing: 'Предмет', ref: 'Довідник' },
     goods: { all: 'Усі', fx: 'Ефект', box: 'Вміст', more: 'Додатково', gift: 'У подарунку', where: 'Де', gets: 'Виходить', needs: 'Потрібно', mons: 'Монстри', given: 'Видає', feat: 'Особливості', make: 'Створення' },
     search: 'Пошук по всій базі…', empty: 'Нічого не знайдено', pick: 'Оберіть щось у списку ліворуч', back: 'Назад', more: 'Показано {n} з {all} — уточніть пошук',
     lvl: 'рів.', level: 'Рівень', hp: 'Життя', race: 'Раса', element: 'Стихія', defense: 'Захист', exp: 'Досвід', mode: 'Атака',
@@ -46,10 +46,14 @@ const BASE_T = {
     nodeKind: { gather: 'Точка збору', ore: 'Рудне родовище', fish: 'Рибне місце' }, bait: 'Наживка', yields: 'Що дає', locsOf: 'Де є',
     marks: { npc: 'НПС', shop: 'Торговець', exit: 'Перехід', fish: 'Рибалка', craft: 'Майстерня', post: 'Пошта', infanta: 'Інфанта' },
     questsN: 'завдань: {n}', sellsN: 'товарів: {n}', andMore: '…і ще {n}',
+    sk: { cls: 'Клас', classes: 'Класи', any: 'Усі класи', cost: 'Витрата', dist: 'Дальність', m: 'м', cast: 'Застосування', instant: 'миттєво', sec: 'сек.', cd: 'Перезарядка',
+      weapon: 'Потрібно', byTal: 'Відкривається талантом', ult: 'Ульта', passive: 'Пасивний бонус', branch: 'Гілка', row: 'Ряд у гілці', active: 'Активний', passiveT: 'Пасивний',
+      talents: 'Таланти, що змінюють це вміння', skills: 'Уміння в описі', mention: 'Згадується в уміннях', fx: 'Що робить', terms: 'Ефекти й особливості' },
+    schemes: 'Кольорові схеми',
   },
   ru: {
     title: 'База', sub: 'Монстры, локации с картами, НПС, задания, рецепты, ресурсы, предметы — и где что взять',
-    cardSigns: 'Знаки за обмен', toList: 'К списку', cats: { monster: 'Монстры', loc: 'Локации', npc: 'НПС', quest: 'Задания', event: 'Ивенты', recipe: 'Рецепты', res: 'Сбор и рыбалка', item: 'Снаряжение', card: 'Карты', stamp: 'Печати', good: 'Предметы', loot: 'Добыча', thing: 'Предмет', ref: 'Справочник' },
+    cardSigns: 'Знаки за обмен', toList: 'К списку', cats: { monster: 'Монстры', loc: 'Локации', npc: 'НПС', quest: 'Задания', event: 'Ивенты', recipe: 'Рецепты', res: 'Сбор и рыбалка', item: 'Снаряжение', card: 'Карты', stamp: 'Печати', skill: 'Умения', talent: 'Таланты', good: 'Предметы', loot: 'Добыча', thing: 'Предмет', ref: 'Справочник' },
     goods: { all: 'Все', fx: 'Эффект', box: 'Содержимое', more: 'Дополнительно', gift: 'В подарке', where: 'Где', gets: 'Получается', needs: 'Требуется', mons: 'Монстры', given: 'Выдаёт', feat: 'Особенности', make: 'Создание' },
     search: 'Поиск по всей базе…', empty: 'Ничего не найдено', pick: 'Выберите что-нибудь в списке слева', back: 'Назад', more: 'Показано {n} из {all} — уточните поиск',
     lvl: 'ур.', level: 'Уровень', hp: 'Жизни', race: 'Раса', element: 'Стихия', defense: 'Защита', exp: 'Опыт', mode: 'Атака',
@@ -79,10 +83,14 @@ const BASE_T = {
     nodeKind: { gather: 'Точка сбора', ore: 'Рудное месторождение', fish: 'Рыбное место' }, bait: 'Наживка', yields: 'Что даёт', locsOf: 'Где есть',
     marks: { npc: 'НПС', shop: 'Торговец', exit: 'Переход', fish: 'Рыбалка', craft: 'Мастерская', post: 'Почта', infanta: 'Инфанта' },
     questsN: 'заданий: {n}', sellsN: 'товаров: {n}', andMore: '…и ещё {n}',
+    sk: { cls: 'Класс', classes: 'Классы', any: 'Все классы', cost: 'Расход', dist: 'Дальность', m: 'м', cast: 'Применение', instant: 'мгновенно', sec: 'сек.', cd: 'Перезарядка',
+      weapon: 'Требуется', byTal: 'Открывается талантом', ult: 'Ульта', passive: 'Пассивный бонус', branch: 'Ветка', row: 'Ряд в ветке', active: 'Активный', passiveT: 'Пассивный',
+      talents: 'Таланты, которые меняют это умение', skills: 'Умения в описании', mention: 'Упоминается в умениях', fx: 'Что делает', terms: 'Эффекты и особенности' },
+    schemes: 'Цветовые схемы',
   },
   en: {
     title: 'Database', sub: 'Monsters, locations with maps, NPCs, quests, recipes, resources, items — and where to get what',
-    cardSigns: 'Signs when exchanged', toList: 'To the list', cats: { monster: 'Monsters', loc: 'Locations', npc: 'NPCs', quest: 'Quests', event: 'Events', recipe: 'Recipes', res: 'Gathering & fishing', item: 'Gear', card: 'Cards', stamp: 'Stamps', good: 'Items', loot: 'Loot', thing: 'Item', ref: 'Reference' },
+    cardSigns: 'Signs when exchanged', toList: 'To the list', cats: { monster: 'Monsters', loc: 'Locations', npc: 'NPCs', quest: 'Quests', event: 'Events', recipe: 'Recipes', res: 'Gathering & fishing', item: 'Gear', card: 'Cards', stamp: 'Stamps', skill: 'Skills', talent: 'Talents', good: 'Items', loot: 'Loot', thing: 'Item', ref: 'Reference' },
     goods: { all: 'All', fx: 'Effect', box: 'Contents', more: 'Also', gift: 'In the gift', where: 'Where', gets: 'Gives', needs: 'Needs', mons: 'Monsters', given: 'Given by', feat: 'Features', make: 'Crafting' },
     search: 'Search the whole database…', empty: 'Nothing found', pick: 'Pick something in the list on the left', back: 'Back', more: 'Showing {n} of {all} — narrow the search',
     lvl: 'lvl', level: 'Level', hp: 'Health', race: 'Race', element: 'Element', defense: 'Defence', exp: 'Experience', mode: 'Attack',
@@ -112,12 +120,16 @@ const BASE_T = {
     nodeKind: { gather: 'Gathering point', ore: 'Ore vein', fish: 'Fishing spot' }, bait: 'Bait', yields: 'Yields', locsOf: 'Found in',
     marks: { npc: 'NPC', shop: 'Vendor', exit: 'Exit', fish: 'Fishing', craft: 'Workshop', post: 'Post', infanta: 'Infanta' },
     questsN: 'quests: {n}', sellsN: 'goods: {n}', andMore: '…and {n} more',
+    sk: { cls: 'Class', classes: 'Classes', any: 'All classes', cost: 'Cost', dist: 'Range', m: 'm', cast: 'Cast', instant: 'instant', sec: 's', cd: 'Cooldown',
+      weapon: 'Requires', byTal: 'Unlocked by a talent', ult: 'Ultimate', passive: 'Passive bonus', branch: 'Branch', row: 'Row in the branch', active: 'Active', passiveT: 'Passive',
+      talents: 'Talents that change this skill', skills: 'Skills in the text', mention: 'Mentioned in skills', fx: 'What it does', terms: 'Effects and features' },
+    schemes: 'Colour schemes',
   },
 };
 const BTX = () => BASE_T[lang] || BASE_T.ru;
 const bget2 = (k, def) => { try { const v = localStorage.getItem('rqc.' + k); return v == null ? def : JSON.parse(v); } catch { return def; } };
 const BS = { cat: bget2('baseCat', 'monster'), q: '', sel: bget2('baseSel', null), back: [], pane: 'list', listY: 0 };
-const BCATS = ['monster', 'loc', 'npc', 'quest', 'event', 'recipe', 'res', 'item', 'good', 'card', 'stamp', 'ref'];
+const BCATS = ['monster', 'loc', 'npc', 'quest', 'event', 'recipe', 'res', 'item', 'good', 'card', 'stamp', 'skill', 'talent', 'ref'];
 BS.sub = bget2('baseSub', '');
 
 // ---------- the index (built on first use) ----------
@@ -134,6 +146,34 @@ const cardSignsOf = name => {
 };
 // "Ледяная коса к.вд2сл", "Брюки ловца 1 слот", "Перчатки лучника 1СЛ", "Кинжал новичка ЭОГ" → the item itself
 const bstrip = s => String(s || '').replace(/\s+\d+\s+слот(а|ов)?\s*$/i, '').replace(/\s*\d\s*сл\.?$/i, '').replace(/\s+к\.\s*\S+$/i, '').replace(/\s+Э[А-ЯЁ]{1,2}\d?$/, '').replace(/\s*\(Класс [A-ZА-Я]\)$/, '').trim();
+// talents: the branch, the class it belongs to and every class that can take it (a base class's branch: its subclasses too)
+const talBranch = tl => ctx.talentBranches && ctx.talentBranches.get(tl.branchId);
+const talClassId = tl => (talBranch(tl) || {}).classId;
+const talClass = tl => (ctx.classes.get(talClassId(tl)) || {}).name || '';
+const talClasses = tl => { const id = talClassId(tl); return [...ctx.classes.values()].filter(c => c.id === id || c.baseId === id).map(c => c.name); };
+// the skill names a talent's game text marks (yellow in the game): «"Скачок"» → скачок
+const skKey = s => bnorm(String(s).replace(/["«»“”]/g, ''));
+let TSK = null;
+function talentSkills(tl) {
+  if (!TSK) {
+    TSK = new Map();
+    for (const [id, byCls] of Object.entries((window.RQ_TALENTS_GAME || {}).ru || {})) {
+      const set = new Set();
+      for (const lines of Object.values(byCls)) for (const l of lines) for (const sg of l) if (Array.isArray(sg) && sg[0] === 'sk') set.add(skKey(sg[1]));
+      TSK.set(+id, set);
+    }
+  }
+  return TSK.get(tl.id) || new Set();
+}
+const skillSkills = sk => new Set((sk.refs || []).map(skKey));
+// our own lines of what a skill does (data/base-skills.js, from tools/skill-notes.mjs) in the UI language; uk/ru, en reads ru
+const skNotes = (x, k = 'notes') => (x[k] && (x[k][lang] || x[k].ru)) || [];
+const skTerms = () => (window.RQ_BASE_SKILLS || {}).terms || {};
+// a line as HTML: «a shared effect» and «another skill» get their colours
+const skLine = n => esc(n).replace(/«([^»]+)»/g, (m, w) => (skTerms()[w] ? `«<span class="fx">${w}</span>»` : baseIndex().skillBy.has(skKey(w)) ? `«<span class="sk">${w}</span>»` : m));
+const fmtSec = (v, t = BTX()) => (v >= 60 ? (v % 60 ? `${Math.floor(v / 60)} ${T.mShort} ${v % 60} ${t.sk.sec}` : `${v / 60} ${T.mShort}`) : `${v} ${t.sk.sec}`);
+// a name of the Справочник (a season, a collection, an achievement) opens its table there
+const refChip = (n, id) => bchip(n, baseIndex().refBy.has(id) ? { kind: 'ref', key: id } : null);
 let BX = null;
 function baseIndex() {
   if (BX) return BX;
@@ -193,12 +233,21 @@ function baseIndex() {
     for (const x of (g.lists || {})['Выдаёт'] || []) put(src, g.name, 'given', x.n);
   }
   X.goods = goods; X.goodBy = byName(goods);
+  // class skills (data/base-skills.js) and the calculator's talents, by class and branch
+  X.skills = ((window.RQ_BASE_SKILLS || {}).skills || []).slice();
+  X.skillBy = byName(X.skills);
+  X.talents = ctx.talents ? [...ctx.talents.values()].filter(tl => talBranch(tl)).sort((a, b) => talBranch(a).classId - talBranch(b).classId
+    || talBranch(a).orderIndex - talBranch(b).orderIndex || a.h - b.h || a.v - b.v) : [];
+  X.talentBy = byName(X.talents);
   // market items the wiki item pages do not cover stay as «loot»
   X.lootOnly = loot.filter(i => !X.goodBy.has(bnorm(i.name)));
   X.src = src; X.use = use;
   X.questsFrom = new Map(); X.questsTo = new Map(); X.questsAfter = new Map();
   const add = (map, k, v) => { if (!k) return; if (!map.has(k)) map.set(k, []); map.get(k).push(v); };
   for (const q of W.quests) { add(X.questsFrom, q.from, q); if (q.to && q.to !== q.from) add(X.questsTo, q.to, q); for (const p of q.prev || []) add(X.questsAfter, bnorm(p), q); }
+  // colour schemes of a costume
+  X.schemes = new Map();
+  for (const g of goods) if (g.tpl === 'Цветовая схема' && (g.f || {})['Костюм']) add(X.schemes, bnorm(g.f['Костюм']), g);
   BX = X;
   return X;
 }
@@ -292,6 +341,9 @@ function entryOf(kind, x) {
     case 'res': return { kind, key: x.name, name: x.name, icon: (x.drops || []).map(d => iconOfName(d.n)).find(Boolean) || null, meta: [t.nodeKind[x.kind], (x.locs || []).length ? `${t.locsOf.toLowerCase()}: ${x.locs.length}` : ''].filter(Boolean).join(' · ') };
     case 'good': return { kind, key: x.name, name: x.name, icon: iconOfName(x.name), meta: [(x.f || {})['Тип'] || x.cat, (x.f || {})['МинУровень'] ? `${t.lvl} ${x.f['МинУровень']}+` : '', (x.f || {})['Ивент']].filter(Boolean).join(' · ') };
     case 'thing': return { kind, key: x, name: x, icon: iconOfName(x), meta: '' };
+    case 'skill': return { kind, key: x.name, name: x.name, icon: x.img ? `../data/skills/${x.img}` : null,
+      meta: [(x.cls || [])[0] || t.sk.any, x.level != null ? `${t.lvl} ${x.level}` : ''].filter(Boolean).join(' · ') };
+    case 'talent': return { kind, key: x.id, name: x.name, icon: IMG(x.imageId), meta: [talClass(x), (talBranch(x) || {}).name].filter(Boolean).join(' · ') };
     case 'ref': return { kind, key: x.id, name: rtr(x.name), icon: null, meta: rtr(x.group) };
     case 'event': return { kind, key: x.name, name: x.name, icon: x.img ? `../data/events/${x.img}` : null, cover: true,
       meta: [x.running ? evMonths(x) : t.ev.past, x.dates[0] ? x.dates[0].to.slice(0, 4) : ''].filter(Boolean).join(' · ') };
@@ -303,7 +355,7 @@ function entriesOf(kind) {
   const ck = kind + ':' + lang;
   if (entryCache.has(ck)) return entryCache.get(ck);
   const X = baseIndex();
-  const src = { event: X.events, monster: X.monsters, item: X.items, card: X.cards, stamp: X.stamps, loc: X.locs, loot: X.loot, good: X.goods, npc: X.npcs, quest: X.quests, recipe: X.recipes, res: X.nodes, ref: X.refs }[kind] || [];
+  const src = { event: X.events, monster: X.monsters, item: X.items, card: X.cards, stamp: X.stamps, loc: X.locs, loot: X.loot, good: X.goods, npc: X.npcs, quest: X.quests, recipe: X.recipes, res: X.nodes, skill: X.skills, talent: X.talents, ref: X.refs }[kind] || [];
   const list = src.map(x => entryOf(kind, x));
   if (kind === 'good') list.push(...X.lootOnly.map(x => entryOf('loot', x)));
   entryCache.set(ck, list);
@@ -327,6 +379,8 @@ function findEntry(kind, key) {
     case 'thing': return { e: entryOf('thing', key), x: key };
     case 'event': return pick(X.eventBy.get(bnorm(key)));
     case 'ref': return pick(X.refBy.get(key));
+    case 'skill': return pick(X.skillBy.get(bnorm(key)));
+    case 'talent': return pick(ctx.talents && X.talents.includes(ctx.talents.get(+key)) ? ctx.talents.get(+key) : null);
   }
   return null;
 }
@@ -344,6 +398,8 @@ function linkOfName(name) {
   if (X.monBy.has(n)) return { kind: 'monster', key: X.monBy.get(n).name };
   if (X.locBy.has(name)) return { kind: 'loc', key: name };
   if (X.nodeBy.has(n)) return { kind: 'res', key: X.nodeBy.get(n).name };
+  if (X.skillBy.has(n)) return { kind: 'skill', key: X.skillBy.get(n).name };
+  if (X.talentBy.has(n)) return { kind: 'talent', key: X.talentBy.get(n).id };
   if (X.src.has(k) || X.src.has(n) || X.use.has(n)) return { kind: 'thing', key: name };
   return null;
 }
@@ -364,7 +420,7 @@ const DB_T = {
     cat: 'Category', kind: 'Kind', quests: 'Quests', goods: 'Goods', monsters: 'Monsters', ingr: 'Resources', locs: 'Locations', signs: 'Signs', variants: 'Colours', toList: 'To the list', moreMaps: '{n} more maps — in the list above', mode: 'Combat', elHits: 'Damage to it by attack element', elTip: 'How much damage an attack of each element deals, in percent of normal (the game\'s table)', link: 'Link', linkTip: 'Copy a link to this page', linkCopied: 'Link copied' },
 };
 const DBT = () => DB_T[lang] || DB_T.ru;
-const DB_GLYPH = { monster: '☠', loc: '⌖', npc: '☺', quest: '!', event: '✦', recipe: '⚗', res: '⛏', item: '⚔', good: '◈', card: '▣', stamp: '✪', ref: '≡', maped: '✎' };
+const DB_GLYPH = { monster: '☠', loc: '⌖', npc: '☺', quest: '!', event: '✦', recipe: '⚗', res: '⛏', item: '⚔', good: '◈', card: '▣', stamp: '✪', skill: '✧', talent: '★', ref: '≡', maped: '✎' };
 const DB_PER = 50;
 // filters, sorting and the page of every section live while the program runs
 BS.f = {}; BS.sort = {}; BS.page = {}; BS.tabs = {}; BS.navMore = false;
@@ -395,7 +451,7 @@ const dbMany = list => (list.length ? h('span', { class: 'db-many' }, list[0], l
 const DBR = new Map();
 function dbSource(kind) {
   const X = baseIndex();
-  return { event: X.events, monster: X.monsters, item: X.items, card: X.cards, stamp: X.stamps, loc: X.locs, good: X.goods, npc: X.npcs, quest: X.quests, recipe: X.recipes, res: X.nodes, ref: X.refs }[kind] || [];
+  return { event: X.events, monster: X.monsters, item: X.items, card: X.cards, stamp: X.stamps, loc: X.locs, good: X.goods, npc: X.npcs, quest: X.quests, recipe: X.recipes, res: X.nodes, skill: X.skills, talent: X.talents, ref: X.refs }[kind] || [];
 }
 function rowsOf(kind) {
   const ck = kind + ':' + lang;
@@ -451,6 +507,14 @@ function dbCols(kind) {
       { k: 'type', label: d.type, get: r => cardTypeLabel(r.x), cell: r => cardTypeLabel(r.x) },
       { k: 'signs', label: d.signs, num: true, get: r => cardSignsOf(r.x.name) ?? -1, cell: r => dbNum(cardSignsOf(r.x.name)) }];
     case 'stamp': return [{ k: 'var', label: d.variants, num: true, get: r => r.x.variants.length, cell: r => r.x.variants.length }];
+    case 'skill': return [lv,
+      { k: 'cls', label: t.sk.cls, get: r => (r.x.cls || [])[0] || '', cell: r => (r.x.cls || []).join(', ') || t.sk.any },
+      { k: 'cost', label: t.sk.cost, num: true, hide: true, get: r => parseFloat(r.x.cost) || -1, cell: r => r.x.cost || '—' },
+      { k: 'cd', label: t.sk.cd, num: true, hide: true, get: r => r.x.cd ?? -1, cell: r => (r.x.cd != null ? fmtSec(r.x.cd) : '—') }];
+    case 'talent': return [
+      { k: 'cls', label: t.sk.cls, get: r => talClassId(r.x) ?? 99, cell: r => talClass(r.x) || '—' },
+      { k: 'br', label: t.sk.branch, get: r => (talBranch(r.x) || {}).name || '', cell: r => (talBranch(r.x) || {}).name || '—' },
+      { k: 'act', label: d.type, hide: true, get: r => (r.x.active ? 0 : 1), cell: r => (r.x.active ? t.sk.active : t.sk.passiveT) }];
     case 'ref': return [{ k: 'grp', label: d.section, get: r => rtr(r.x.group) || '', cell: r => rtr(r.x.group) || '—' }];
     case 'found': return [{ k: 'sec', label: d.section, get: r => t.cats[r.e.kind] || '', cell: r => t.cats[r.e.kind] || '' },
       { k: 'meta', label: '', hide: true, get: r => r.e.meta || '', cell: r => r.e.meta || '' }];
@@ -467,6 +531,8 @@ function dbSub(r) {
     case 'recipe': return x.result || '';
     case 'npc': return x.race || x.event || '';
     case 'item': case 'good': case 'loot': case 'card': case 'stamp': case 'ref': case 'res': case 'event': return r.e.tail || '';
+    case 'skill': return [x.ult ? t.sk.ult : '', ...(x.weapon || []).filter(w => w !== 'Талант')].filter(Boolean).join(' · ');
+    case 'talent': return '';
   }
   return r.e.meta || '';
 }
@@ -485,6 +551,9 @@ function dbFilters(kind) {
     case 'res': return { chips: [{ k: 'kind', label: d.kind, of: r => t.nodeKind[r.x.kind] }] };
     case 'card': return { chips: [{ k: 'type', label: d.type, of: r => cardTypeLabel(r.x) }] };
     case 'event': return { chips: [{ k: 'st', label: d.status, of: r => (r.x.running ? t.ev.yearly : t.ev.past) }] };
+    case 'skill': return { chips: [{ k: 'cls', label: t.sk.cls, of: r => r.x.cls || [] }, { k: 'ult', label: t.sk.ult, of: r => (r.x.ult ? t.sk.ult : null) }], level: r => r.x.level };
+    case 'talent': return { chips: [{ k: 'cls', label: t.sk.cls, of: r => talClass(r.x) }, { k: 'br', label: t.sk.branch, of: r => (talBranch(r.x) || {}).name },
+      { k: 'act', label: d.type, of: r => (r.x.active ? t.sk.active : t.sk.passiveT) }] };
   }
   return { chips: [] };
 }
@@ -664,7 +733,7 @@ const dbIcon = e => (e.icon ? h('img', { class: 'db-ic' + (e.round ? ' round' : 
 
 // the whole Base's search, best first: the name itself, then names that start with it, then a word that starts with it, then the rest;
 // within one step the things people look up most (monsters, items, goods) and the shorter names come first
-const RANK_KIND = { monster: 3, item: 3, good: 2, loot: 2, card: 2, loc: 2, npc: 1, recipe: 1, res: 1, quest: 0, event: 1, stamp: 1, ref: 0 };
+const RANK_KIND = { monster: 3, item: 3, good: 2, loot: 2, card: 2, loc: 2, npc: 1, recipe: 1, res: 1, quest: 0, event: 1, stamp: 1, skill: 1, talent: 1, ref: 0 };
 function baseRank(q, list, ent = x => x) {
   const nq = normSearch(q).replace(/\s+/g, ' ').trim();
   const word = new RegExp('(^|[\\s\\-«"(/])' + nq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -942,7 +1011,7 @@ function whereBlocks(name) {
   if (s.box) parts.push(bsec(t.src.box, chips(s.box, g => bchip(g.name, { kind: 'good', key: g.name }))));
   if (s.given) parts.push(bsec(t.src.given, chips(s.given, n => bchip(n))));
   if (s.event) parts.push(bsec(t.src.event, chips(s.event, n => { const l = evLink(n); return l instanceof Node ? l : bchip(n, null); })));
-  if (s.season) parts.push(bsec(t.src.season, chips(s.season, n => bchip(n, null))));
+  if (s.season) parts.push(bsec(t.src.season, chips(s.season, n => refChip(n, 'seasons'))));
   if (s.edition) parts.push(bsec(t.src.edition, chips(s.edition, n => bchip(n, null))));
   if (s.craft) parts.push(bsec(t.src.craft, chips(s.craft, r => bchip(r.name.replace(/^Рецепт:\s*/, ''), { kind: 'recipe', key: r.name }, { extra: `${r.chance ?? '?'}%` }))));
   if (s.station) {
@@ -959,7 +1028,7 @@ function whereBlocks(name) {
   const uses = [];
   if (u.recipe) uses.push(bsec(t.use.recipe, chips(u.recipe, r => bchip(r.name.replace(/^Рецепт:\s*/, ''), { kind: 'recipe', key: r.name }, { count: (r.res.find(x => bnorm(x.n) === bnorm(name)) || {}).c }))));
   if (u.quest) uses.push(bsec(t.use.quest, chips(u.quest, qchip)));
-  if (u.coll) uses.push(bsec(t.use.coll, chips(u.coll, n => bchip(n, null))));
+  if (u.coll) uses.push(bsec(t.use.coll, chips(u.coll, n => refChip(n, 'collections'))));
   if (u.station) {
     const into = stationUsing(name), rest = u.station.filter(n => !into.some(r => r.station === n));
     uses.push(bsec(t.use.station, into.length ? chips(into, r => bchip(r.result, undefined, { extra: `${r.station} · ${(r.res.find(x => bnorm(x.n) === bnorm(name)) || {}).c} ${t.ct.pcs}` })) : null,
@@ -1304,6 +1373,51 @@ function drawRefPage(el, x) {
   }
 }
 
+// ---------- skills (data/base-skills.js) and talents (the calculator's, with the game's own texts) ----------
+function drawSkillPage(el, x) {
+  const t = BTX(), k = t.sk, X = baseIndex();
+  const weapons = (x.weapon || []).filter(w => w !== 'Талант');
+  const q = x.quest && X.questBy.get(bnorm(x.quest.replace(/^Задание\s*[—-]\s*/, '')));
+  el.append(bfacts([[(x.cls || []).length > 1 ? k.classes : k.cls, (x.cls || []).join(', ') || k.any], [t.level, x.level], [k.cost, x.cost2 ? `${x.cost} / ${x.cost2}` : x.cost],
+    [k.dist, x.dist != null ? `${x.dist} ${k.m}` : null], [k.cast, x.cast != null ? `${x.cast} ${k.sec}` : k.instant], [k.cd, x.cd != null ? fmtSec(x.cd) : null],
+    [k.weapon, weapons.join(', ')], [k.byTal, (x.weapon || []).includes('Талант') ? t.yes : null], [k.ult, x.ult ? t.yes : null], [t.quest, x.quest ? (q ? qchip(q) : x.quest) : null]]));
+  const list = lines => { const ul = h('ul', { class: 'bs-how bs-skfx' }); ul.innerHTML = lines.map(n => `<li>${skLine(n)}</li>`).join(''); return ul; };
+  if (skNotes(x).length) el.append(bsec(k.fx, list(skNotes(x))));
+  if (skNotes(x, 'pas').length) el.append(bsec(k.passive, list(skNotes(x, 'pas'))));
+  // the shared effects and features it uses, explained
+  const terms = (x.terms || []).filter(n => skTerms()[n]);
+  if (terms.length) {
+    const dl = h('dl', { class: 'bs-terms' });
+    dl.innerHTML = terms.map(n => { const d = skTerms()[n]; return `<dt>${esc(n)}</dt><dd>${skLine(d[lang] || d.ru)}</dd>`; }).join('');
+    el.append(bsec(k.terms, dl));
+  }
+  // the talents whose text names this skill (they change or unlock it), the skills it names, the skills that name it
+  const me = skKey(x.name);
+  const tals = X.talents.filter(tl => talentSkills(tl).has(me) && talClasses(tl).some(c => !(x.cls || []).length || x.cls.includes(c)));
+  if (tals.length) el.append(bsec(`${k.talents} · ${tals.length}`, chips(tals, tl => bchip(tl.name, { kind: 'talent', key: tl.id }, { extra: talClass(tl) }))));
+  const named = [...skillSkills(x)].map(n => X.skillBy.get(n)).filter(o => o && o !== x);
+  if (named.length) el.append(bsec(k.skills, chips(named, o => bchip(o.name, { kind: 'skill', key: o.name }))));
+  const by = X.skills.filter(o => o !== x && skillSkills(o).has(me));
+  if (by.length) el.append(bsec(k.mention, chips(by, o => bchip(o.name, { kind: 'skill', key: o.name }))));
+}
+function drawTalentPage(el, x) {
+  const t = BTX(), k = t.sk, X = baseIndex(), br = talBranch(x) || {};
+  el.append(bfacts([[k.classes, talClasses(x).join(', ')], [k.branch, br.name], [k.row, x.h != null ? x.h + 1 : null], [DBT().type, x.active ? k.active : k.passiveT]]));
+  const tip = h('div', { class: 'bs-tip bs-tal' });
+  tip.innerHTML = talentText(x, talClassId(x));
+  el.append(tip);
+  const named = [...talentSkills(x)].map(n => X.skillBy.get(n) || X.talentBy.get(n)).filter(o => o && o !== x);
+  if (named.length) el.append(bsec(k.skills, chips(named, o => (o.id != null ? bchip(o.name, { kind: 'talent', key: o.id }) : bchip(o.name, { kind: 'skill', key: o.name })))));
+  // the rest of its branch, in the tree's order
+  const rest = (br.talents || []).filter(o => o !== x).sort((a, b) => a.h - b.h || a.v - b.v);
+  if (rest.length) el.append(bsec(`${k.branch}: ${br.name} · ${rest.length + 1}`, chips(rest, o => bchip(o.name, { kind: 'talent', key: o.id }))));
+}
+// a costume's colour schemes (bought separately in the shop)
+function schemesBlock(name) {
+  const list = baseIndex().schemes.get(bnorm(name)) || [];
+  return list.length ? bsec(`${BTX().schemes} · ${list.length}`, chips(list, g => bchip(g.name, { kind: 'good', key: g.name }, { extra: (g.f || {})['Цена'] ? priceEl(g.f['Цена']) : '' }))) : null;
+}
+
 // ---------- the page ----------
 function drawBaseDetail() {
   const el = document.getElementById('baseDetail');
@@ -1347,6 +1461,10 @@ function drawBaseDetail() {
     }
   } else if (e.kind === 'event') {
     drawEventPage(el, x);
+  } else if (e.kind === 'skill') {
+    drawSkillPage(el, x);
+  } else if (e.kind === 'talent') {
+    drawTalentPage(el, x);
   } else if (e.kind === 'ref') {
     drawRefPage(el, x);
   } else if (e.kind === 'loc' && x.name === 'Все локации') {
@@ -1427,7 +1545,7 @@ function drawBaseDetail() {
     if (s.box) parts.push(bsec(t.src.box, chips(s.box, g => bchip(g.name, { kind: 'good', key: g.name }))));
     if (s.shop) parts.push(bsec(t.src.shop, chips(s.shop, y => bchip(y.npc.name, { kind: 'npc', key: y.npc.name }, { extra: priceEl(y.price) }))));
     if (s.quest) parts.push(bsec(t.src.quest, chips(s.quest, qchip)));
-    if (s.season) parts.push(bsec(t.src.season, chips(s.season, n => bchip(n, null))));
+    if (s.season) parts.push(bsec(t.src.season, chips(s.season, n => refChip(n, 'seasons'))));
     if (s.other) parts.push(bsec(t.src.other, chips(s.other, n => bchip(n))));
     if (x.from) parts.push(bsec(t.from, chips([x.from], n => bchip(n))));
     el.append(h('div', { class: 'bs-group' }, h('h3', null, t.recipeFrom), parts.length ? parts : h('div', { class: 'hint' }, t.nobody)));
@@ -1454,6 +1572,8 @@ function drawBaseDetail() {
         toast(fmtT(t.equipped, { slot: ctx.slots.get(+key.split(':')[0])?.name || '' }));
       } }, iconEl('calc'), t.equip)
       : h('div', { class: 'hint' }, fmtT(t.cantEquip, { cls: ctx.classes.get(ch.classId)?.name || '' })));
+    const schI = schemesBlock(x.name);
+    if (schI) el.append(schI);
     el.append(...whereBlocks(x.name));
   } else if (e.kind === 'card') {
     if (cardSignsOf(x.name) != null) el.append(bfacts([[t.cardSigns, cardSignsOf(x.name)]]));
@@ -1472,7 +1592,7 @@ function drawBaseDetail() {
     const rows = [], cls = [];
     for (const [k, v] of Object.entries(F)) {
       if (/^Класс\d$/.test(k)) { if (!cls.length) rows.push(['Класс', cls]); cls.push(v); continue; }
-      rows.push([k, priceKeys.has(k) ? priceEl(v) : k === 'Ивент' ? evLink(v) : v]);
+      rows.push([k, priceKeys.has(k) ? priceEl(v) : k === 'Ивент' ? evLink(v) : k === 'Костюм' && linkOfName(v) ? bchip(v) : v]);
     }
     el.append(bfacts(rows.map(([k, v]) => [goodLabel(k), Array.isArray(v) ? v.join(', ') : v])));
     if (L['Бонус']) el.append(bsec(gt.fx, h('div', { class: 'bs-bonuses' }, L['Бонус'].map(b => h('div', null, b.n)))));
@@ -1488,6 +1608,8 @@ function drawBaseDetail() {
     if (L['Лока']) el.append(bsec(gt.where, chips(CHEST[g.name] ? [...L['Лока']].sort((a, b) => spotOn(g.name, b.n) - spotOn(g.name, a.n)) : L['Лока'],
       d => bchip(d.n, X.locBy.has(d.n) ? { kind: 'loc', key: d.n, spot: CHEST[g.name] && spotOn(g.name, d.n) ? g.name : null } : null, { extra: CHEST[g.name] && spotOn(g.name, d.n) ? '📍' : '' })),
       CHEST[g.name] ? locMaps(L['Лока'].map(d => d.n).filter(n => spotOn(g.name, n)), g.name) : null));
+    const schG = schemesBlock(g.name);
+    if (schG) el.append(schG);
     el.append(...whereBlocks(g.name));
   } else if (e.kind === 'loot' || e.kind === 'thing') {
     const mi = e.kind === 'loot' ? x : X.lootBy.get(bnorm(x));
@@ -1515,6 +1637,7 @@ function dbCard(kind, key) {
   const { e, x } = f, t = BTX(), X = baseIndex();
   if (kind === 'item') return itemTip(x, null);
   if (kind === 'card') return cardTip(x);
+  if (kind === 'talent') return talentText(x, talClassId(x));
   const rows = [], lines = [];
   const src = name => { const s = sourcesOf(name), parts = [];
     for (const [k, label] of [['drop', t.src.drop], ['box', t.src.box], ['shop', t.src.shop], ['quest', t.src.quest], ['craft', t.src.craft], ['node', t.src.node]]) if ((s[k] || []).length) parts.push(`${label}: ${s[k].length}`);
@@ -1543,6 +1666,9 @@ function dbCard(kind, key) {
     case 'loot': if (x.npc != null) rows.push([t.npc, priceHtml(x.npc)]); foot = src(x.name); break;
     case 'thing': foot = src(x); break;
     case 'stamp': rows.push([t.variants, x.variants.length]); break;
+    case 'skill': rows.push([t.sk.cost, x.cost || '—'], [t.sk.cd, x.cd != null ? fmtSec(x.cd) : '—']);
+      if (x.dist != null) rows.push([t.sk.dist, `${x.dist} ${t.sk.m}`]);
+      { const p = skNotes(x)[0]; if (p) lines.push(p.length > 220 ? p.slice(0, 217) + '…' : p); } break;
   }
   const img = e.icon ? `<img class="bs-tt-img db-tt-img${e.round ? ' round' : ''}${e.cover ? ' cover' : ''}" src="${esc(e.icon)}">` : '';
   const kv = rows.length ? `<div class="db-tt-kv">${rows.map(([k, v]) => `<span>${esc(k)}</span><b>${typeof v === 'number' ? fmtNum(v) : String(v).startsWith('<') ? v : esc(v)}</b>`).join('')}</div>` : '';
