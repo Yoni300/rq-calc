@@ -4,8 +4,8 @@
    maps a Russian name to the game's English one. A watcher on the page translates every text and tooltip
    as it appears, so each tool needs no code of its own. The Russian original stays in the tooltip. */
 
-// languages with a dictionary (Ukrainian keeps the game's Russian names, the user's choice)
-const GN_LANGS = ['en'];
+// languages with a dictionary (Ukrainian keeps the game's Russian names, the user's choice, except the skills and classes)
+const GN_LANGS = ['en', 'uk']; // uk: only skill and class names (data/names-uk.js)
 const GN = { lang: 'ru', dict: null, memo: new Map(), orig: new Map(), mine: new WeakMap(), attrs: new Map() };
 const GN_CYR = /[А-Яа-яЁё]/;
 const gnKey = s => s.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();

@@ -166,7 +166,7 @@ function talentSkills(tl) {
   return TSK.get(tl.id) || new Set();
 }
 const skillSkills = sk => new Set((sk.refs || []).map(skKey));
-// our own lines of what a skill does (data/base-skills.js, from tools/skill-notes.mjs) in the UI language; uk/ru, en reads ru
+// our own lines of what a skill does (data/base-skills.js, from tools/skill-notes.mjs + skill-notes-en.mjs) in the UI language
 const skNotes = (x, k = 'notes') => (x[k] && (x[k][lang] || x[k].ru)) || [];
 const skTerms = () => (window.RQ_BASE_SKILLS || {}).terms || {};
 // a line as HTML: «a shared effect» and «another skill» get their colours
