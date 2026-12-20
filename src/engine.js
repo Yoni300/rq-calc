@@ -504,6 +504,30 @@
     const sharedAuras = [...auras.values()].filter(a => a.inVersion)
       .map(a => ({ aura: a, base: auraBonuses(a, true, []), withTalents: auraBonuses(a, true, auraTalentBonuses.get(a.id)) }))
       .filter(x => x.base.length || x.withTalents.length);
+    // class buffs that also act on the party, with the share party members get (wiki: «Поход» — the group gets half the bonuses)
+    // (marked here, by the Russian name, before the app translates the game names)
+    const PARTY_BUFFS = new Map([['Поход', 0.5]]);
+    for (const b of buffs.values()) if (PARTY_BUFFS.has(b.name)) b.partyShare = PARTY_BUFFS.get(b.name);
+    const maxMerge = lists => {
+      const m = new Map();
+      for (const b of lists.flat()) {
+        const cur = m.get(b.typeId);
+        m.set(b.typeId, cur ? { typeId: b.typeId, vars: cur.vars.map((v, i) => Math.max(v, b.vars[i] ?? v)) } : { typeId: b.typeId, vars: b.vars.slice() });
+      }
+      return [...m.values()];
+    };
+    // what an ally's cast gives you: the buff's own values, or the caster's talent values (they replace them), times the party share
+    function partyBuffBonuses(buff, withTal) {
+      const m = new Map(buffBonuses(buff, 0).map(b => [b.typeId, b]));
+      if (withTal) {
+        const tal = maxMerge([...talents.values()].flatMap(t => t.bonuses).filter(b => b.buffId === buff.id).map(b => [{ typeId: b.typeId, vars: b.vars }]));
+        for (const b of tal) m.set(b.typeId, b);
+      }
+      const k = buff.partyShare;
+      return [...m.values()].map(b => ({ typeId: b.typeId, vars: b.vars.map(v => Math.round(v * k * 100) / 100) }));
+    }
+    const sharedBuffs = [...buffs.values()].filter(b => b.inVersion && b.partyShare)
+      .map(b => ({ buff: b, base: partyBuffBonuses(b, false), withTalents: partyBuffBonuses(b, true) }));
 
     const ctx = {
       settings, lastVersion, formulaWarnings, StatType,
@@ -524,6 +548,7 @@
     ctx.classAuras = (classId, level) => classes.get(classId).parents.flatMap(cid => [...auras.values()].filter(a => a.classId === cid)).reverse()
       .filter(a => a.level <= level && a.inVersion && auraBonuses(a, false, auraTalentBonuses.get(a.id)).length);
     ctx.sharedAuras = sharedAuras;
+    ctx.sharedBuffs = sharedBuffs;
     ctx.guildBranches = guildBranches;
     ctx.guildTalents = guildTalents;
     ctx.guildPointsTotal = guildBranches.reduce((s, b) => s + b.maxPoints, 0);
@@ -582,6 +607,18 @@
         && (e.genderId == null || e.genderId === ch.genderId) && itemAllowedForClass(e, ch.classId))
         .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name, 'ru'));
     };
+    // does this class have the slot at all (at any level)? Shooters and mages have no left hand, only Крестоносец and
+    // Темный рыцарь carry a spear; the thieves' left hand takes a second weapon
+    const slotUse = new Map();
+    ctx.classHasSlot = (classId, slotId) => {
+      const k = classId + ':' + slotId;
+      if (!slotUse.has(k)) {
+        const slot = slots.get(slotId);
+        slotUse.set(k, (slot.primarySlotId != null && classes.get(classId).allowExtraWeapon)
+          || [...equipment.values()].some(e => e.inVersion && eqTypes.get(e.typeId).slotId === slotId && itemAllowedForClass(e, classId)));
+      }
+      return slotUse.get(k);
+    };
     ctx.cardsForItem = (item, position) => [...cards.values()].filter(c => c.inVersion && cardAllowedOn(c, item) && (c.elementId == null || position === 0))
       .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
     ctx.stampsForItem = (item, classId) => [...stamps.values()].filter(s => s.variants.length && stampAllowed(s, item, classId)).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
@@ -604,7 +641,7 @@
       const ch = {
         classId, level: 1, genderId: ctx.genders[0]?.Id ?? 1, stateId: ctx.states[0]?.Id ?? 1, eventId: null, lostControl: false,
         stats: {}, equipment: {}, talents: [], enableTalents: true, guildTalents: {}, enableGuildTalents: true, auraId: null, sharedAuras: {}, enableAura: true,
-        buffs: {}, enableBuffs: true, elixirId: null, enableElixir: true, consumables: [], enableConsumables: true,
+        buffs: {}, sharedBuffs: {}, enableBuffs: true, elixirId: null, enableElixir: true, consumables: [], enableConsumables: true,
         collected: [], enableCollecting: true,
       };
       for (const id of editStatIds(classId)) ch.stats[id] = 1;
@@ -810,12 +847,21 @@
           for (const { aura, b } of merged.values()) push(b, 'Аура: ' + aura.name);
         }
         if (ch.enableBuffs) {
+          // party members' casts («Поход» from an ally); the same buff doesn't stack with your own: max per bonus type
+          const party = new Map();
+          for (const [idStr, withTal] of Object.entries(ch.sharedBuffs || {})) {
+            const buff = buffs.get(+idStr);
+            if (buff && buff.inVersion && buff.partyShare) party.set(buff.id, partyBuffBonuses(buff, withTal));
+          }
           for (let [idStr, stacks] of Object.entries(ch.buffs || {})) {
             const buff = buffs.get(+idStr); if (!buff || !stacks) continue;
             if (buff.fury) stacks = Math.min(stacks, buffMaxStack(buff, ch));
             if (buff.classId != null && buff.talentId != null && (!ch.enableTalents || !(ch.talents || []).includes(buff.talentId))) continue;
-            ownBuffBonuses(buff, ch).forEach(b => push({ typeId: b.typeId, vars: b.vars.map(v => v * stacks) }, 'Бафф: ' + buff.name));
+            let own = ownBuffBonuses(buff, ch).map(b => ({ typeId: b.typeId, vars: b.vars.map(v => v * stacks) }));
+            if (party.has(buff.id)) { own = maxMerge([own, party.get(buff.id)]); party.delete(buff.id); }
+            own.forEach(b => push(b, 'Бафф: ' + buff.name));
           }
+          for (const [id, list] of party) list.forEach(b => push(b, 'Бафф группы: ' + buffs.get(id).name));
         }
         if (ch.enableTalents) for (const t of chosenTalents) for (const b of t.bonuses) {
           if (b.auraId != null || b.buffId != null) continue;

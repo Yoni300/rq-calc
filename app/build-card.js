@@ -113,7 +113,7 @@ async function drawBuildCard() {
   const cls = ctx.classes.get(ch.classId);
   const gender = ctx.genders.find(x => x.Id === ch.genderId);
   const sets = allowedSets(ch);
-  const keys = new Set(ctx.slotKeys());
+  const keys = new Set(ctx.slotKeys().filter(k => ctx.classHasSlot(ch.classId, +k.split(':')[0])));
   const costumeE = ch.equipment['14:0'];
   const costume = costumeE && ctx.equipment.get(costumeE.itemId);
   const costumeImg = costume && costume.costumeImageId && (costume.genderId == null || costume.genderId === ch.genderId) ? costume.costumeImageId : null;
@@ -315,7 +315,7 @@ async function drawBuildCard() {
   const upMin = Math.min(...ups), upMax = Math.max(...ups);
   const cardsN = worn.reduce((n, x) => n + (x.e.cards || []).filter(Boolean).length, 0);
   const stampsN = worn.filter(x => x.e.stampVariantId && ctx.stampVariants.has(x.e.stampVariantId)).length;
-  const effN = Object.keys(ch.buffs).length + (ch.auraId ? 1 : 0) + Object.keys(ch.sharedAuras || {}).length + (ch.elixirId ? 1 : 0) + ch.consumables.length;
+  const effN = Object.keys(ch.buffs).length + Object.keys(ch.sharedBuffs || {}).length + (ch.auraId ? 1 : 0) + Object.keys(ch.sharedAuras || {}).length + (ch.elixirId ? 1 : 0) + ch.consumables.length;
   const chips = [
     ups.length && upMax > 0 ? [T.upgrade, upMin === upMax ? "+" + upMax : `+${upMin}…+${upMax}`] : null,
     cardsN ? [T.cards, cardsN, CARD_C.card] : null,

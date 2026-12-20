@@ -112,6 +112,7 @@ function normalize(c) {
   for (const id of ctx.editStatIds(out.classId)) if (!out.stats[id]) out.stats[id] = 1;
   out.guildTalents = ctx.validGuildTalents(out.guildTalents);
   out.sharedAuras = Object.assign({}, out.sharedAuras);
+  out.sharedBuffs = Object.assign({}, out.sharedBuffs);
   return out;
 }
 
@@ -203,7 +204,27 @@ function setClass(id) {
   const branchTalents = new Set(ctx.classBranches(id).flatMap(b => b.talents.map(t => t.id)));
   ch.talents = ch.talents.filter(t => branchTalents.has(t));
   if (ch.auraId && !ctx.classAuras(id, ch.level).some(a => a.id === ch.auraId)) ch.auraId = null;
+  dropForeignGear(id);
   pruneBuffs();
+}
+// a new class takes off what it can't wear (as in the game): items of other classes, a second weapon without dual wield;
+// a stamp only for other classes comes off the item. The level is not checked here: changing the level keeps the gear.
+function dropForeignGear(classId) {
+  const cls = ctx.classes.get(classId);
+  const eq = {};
+  for (const [key, e] of Object.entries(ch.equipment)) {
+    const item = e && ctx.equipment.get(e.itemId);
+    if (!item || !ctx.itemAllowedForClass(item, classId)) continue;
+    const slot = ctx.slots.get(+key.split(':')[0]);
+    if (slot.primarySlotId != null && ctx.eqTypes.get(item.typeId).slotId === slot.primarySlotId && !cls.allowExtraWeapon) continue;
+    const ne = { ...e };
+    if (ne.stampVariantId && ctx.stampVariants.has(ne.stampVariantId)) {
+      const st = ctx.stamps.get(ctx.stampVariants.get(ne.stampVariantId).stampId);
+      if (!ctx.stampAllowed(st, item, classId)) delete ne.stampVariantId;
+    }
+    eq[key] = ne;
+  }
+  ch.equipment = eq;
 }
 function pruneBuffs() {
   const ok = new Set(ctx.availableBuffs(ch).map(b => b.id));
@@ -833,7 +854,7 @@ function renderTabs() {
   const el = $('tabs'); el.innerHTML = '';
   const eqCount = Object.keys(ch.equipment).length;
   const talCount = validTalents(ch).length;
-  const effCount = Object.keys(ch.buffs).length + (ch.auraId ? 1 : 0) + Object.keys(ch.sharedAuras || {}).length + (ch.elixirId ? 1 : 0) + ch.consumables.length;
+  const effCount = Object.keys(ch.buffs).length + Object.keys(ch.sharedBuffs || {}).length + (ch.auraId ? 1 : 0) + Object.keys(ch.sharedAuras || {}).length + (ch.elixirId ? 1 : 0) + ch.consumables.length;
   for (const [k, label, n] of [['gear', T.tabGear, eqCount], ['talents', T.tabTalents, talCount], ['effects', T.tabEffects, effCount], ['collection', T.tabCollection, ch.collected.length]]) {
     el.append(h('button', { class: 'tab' + (tab === k ? ' on' : ''), onclick: () => { if (tab === k) return; tab = k; store.set('tab', k); renderCenter(); animateEnter($('center')); renderTop(); } }, iconEl(k), label, n ? h('span', { class: 'n' }, n) : null));
   }
@@ -982,7 +1003,8 @@ function renderModel() {
 }
 function renderGear(el) {
   const sets = allowedSets(ch);
-  const keys = new Set(ctx.slotKeys());
+  // only the slots this class has (no left hand for shooters and mages, the spear only for Крестоносец / Темный рыцарь)
+  const keys = new Set(ctx.slotKeys().filter(k => ctx.classHasSlot(ch.classId, +k.split(':')[0])));
   const cls = ctx.classes.get(ch.classId);
   const win = h('div', { class: 'charwin' });
   win.append(renderModel());
@@ -998,7 +1020,7 @@ function renderGear(el) {
   }
   const decor = h('div', { class: 'decor' }, h('div', { class: 'decor-title' }, T.decorations),
     h('div', { class: 'decor-list' }, DECOR_KEYS.filter(k => keys.has(k)).map(k => slotCard(k, sets))));
-  const others = ctx.slotKeys().filter(k => !(k in DOLL_POS) && !DECOR_KEYS.includes(k));
+  const others = [...keys].filter(k => !(k in DOLL_POS) && !DECOR_KEYS.includes(k));
   if (others.length) decor.append(h('div', { class: 'decor-row' }, others.map(k => slotIcon(k, sets))));
 
   el.append(h('div', { class: 'gear-layout' }, h('div', { class: 'charwin-wrap' }, win, DECOR_KEYS.length || others.length ? decor : null)));
@@ -1479,6 +1501,28 @@ function renderEffects(el) {
         img(b.imageId),
         h('div', null, h('div', { class: 't' }, b.name), h('div', { class: 's' }, bonusesText(ctx.ownBuffBonuses(b, ch), Math.max(1, stacks)))),
         stk));
+    }
+  }
+  // buffs a party member casts on the whole group («Поход»): you get the party share
+  if (ctx.sharedBuffs.length) {
+    buffWrap.append(h('h4', { class: 'party-h' }, T.partyBuffs), h('div', { class: 'hint' }, T.partyBuffsHint));
+    for (const { buff: b, base, withTalents } of ctx.sharedBuffs) {
+      const on = ch.sharedBuffs && b.id in ch.sharedBuffs, tal = on && ch.sharedBuffs[b.id];
+      const canTal = bonusesText(base) !== bonusesText(withTalents);
+      const chip = canTal ? h('button', { class: 'tal-chip' + (tal ? ' on' : ''), type: 'button', title: T.withTalentsBuffTip, onclick: e => {
+        e.preventDefault(); e.stopPropagation();
+        changed(c => { c.sharedBuffs = { ...c.sharedBuffs, [b.id]: !tal }; });
+      } }, T.withTalents) : h('div');
+      buffWrap.append(h('label', { class: 'opt' },
+        h('input', { type: 'checkbox', checked: on, onchange: e => changed(c => {
+          const s = { ...c.sharedBuffs };
+          if (e.target.checked) s[b.id] = false; else delete s[b.id];
+          c.sharedBuffs = s;
+        }) }),
+        img(b.imageId),
+        h('div', null, h('div', { class: 't' }, b.name, h('span', { class: 'cls-of' }, ' · ' + ctx.classes.get(b.classId).name)),
+          h('div', { class: 's' }, bonusesText(tal ? withTalents : base))),
+        chip));
     }
   }
   buffBox.append(buffWrap);
