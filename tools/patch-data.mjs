@@ -86,8 +86,47 @@ if (painHammer && D.StampClass.some(c => c.Stamp_Id === painHammer.Id) && !D.Sta
   patched.push('Молота боли: і для Розбійника');
 }
 
+// 5c2. Ornaments (Украшения): three names were misspelt in Anon's database — the game says «Кристальный след»,
+//      «Порхающие бабочки», «Снежный кристаллин» (localization/ru). Item ids stay, so saved builds keep them.
+for (const [from, to] of [['Кристалический след', 'Кристальный след'], ['Порхающая бабочка', 'Порхающие бабочки'], ['Снежный кристалин', 'Снежный кристаллин']]) {
+  const it = D.Equipment.find(e => e.Name === from && e.Type_Id === 13);
+  if (it) { it.Name = to; patched.push(`${from} → ${to}`); }
+}
+// 5c3. Ornaments the game has and Anon's database lacks (a player's report 2026-12-20: «Душа бушующих песков» and more).
+//      Bonuses from the wiki; event ornaments get what they give after the event (+5% health; events are over), like the
+//      other event ornaments here. Icons = the wiki's pictures in data/img/2083–2103; the wiki has none for «Аура небесного
+//      мерцания» and «Разгар торжества» → the slot's own picture (883).
+{
+  const HP = 8, ENERGY = 9, MANA = 10, DMG_PVE = 240, ORN = 13;
+  const hp5 = [[HP, 5]];
+  const ORNAMENTS = [
+    ['Аура небесного блеска', 2083, hp5], ['Аура небесного блистания', 2084, hp5], ['Аура небесного мерцания', 883, hp5],
+    ['Аура небесного света', 2085, hp5], ['Блеск золотых клинков', 2086, hp5], ['Всепоглощающее пламя души', 2087, hp5],
+    ['Душа бушующих песков', 2088, hp5], ['Зарождающееся пламя души', 2089, hp5], ['Изящность золотых клинков', 2090, hp5],
+    ['Крутилово-вертилово', 2091, hp5], ['Легендарность золотых клинков', 2092, hp5], ['Мелодия зимы', 2093, hp5],
+    ['Неслыханная удача', 2094, [[HP, 5], [ENERGY, 1], [MANA, 1]]], ['Острота золотых клинков', 2095, hp5],
+    ['Праздничное настроение', 2096, hp5], ["Пылающая метка Н'Галу", 2097, hp5],
+    ['Разгар торжества', 883, [[HP, 6], [DMG_PVE, 2], [ENERGY, 1], [MANA, 1]]], ['Разгорающееся пламя души', 2098, hp5],
+    ['Редкая удача', 2099, hp5], ['Смертоносность золотых клинков', 2100, hp5], ['Снеговерть', 2101, hp5],
+    ['Тёмные крылья предательства', 2102, hp5], ['Яркое пламя души', 2103, hp5],
+  ];
+  const added = [];
+  for (const [name, imageId, bonuses] of ORNAMENTS) {
+    if (D.Equipment.some(e => e.Name === name && e.Type_Id === ORN)) continue;
+    const id = Math.max(...D.Equipment.map(e => e.Id)) + 1;
+    D.Equipment.push({ Id: id, Name: name, Type_Id: ORN, Level: 1, IsPersonal: 0, Image_Id: imageId });
+    bonuses.forEach(([typeId, value], i) => {
+      const bId = Math.max(...D.EquipmentBonus.map(b => b.Id)) + 1;
+      D.EquipmentBonus.push({ Id: bId, Equipment_Id: id, Type_Id: typeId, OrderIndex: i });
+      D.EquipmentBonusVariable.push({ Id: Math.max(...D.EquipmentBonusVariable.map(v => v.Id)) + 1, EquipmentBonus_Id: bId, Index: 0, Value: value });
+    });
+    added.push(name);
+  }
+  if (added.length) patched.push(`украшения: +${added.length}`);
+}
+
 // 5d. Ornaments that give "+N% к урону (не работает против игроков)" (wiki), not "% к Атаке" as Anon's database has it
-for (const name of ['Снежный кристалин', 'Аура чистых помыслов', 'Некрополис']) {
+for (const name of ['Снежный кристаллин', 'Аура чистых помыслов', 'Некрополис']) {
   const it = D.Equipment.find(e => e.Name === name && e.Type_Id === 13);
   const b = it && D.EquipmentBonus.find(x => x.Equipment_Id === it.Id && x.Type_Id === 6);
   if (b) { b.Type_Id = 240; patched.push(`${name}: % к урону, а не к атаке`); }
